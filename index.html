@@ -1950,7 +1950,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // texto distinto al anterior) junto a él en el repo. La app comprueba ese
 // archivo cada 2 minutos y, si cambió, recarga la página sola — así nadie
 // se queda usando una versión vieja sin darse cuenta.
-const APP_VERSION = "2026-11-30T13:00:00";
+const APP_VERSION = "2026-11-30T13:45:00";
 document.querySelectorAll('.ver-tag').forEach(e=>{ e.textContent = 'v'+APP_VERSION; }); // la versión se ve pequeña, arriba a la derecha de la cabecera
 // Devuelve true si hay versión nueva (y en ese caso recarga la página).
 let _verTs = 0;
@@ -10349,7 +10349,7 @@ function puenteResumen(p){
   const sueltas = excl.filter(c=>!COMPANIES_POR_CURSO.some(g=>cursosExcl.includes(g.curso) && g.companias.includes(c)));
   const noAplica = [...cursosExcl, ...sueltas.map(c=>c+'ª Cía')].join(', ');
   return `<b>${escHtml(p.nombre)}</b> — del ${DIAS_SEM_ES[ini.getDay()]} ${fmt(ini)} al ${DIAS_SEM_ES[fin.getDay()]} ${fmt(fin)} (${nn} noches)`
-    + `<br><span class="sub2">${forz ? 'La noche del '+forz+' todos duermen en la academia' : 'Todas las noches libres (también la del último día)'}${noAplica ? ' · <b>No se aplica a:</b> '+escHtml(noAplica) : ' · Se aplica a todas las compañías'}${(p.comidas_libres||[]).length ? ' · 🍽️ '+p.comidas_libres.length+' comidas dejan de ser obligatorias' : ''}${(p.servicios_companias||[]).length ? ' · 🪖 <b>Servicios normales:</b> '+escHtml(p.servicios_companias.slice().sort((x,y)=>x-y).map(c=>c+'ª').join(', ')) : ''}</span>`;
+    + `<br><span class="sub2">${forz ? 'La noche del '+forz+' todos duermen en la academia' : 'Todas las noches libres (también la del último día)'}${noAplica ? ' · <b>No se aplica a:</b> '+escHtml(noAplica) : ' · Se aplica a todas las compañías'}${(p.comidas_libres||[]).length ? ' · 🍽️ '+p.comidas_libres.length+' comidas dejan de ser obligatorias' : ''}${(p.servicios_companias||[]).length ? ' · 🪖 <b>Batallón abierto (con servicios):</b> '+escHtml(p.servicios_companias.slice().sort((x,y)=>x-y).map(c=>c+'ª').join(', ')) : ''}</span>`;
 }
 function puenteRangoBodyHtml(){
   const r = RANGOS.puente, ag = PUENTE_EDIT.ultimaNocheAgm !== false; // por defecto, la noche del último día se duerme en la academia
@@ -10436,7 +10436,7 @@ function puentesSuperHtml(puentes, errorTabla){
       <div id="rgw-puente" style="margin-top:6px;">${puenteRangoBodyHtml()}</div>
       <div class="switch-label" style="margin-top:12px;">No se aplica a…<span class="sub2">Marca el curso o las compañías para las que este puente NO existe (esa semana tendrán su fin de semana normal). Sin marcar nada = vale para todos.</span></div>
       ${excl}
-      <div class="switch-label" style="margin-top:12px;">🪖 Servicios durante el puente<span class="sub2">Marca las compañías que <b>sí hacen servicios</b> esos días como si no hubiera puente (guardias, imaginarias, cuartelero…): en Servicios, sábado y domingo cuentan como fin de semana normal y el resto como laborables. Las pernoctas y las comidas del puente NO cambian (siguen siendo las del puente). Sin marcar nada = los servicios se hacen como en un puente.</span></div>
+      <div class="switch-label" style="margin-top:12px;">🪖 Servicios durante el puente (batallón abierto)<span class="sub2">Marca las compañías que tienen el puente pero <b>sí hacen servicios</b> esos días. Los servicios siguen el <b>orden de puente</b> (en la estimación se pregunta igual que siempre en qué cola va cada día y cómo va el cuartelero), pero con <b>imaginarias todas las noches</b> en vez de solo la noche que se duerme en la academia. Las pernoctas y las comidas NO cambian (siguen siendo las del puente). Sin marcar nada = batallón cerrado, como hasta ahora.</span></div>
       ${srvSel}
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;"><button class="primary-btn" style="width:auto;padding:10px 16px;" onclick="puenteGuardar()">💾 Guardar puente</button><button class="small-btn" onclick="puenteCancelar()">Cancelar</button></div>
     </div>`;
@@ -10491,7 +10491,7 @@ async function puenteGuardar(){
     excluir_companias:p.excluir_companias.slice().sort((x,y)=>x-y), servicios_companias:(p.servicios_companias||[]).slice().sort((x,y)=>x-y), actualizado_en:new Date().toISOString() };
   let { error } = await sb.from('pernocta_puentes').upsert(fila, { onConflict:'semana_inicio' });
   if(error && /servicios_companias/.test(error.message||'')){ // sin el parche SQL 122
-    if(fila.servicios_companias.length){ showToast('Falta ejecutar el parche SQL 122 para poder marcar compañías con servicios normales en el puente.'); return; }
+    if(fila.servicios_companias.length){ showToast('Falta ejecutar el parche SQL 122 para poder marcar compañías con servicios en el puente.'); return; }
     delete fila.servicios_companias;
     ({ error } = await sb.from('pernocta_puentes').upsert(fila, { onConflict:'semana_inicio' }));
   }
@@ -13611,7 +13611,7 @@ async function cargarDatosEstimacion(){
     sinServicio: new Set([ ...fechasCortasConAnio(document.getElementById('est-sin').value, desde), ...Object.keys(window._servFest || {}).filter(f=>window._servFest[f].tipo==='mani') ]), // en maniobras los servicios los hacen los rebajados: se ponen a mano y la estimación se los salta
     festivos: new Set([ ...fechasCortasConAnio(document.getElementById('est-festivos').value, desde), ...Object.keys(window._servFest || {}).filter(f=>window._servFest[f].tipo==='puente') ]), // los puentes/festivos del superadmin cuentan solos como festivo
     // En un puente el batallón cierra: no hay imaginarias esas noches, salvo la última (la que se duerme en la academia)
-    sinImag: new Set(Object.keys(window._servFest || {}).filter(f=>window._servFest[f].tipo==='puente' && !window._servFest[f].agm)),
+    sinImag: new Set(Object.keys(window._servFest || {}).filter(f=>window._servFest[f].tipo==='puente' && !window._servFest[f].agm && !window._servFest[f].abierto)), // batallón abierto: imaginarias todas las noches
     vuelta: new Set([...document.querySelectorAll('.est-vuelta:checked')].map(c=>c.value)) // «vuelta de tal servicio»: esas colas vuelven a empezar por abajo al llegar al final
   };
 }
@@ -13634,7 +13634,7 @@ function preguntarPuentesEstimacion(pus){
   const tipoOpts = sel => `<option value="semana" ${sel==='semana'?'selected':''}>Entre semana</option><option value="finde" ${sel==='finde'?'selected':''}>Fin de semana / festivo</option>`;
   abrirModalGlobal(`<h3>🎌 La estimación incluye un puente</h3>
     <p class="modal-nota" style="margin-top:0;">En un puente el batallón cierra. Elige cómo se trata el <b>cuartelero</b> (las imaginarias ya se ponen solo la última noche, la que se duerme en la academia) y a qué cola pertenecen los días del puente. Por defecto todos cuentan como «entre semana»: en la cola de cuarteleros de fin de semana solo entran los sábados y domingos normales, no los de un puente.</p>
-    ${pus.map(p=>{ const c = cfgPuente(p.ini); return `<div class="servicio-card" style="margin-bottom:8px;"><div class="titulo">${escHtml(p.nombre)} · del ${fmtFecha(p.ini)} al ${fmtFecha(p.fin)}</div>
+    ${pus.map(p=>{ const c = cfgPuente(p.ini); return `<div class="servicio-card" style="margin-bottom:8px;"><div class="titulo">${escHtml(p.nombre)} · del ${fmtFecha(p.ini)} al ${fmtFecha(p.fin)}</div>${p.abierto ? '<div class="small-note" style="margin:4px 0 6px;color:var(--olive);font-weight:700;">🪖 Batallón abierto para tu compañía: habrá imaginarias todas las noches del puente.</div>' : ''}
       <div class="field"><label>Cuartelero</label><select id="est-pu-modo-${p.ini}">${Object.entries(MODOS_PUENTE).map(([v,t])=>`<option value="${v}" ${c.modo===v?'selected':''}>${t}</option>`).join('')}</select></div>
       <div class="field"><label>El día de salida (${fmtFecha(p.ini)}) cuenta como</label><select id="est-pu-pri-${p.ini}">${tipoOpts(c.primero)}</select></div>
       <div class="field"><label>Los días de en medio cuentan como</label><select id="est-pu-med-${p.ini}">${tipoOpts(c.medio)}</select></div>
@@ -14016,15 +14016,16 @@ async function guardarOrdenServ(){
 function diasFestivosServicios(compania){
   const mapa = {};
   const filas = PUENTES_TODOS===null ? PUENTES_POR_DEFECTO : PUENTES_TODOS;
-  // Para servicios no cuenta el puente en las compañías que no lo tienen ni en las que hacen servicios como días normales (parche 122):
-  // a esas les quedan sábado y domingo como fin de semana normal y el resto de días como laborables (los festivos sueltos se ponen a mano en la estimación).
-  const propios = filas.filter(p=>!(p.excluir_companias||[]).includes(compania) && !(p.servicios_companias||[]).includes(compania));
+  const propios = filas.filter(p=>!(p.excluir_companias||[]).includes(compania));
+  // «Batallón abierto» (parche 122): la compañía tiene el puente (pernoctas y comidas), pero hace servicios. Los días siguen siendo de puente
+  // (mismo orden de colas y mismo cuartelero que se elijan en la pregunta del puente), pero con imaginarias todas las noches.
+  const abierto = p => (p.servicios_companias||[]).includes(compania);
   // Un puente puede empezar cualquier día (parche 117): sus días van desde semana_inicio + dia_inicio hasta la última noche (las noches de antes no son del puente)
-  window._servPuentes = propios.map(p=>{ const a = p.dia_inicio || 0; return { ini:ymd(fechaMasDias(p.semana_inicio, a)), fin:ymd(fechaMasDias(p.semana_inicio, p.num_noches-1)), nombre:p.nombre || 'Puente', dias:Array.from({length:p.num_noches-a},(_,i)=>ymd(fechaMasDias(p.semana_inicio, a+i))) }; });
+  window._servPuentes = propios.map(p=>{ const a = p.dia_inicio || 0; return { ini:ymd(fechaMasDias(p.semana_inicio, a)), fin:ymd(fechaMasDias(p.semana_inicio, p.num_noches-1)), nombre:p.nombre || 'Puente', abierto:abierto(p), dias:Array.from({length:p.num_noches-a},(_,i)=>ymd(fechaMasDias(p.semana_inicio, a+i))) }; });
   propios.forEach(p=>{
     // agm = esa noche se duerme en la academia (la última del puente, o las que el superadmin haya forzado): solo entonces hay imaginarias
     const a = p.dia_inicio || 0, ini = ymd(fechaMasDias(p.semana_inicio, a));
-    for(let i=a;i<p.num_noches;i++) mapa[ymd(fechaMasDias(p.semana_inicio,i))] = { tipo:'puente', nombre:p.nombre || 'Puente', ini, borde: i===a ? 'primero' : (i===p.num_noches-1 ? 'ultimo' : null), agm: (p.forzar_agm||[]).includes(i) || i===p.num_noches-1 };
+    for(let i=a;i<p.num_noches;i++) mapa[ymd(fechaMasDias(p.semana_inicio,i))] = { tipo:'puente', nombre:p.nombre || 'Puente', abierto:abierto(p), ini, borde: i===a ? 'primero' : (i===p.num_noches-1 ? 'ultimo' : null), agm: (p.forzar_agm||[]).includes(i) || i===p.num_noches-1 };
   });
   window._servManiobras = (MANIOBRAS_LISTA||[]).map(m=>({ ini:m.fecha_inicio, fin:m.fecha_fin, hora_fin:m.hora_fin, nota:m.nota }));
   (MANIOBRAS_LISTA||[]).forEach(m=>{
