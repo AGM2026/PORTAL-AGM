@@ -1950,7 +1950,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // texto distinto al anterior) junto a él en el repo. La app comprueba ese
 // archivo cada 2 minutos y, si cambió, recarga la página sola — así nadie
 // se queda usando una versión vieja sin darse cuenta.
-const APP_VERSION = "2026-11-26T11:45:00";
+const APP_VERSION = "2026-11-30T13:00:00";
 document.querySelectorAll('.ver-tag').forEach(e=>{ e.textContent = 'v'+APP_VERSION; }); // la versión se ve pequeña, arriba a la derecha de la cabecera
 // Devuelve true si hay versión nueva (y en ese caso recarga la página).
 let _verTs = 0;
@@ -10221,7 +10221,8 @@ function aplicarPuentes(compania){
 }
 async function fetchPuentesYManiobras(compania){
   const pcfg = fetchPersonalCfg(); // externados totales y «2 viernes»: se pide a la vez que lo demás
-  let { data, error } = await sb.from('pernocta_puentes').select('semana_inicio,nombre,num_noches,forzar_agm,excluir_companias,comidas_libres,dia_inicio');
+  let { data, error } = await sb.from('pernocta_puentes').select('semana_inicio,nombre,num_noches,forzar_agm,excluir_companias,comidas_libres,dia_inicio,servicios_companias');
+  if(error) ({ data, error } = await sb.from('pernocta_puentes').select('semana_inicio,nombre,num_noches,forzar_agm,excluir_companias,comidas_libres,dia_inicio')); // sin el parche 122 todavía
   if(error) ({ data, error } = await sb.from('pernocta_puentes').select('semana_inicio,nombre,num_noches,forzar_agm,excluir_companias,comidas_libres')); // sin el parche 117 todavía
   if(error) ({ data, error } = await sb.from('pernocta_puentes').select('semana_inicio,nombre,num_noches,forzar_agm,excluir_companias')); // sin el parche 58 todavía
   PUENTES_TODOS = error ? null : (data||[]);
@@ -10348,7 +10349,7 @@ function puenteResumen(p){
   const sueltas = excl.filter(c=>!COMPANIES_POR_CURSO.some(g=>cursosExcl.includes(g.curso) && g.companias.includes(c)));
   const noAplica = [...cursosExcl, ...sueltas.map(c=>c+'ª Cía')].join(', ');
   return `<b>${escHtml(p.nombre)}</b> — del ${DIAS_SEM_ES[ini.getDay()]} ${fmt(ini)} al ${DIAS_SEM_ES[fin.getDay()]} ${fmt(fin)} (${nn} noches)`
-    + `<br><span class="sub2">${forz ? 'La noche del '+forz+' todos duermen en la academia' : 'Todas las noches libres (también la del último día)'}${noAplica ? ' · <b>No se aplica a:</b> '+escHtml(noAplica) : ' · Se aplica a todas las compañías'}${(p.comidas_libres||[]).length ? ' · 🍽️ '+p.comidas_libres.length+' comidas dejan de ser obligatorias' : ''}</span>`;
+    + `<br><span class="sub2">${forz ? 'La noche del '+forz+' todos duermen en la academia' : 'Todas las noches libres (también la del último día)'}${noAplica ? ' · <b>No se aplica a:</b> '+escHtml(noAplica) : ' · Se aplica a todas las compañías'}${(p.comidas_libres||[]).length ? ' · 🍽️ '+p.comidas_libres.length+' comidas dejan de ser obligatorias' : ''}${(p.servicios_companias||[]).length ? ' · 🪖 <b>Servicios normales:</b> '+escHtml(p.servicios_companias.slice().sort((x,y)=>x-y).map(c=>c+'ª').join(', ')) : ''}</span>`;
 }
 function puenteRangoBodyHtml(){
   const r = RANGOS.puente, ag = PUENTE_EDIT.ultimaNocheAgm !== false; // por defecto, la noche del último día se duerme en la academia
@@ -10423,6 +10424,11 @@ function puentesSuperHtml(puentes, errorTabla){
         <label style="font-weight:700;font-size:.82rem;"><input type="checkbox" ${g.companias.every(c=>p.excluir_companias.includes(c))?'checked':''} onchange="puenteToggleCurso(${gi}, this.checked)"> ${g.curso} (todo el curso)</label>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 0 18px;">${g.companias.map(c=>`<label style="font-size:.82rem;"><input type="checkbox" ${p.excluir_companias.includes(c)?'checked':''} onchange="puenteToggleCompania(${c}, this.checked)"> ${c}ª</label>`).join('')}</div>
       </div>` : '').join('');
+    const srvL = p.servicios_companias || [];
+    const srvSel = COMPANIES_POR_CURSO.map((g,gi)=>g.companias.length ? `<div style="margin-top:6px;">
+        <label style="font-weight:700;font-size:.82rem;"><input type="checkbox" ${g.companias.every(c=>srvL.includes(c))?'checked':''} onchange="puenteSrvToggleCurso(${gi}, this.checked)"> ${g.curso} (todo el curso)</label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 0 18px;">${g.companias.map(c=>`<label style="font-size:.82rem;"><input type="checkbox" ${srvL.includes(c)?'checked':''} onchange="puenteSrvToggleCompania(${c}, this.checked)"> ${c}ª</label>`).join('')}</div>
+      </div>` : '').join('');
     form = `<div style="border:1px solid var(--brass);border-radius:10px;padding:12px;margin-top:12px;">
       <div style="font-weight:700;margin-bottom:8px;">${p.existente ? '✏️ Editar puente' : '➕ Nuevo puente'}</div>
       <div class="field" style="margin:0 0 10px;max-width:320px;"><label>Nombre</label><input type="text" maxlength="40" value="${escHtml(p.nombre)}" oninput="PUENTE_EDIT.nombre=this.value"></div>
@@ -10430,6 +10436,8 @@ function puentesSuperHtml(puentes, errorTabla){
       <div id="rgw-puente" style="margin-top:6px;">${puenteRangoBodyHtml()}</div>
       <div class="switch-label" style="margin-top:12px;">No se aplica a…<span class="sub2">Marca el curso o las compañías para las que este puente NO existe (esa semana tendrán su fin de semana normal). Sin marcar nada = vale para todos.</span></div>
       ${excl}
+      <div class="switch-label" style="margin-top:12px;">🪖 Servicios durante el puente<span class="sub2">Marca las compañías que <b>sí hacen servicios</b> esos días como si no hubiera puente (guardias, imaginarias, cuartelero…): en Servicios, sábado y domingo cuentan como fin de semana normal y el resto como laborables. Las pernoctas y las comidas del puente NO cambian (siguen siendo las del puente). Sin marcar nada = los servicios se hacen como en un puente.</span></div>
+      ${srvSel}
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;"><button class="primary-btn" style="width:auto;padding:10px 16px;" onclick="puenteGuardar()">💾 Guardar puente</button><button class="small-btn" onclick="puenteCancelar()">Cancelar</button></div>
     </div>`;
   }
@@ -10440,7 +10448,7 @@ function puentesSuperHtml(puentes, errorTabla){
 }
 function puenteNuevo(){
   rangoNuevo('puente', { finDespues:true, maxDias:30, desdeHoy:true, hasta:CURSO_END_DATE }, null, null, puenteRangoBodyHtml);
-  PUENTE_EDIT = { existente:false, nombre:'Puente', excluir_companias:[], ultimaNocheAgm:true, comidasModo:null, comidasMantener:[] }; // comidasModo = null: hay que elegir si se quitan las comidas obligatorias // por defecto, la última noche se duerme en la academia
+  PUENTE_EDIT = { existente:false, nombre:'Puente', excluir_companias:[], servicios_companias:[], ultimaNocheAgm:true, comidasModo:null, comidasMantener:[] }; // comidasModo = null: hay que elegir si se quitan las comidas obligatorias // por defecto, la última noche se duerme en la academia
   renderSuperadmin();
 }
 function puenteEditar(key){
@@ -10450,12 +10458,14 @@ function puenteEditar(key){
   const libres = Array.isArray(p.comidas_libres) ? p.comidas_libres : [];
   const oblig = comidasObligatoriasDePuente(ini0, fin0).map(x=>x.fecha+'|'+x.tipo);
   const mantener = libres.length ? oblig.filter(k=>!libres.includes(k)) : [];
-  PUENTE_EDIT = { existente:true, claveOriginal:p.semana_inicio, nombre:p.nombre, excluir_companias:(p.excluir_companias||[]).slice(), ultimaNocheAgm:(p.forzar_agm||[]).includes(p.num_noches-1),
+  PUENTE_EDIT = { existente:true, claveOriginal:p.semana_inicio, nombre:p.nombre, excluir_companias:(p.excluir_companias||[]).slice(), servicios_companias:(p.servicios_companias||[]).slice(), ultimaNocheAgm:(p.forzar_agm||[]).includes(p.num_noches-1),
                   comidasModo: !libres.length ? 'dejar' : (mantener.length ? 'algunas' : 'todas'), comidasMantener: mantener };
   renderSuperadmin();
 }
 function puenteCancelar(){ PUENTE_EDIT = null; renderSuperadmin(); }
 function puenteToggleCompania(c, on){ const s = new Set(PUENTE_EDIT.excluir_companias); on ? s.add(c) : s.delete(c); PUENTE_EDIT.excluir_companias = [...s]; renderSuperadmin(); }
+function puenteSrvToggleCompania(c, on){ const s = new Set(PUENTE_EDIT.servicios_companias||[]); on ? s.add(c) : s.delete(c); PUENTE_EDIT.servicios_companias = [...s]; renderSuperadmin(); }
+function puenteSrvToggleCurso(gi, on){ const s = new Set(PUENTE_EDIT.servicios_companias||[]); COMPANIES_POR_CURSO[gi].companias.forEach(c=> on ? s.add(c) : s.delete(c)); PUENTE_EDIT.servicios_companias = [...s]; renderSuperadmin(); }
 function puenteToggleCurso(gi, on){ const s = new Set(PUENTE_EDIT.excluir_companias); COMPANIES_POR_CURSO[gi].companias.forEach(c=> on ? s.add(c) : s.delete(c)); PUENTE_EDIT.excluir_companias = [...s]; renderSuperadmin(); }
 async function puenteGuardar(){
   const p = PUENTE_EDIT, r = RANGOS.puente; if(!p || !r) return;
@@ -10478,8 +10488,13 @@ async function puenteGuardar(){
   const forzar = []; for(let d=2; d<a; d++) forzar.push(d); // las noches entre el fin de semana normal y el principio del puente (domingo, lunes…) son obligatorias en la AGM
   if(p.ultimaNocheAgm !== false) forzar.push(span-1); // si se elige 'en la academia', la noche del último día es obligatoria en la AGM; si no, ninguna noche del puente es obligatoria
   const fila = { semana_inicio:F0, nombre, num_noches:span, dia_inicio:a, comidas_libres:libres, forzar_agm:forzar,
-    excluir_companias:p.excluir_companias.slice().sort((x,y)=>x-y), actualizado_en:new Date().toISOString() };
+    excluir_companias:p.excluir_companias.slice().sort((x,y)=>x-y), servicios_companias:(p.servicios_companias||[]).slice().sort((x,y)=>x-y), actualizado_en:new Date().toISOString() };
   let { error } = await sb.from('pernocta_puentes').upsert(fila, { onConflict:'semana_inicio' });
+  if(error && /servicios_companias/.test(error.message||'')){ // sin el parche SQL 122
+    if(fila.servicios_companias.length){ showToast('Falta ejecutar el parche SQL 122 para poder marcar compañías con servicios normales en el puente.'); return; }
+    delete fila.servicios_companias;
+    ({ error } = await sb.from('pernocta_puentes').upsert(fila, { onConflict:'semana_inicio' }));
+  }
   if(error && /dia_inicio/.test(error.message||'')){ // sin el parche SQL 117: solo valen los puentes que empiezan en viernes y de hasta 14 noches
     if(a>0){ showToast('Falta ejecutar el parche SQL 117 para poder empezar un puente en un día que no sea viernes.'); return; }
     const { dia_inicio, ...sinDia } = fila;
@@ -14001,7 +14016,9 @@ async function guardarOrdenServ(){
 function diasFestivosServicios(compania){
   const mapa = {};
   const filas = PUENTES_TODOS===null ? PUENTES_POR_DEFECTO : PUENTES_TODOS;
-  const propios = filas.filter(p=>!(p.excluir_companias||[]).includes(compania));
+  // Para servicios no cuenta el puente en las compañías que no lo tienen ni en las que hacen servicios como días normales (parche 122):
+  // a esas les quedan sábado y domingo como fin de semana normal y el resto de días como laborables (los festivos sueltos se ponen a mano en la estimación).
+  const propios = filas.filter(p=>!(p.excluir_companias||[]).includes(compania) && !(p.servicios_companias||[]).includes(compania));
   // Un puente puede empezar cualquier día (parche 117): sus días van desde semana_inicio + dia_inicio hasta la última noche (las noches de antes no son del puente)
   window._servPuentes = propios.map(p=>{ const a = p.dia_inicio || 0; return { ini:ymd(fechaMasDias(p.semana_inicio, a)), fin:ymd(fechaMasDias(p.semana_inicio, p.num_noches-1)), nombre:p.nombre || 'Puente', dias:Array.from({length:p.num_noches-a},(_,i)=>ymd(fechaMasDias(p.semana_inicio, a+i))) }; });
   propios.forEach(p=>{
