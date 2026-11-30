@@ -1951,7 +1951,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // texto distinto al anterior) junto a él en el repo. La app comprueba ese
 // archivo cada 2 minutos y, si cambió, recarga la página sola — así nadie
 // se queda usando una versión vieja sin darse cuenta.
-const APP_VERSION = "2026-11-30T15:15:00";
+const APP_VERSION = "2026-11-30T19:45:00";
 document.querySelectorAll('.ver-tag').forEach(e=>{ e.textContent = 'v'+APP_VERSION; }); // la versión se ve pequeña, arriba a la derecha de la cabecera
 // Devuelve true si hay versión nueva (y en ese caso recarga la página).
 let _verTs = 0;
@@ -6093,8 +6093,8 @@ async function alFiabCargar(forzar){
   ALFIAB.cargando = (async()=>{
     const per = CURRENT.persona, gente = (CURRENT.seccionPeople && CURRENT.seccionPeople.length) ? CURRENT.seccionPeople : [per], ids = gente.map(x=>x.id);
     const traer = t => traerTodoServ(()=>sb.from(t).select('persona_id,semana_inicio,confirmado,confirmado_en').in('persona_id', ids).gte('semana_inicio', FIAB_DESDE).order('semana_inicio').order('persona_id'));
-    const [info, rc, rp] = await Promise.all([ histCargarCortes(per.compania), traer('confirmaciones'), traer('confirmaciones_pernocta') ]);
-    const r = fiabCalc({ gente, rc, rp, info, ocultas: SEMANAS_OCULTAS_REAL });
+    const [info, rc, rp, desde] = await Promise.all([ histCargarCortes(per.compania), traer('confirmaciones'), traer('confirmaciones_pernocta'), fiabLeerReinicio(per.compania) ]);
+    const r = fiabCalc({ gente, rc, rp, info, ocultas: SEMANAS_OCULTAS_REAL, desde });
     ALFIAB.por = r.por; ALFIAB.datos = r.por[per.id] || null; return ALFIAB.datos;
   })().catch(()=>null).finally(()=>{ ALFIAB.cargando = null; });
   return ALFIAB.cargando;
@@ -8814,15 +8814,17 @@ async function fiabCargar(forzar){
   FIAB.cargando = true;
   try{
     const c = CURRENT.compania, gente = PE.personas.slice(), ids = gente.map(x=>x.id), ahora = new Date();
-    const [info, ocu, rc, rp] = await Promise.all([
+    const [info, ocu, rc, rp, desde, hist] = await Promise.all([
       histCargarCortes(c),
       sb.from('semanas_ocultas').select('semana_inicio').eq('compania', c),
       traerTodoServ(()=>sb.from('confirmaciones').select('persona_id,semana_inicio,confirmado,confirmado_en').in('persona_id', ids).gte('semana_inicio', FIAB_DESDE).order('semana_inicio').order('persona_id')),
-      traerTodoServ(()=>sb.from('confirmaciones_pernocta').select('persona_id,semana_inicio,confirmado,confirmado_en').in('persona_id', ids).gte('semana_inicio', FIAB_DESDE).order('semana_inicio').order('persona_id'))
+      traerTodoServ(()=>sb.from('confirmaciones_pernocta').select('persona_id,semana_inicio,confirmado,confirmado_en').in('persona_id', ids).gte('semana_inicio', FIAB_DESDE).order('semana_inicio').order('persona_id')),
+      fiabLeerReinicio(c),
+      peRO() ? Promise.resolve([]) : fiabLeerHistorico(c)
     ]);
     const ocultas = new Set(((ocu && ocu.data) || []).map(r=>r.semana_inicio));
-    const { por, faltan, semanas } = fiabCalc({ gente, rc, rp, info, ocultas, ahora });
-    Object.assign(FIAB, { cargado:true, error:null, por, faltan, semanas, comp:c });
+    const { por, faltan, semanas } = fiabCalc({ gente, rc, rp, info, ocultas, ahora, desde });
+    Object.assign(FIAB, { cargado:true, error:null, por, faltan, semanas, comp:c, desde, hist, histDatos: FIAB.comp===c ? FIAB.histDatos : null });
     if(!FIAB.sel || ![...semanas.comidas, ...semanas.pernoctas].includes(FIAB.sel)) FIAB.sel = [...new Set([...semanas.comidas, ...semanas.pernoctas])].sort().pop() || null;
   }catch(e){ FIAB.error = (e && e.message) || String(e); }
   FIAB.cargando = false;
@@ -8831,12 +8833,117 @@ async function fiabCargar(forzar){
 }
 // Repinta la caja de fiabilidad: el Furry la tiene junto a «Conexión», los mandos debajo de la lista
 function fiabPintarCaja(){ if(peRO()) pePonerHtml('admin-pe-fiabm', fiabVe() ? fiabCajaHtml() : ''); else pePintarConexion(); }
+/* ---- 🔄 Reiniciar la fiabilidad (parche 125): el Furry o el superadmin la ponen a cero desde un momento; lo de antes se guarda y solo lo ven ellos ---- */
+const fiabFH = t => t ? new Date(t).toLocaleString('es-ES', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' }) : '';
+const FIAB_REINI = new Map(); // compañía → { d: Date|null, t }
+async function fiabLeerReinicio(c, forzar){
+  const x = FIAB_REINI.get(c); if(x && !forzar && Date.now()-x.t < 60000) return x.d;
+  try{
+    const { data, error } = await sb.from('fiabilidad_reinicios').select('desde').eq('compania', c).order('desde', { ascending:false }).limit(1);
+    if(error) throw error;
+    const d = data && data[0] ? new Date(data[0].desde) : null; FIAB_REINI.set(c, { d, t:Date.now() }); FIAB.sinParche125 = false; return d;
+  }catch(e){ FIAB.sinParche125 = /fiabilidad_reinicios|schema cache|does not exist/i.test((e && e.message) || ''); return null; }
+}
+async function fiabLeerHistorico(c){
+  try{
+    const { data, error } = await sb.from('fiabilidad_historico').select('reinicio_id,periodo_desde,periodo_hasta,fiabilidad_reinicios(nota)').eq('compania', c).order('periodo_hasta', { ascending:false });
+    if(error) throw error; return data || [];
+  }catch(e){ return []; }
+}
+function fiabReinicioHtml(){
+  if(peRO()) return '';
+  const n = (FIAB.hist||[]).length;
+  return `<div class="fiab-bloque" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+    <span class="small-note" style="margin:0;">${FIAB.desde ? `🔄 Contando desde el reinicio del <b>${fiabFH(FIAB.desde)}</b>` : `Contando desde el ${fmt(new Date(FIAB_DESDE+'T00:00:00'))} (no se ha reiniciado nunca)`}</span>
+    <span style="display:flex;gap:6px;flex-wrap:wrap;">${n ? `<button type="button" class="small-btn" onclick="fiabVerHistorico()">🗂 Valores anteriores (${n})</button>` : ''}<button type="button" class="small-btn" onclick="fiabPedirReinicio()">🔄 Reiniciar fiabilidad</button></span></div>`;
+}
+function fiabPedirReinicio(){
+  if(FIAB.sinParche125){ showToast('Falta aplicar el parche 125 (parche_125_fiabilidad_reinicio.sql) en Supabase.'); return; }
+  if(!FIAB.cargado || FIAB.error){ showToast('Espera a que termine de calcularse la fiabilidad.'); return; }
+  abrirModalGlobal(`<h3>🔄 Reiniciar la fiabilidad</h3>
+    <p>Se guardan los valores de ahora de toda la ${CURRENT.compania}ª Compañía y la fiabilidad de todos empieza de cero: a partir de este momento solo cuentan las semanas cuyo plazo cierre <b>después del reinicio</b>.</p>
+    <p class="small-note">Los valores de antes los podréis ver solo tú y el superadmin, en «🗂 Valores anteriores» y en la ficha de cada uno. Hasta que cierre el primer plazo nadie tendrá porcentaje y nadie queda bloqueado para pedir cambios de servicio.</p>
+    <div class="field"><label for="fiab-nota">Nota (opcional)</label><input id="fiab-nota" type="text" maxlength="300" placeholder="P. ej.: se corrige el cálculo de la fiabilidad"></div>
+    <div class="modal-botones"><button class="small-btn" onclick="cerrarModalGlobal()">Cancelar</button><button class="primary-btn" style="width:auto;" id="fiab-btn-rein" onclick="fiabReiniciar()">🔄 Reiniciar</button></div>`);
+}
+function fiabFoto(){ // los valores de ahora, para guardarlos
+  const lim = o => o ? { ok:o.ok, total:o.total, fallos:o.fallos } : null;
+  return { v:1, calculado_desde: FIAB.desde ? FIAB.desde.toISOString() : FIAB_DESDE, umbral: FIAB_UMBRAL, semanas: FIAB.semanas,
+    personas: (PE.personas||[]).map(x=>{ const f = FIAB.por[x.id] || {}; return { id:x.id, n:`${x.apellidos}, ${x.nombre}`, s:x.seccion, semana:lim(f.semana), comidas:lim(f.comidas), pernoctas:lim(f.pernoctas) }; }) };
+}
+async function fiabReiniciar(){
+  const b = document.getElementById('fiab-btn-rein'); if(b){ b.disabled = true; b.textContent = 'Reiniciando…'; }
+  const nota = ((document.getElementById('fiab-nota')||{}).value || '').trim();
+  const { error } = await sb.rpc('fiab_reiniciar', { p_compania: CURRENT.compania, p_datos: fiabFoto(), p_nota: nota || null });
+  if(error){ showToast(/fiab_reiniciar|schema cache|does not exist/i.test(error.message||'') ? 'Falta aplicar el parche 125 (parche_125_fiabilidad_reinicio.sql) en Supabase.' : error.message); if(b){ b.disabled = false; b.textContent = '🔄 Reiniciar'; } return; }
+  cerrarModalGlobal(); FIAB_REINI.delete(CURRENT.compania); FIAB.histDatos = null; FIAB.cargado = false;
+  showToast('🔄 Fiabilidad reiniciada. Los valores de antes quedan guardados en «Valores anteriores».');
+  fiabPintarCaja(); fiabCargar(true);
+}
+async function fiabDeshacerReinicio(){
+  if(!confirm('¿Deshacer el último reinicio? La fiabilidad vuelve a contar como antes de reiniciarla y esa foto guardada se borra.')) return;
+  const { error } = await sb.rpc('fiab_deshacer_reinicio', { p_compania: CURRENT.compania });
+  if(error){ showToast(error.message); return; }
+  cerrarModalGlobal(); FIAB_REINI.delete(CURRENT.compania); FIAB.histDatos = null; FIAB.cargado = false;
+  showToast('↩️ Reinicio deshecho.'); fiabPintarCaja(); fiabCargar(true);
+}
+async function fiabCargarHistDatos(){
+  if(FIAB.histDatos) return FIAB.histDatos;
+  const { data, error } = await sb.from('fiabilidad_historico').select('reinicio_id,periodo_desde,periodo_hasta,datos,fiabilidad_reinicios(nota)').eq('compania', CURRENT.compania).order('periodo_hasta', { ascending:false });
+  if(error) throw error;
+  FIAB.histDatos = data || []; return FIAB.histDatos;
+}
+const fiabPeriodo = h => `${h.periodo_desde ? 'Del '+fiabFH(h.periodo_desde) : 'Desde el principio'} al ${fiabFH(h.periodo_hasta)}`;
+const fiabPctO = o => o && o.total ? Math.round(100*o.ok/o.total) : null;
+async function fiabVerHistorico(){
+  abrirModalGlobal('<h3>🗂 Fiabilidad: valores anteriores</h3><div id="fiab-hist-cuerpo"><p class="small-note">Cargando…</p></div>');
+  let hs; try{ hs = await fiabCargarHistDatos(); }catch(e){ const el = document.getElementById('fiab-hist-cuerpo'); if(el) el.innerHTML = `<p class="small-note" style="color:var(--danger);">${escHtml(e.message||String(e))}</p>`; return; }
+  const el = document.getElementById('fiab-hist-cuerpo'); if(!el) return;
+  el.innerHTML = `<p class="small-note" style="margin-top:0;">Solo los ves tú y el superadmin. Cada periodo es cómo estaba la fiabilidad justo antes de reiniciarla.</p>
+    ${hs.map((h,i)=>{ const ps = (h.datos && h.datos.personas) || []; let ok = 0, t = 0; ps.forEach(x=>{ if(x.semana){ ok += x.semana.ok; t += x.semana.total; } }); const pct = t ? Math.round(100*ok/t) : null; const nota = h.fiabilidad_reinicios && h.fiabilidad_reinicios.nota;
+      return `<div style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><b style="font-size:.9rem;">${fiabPeriodo(h)}</b>${pct==null ? '' : `<b style="color:${fiabColor(pct)};">${pct} %</b>`}</div>
+        ${nota ? `<div class="small-note" style="margin:2px 0 0;">📝 ${escHtml(nota)}</div>` : ''}
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"><button class="small-btn" onclick="fiabVerPeriodo(${h.reinicio_id})">👁 Ver a todos</button>${i===0 ? '<button class="small-btn" onclick="fiabDeshacerReinicio()">↩️ Deshacer este reinicio</button>' : ''}</div></div>`; }).join('') || '<p class="small-note">No hay valores anteriores.</p>'}
+    <div class="modal-botones"><button class="small-btn" onclick="cerrarModalGlobal()">Cerrar</button></div>`;
+}
+function fiabVerPeriodo(id){
+  const h = (FIAB.histDatos||[]).find(x=>x.reinicio_id===id); if(!h) return;
+  FIAB.periodo = h; FIAB.periodoQ = '';
+  abrirModalGlobal(`<h3>🗂 ${escHtml(fiabPeriodo(h))}</h3><div id="fiab-per-secs"></div>
+    <div class="field" style="margin:10px 0 6px;"><input type="search" placeholder="🔍 Buscar por apellido o nombre" oninput="FIAB.periodoQ=this.value;fiabPintarPeriodo()"></div><div id="fiab-per-lista"></div>
+    <div class="modal-botones"><button class="small-btn" onclick="fiabVerHistorico()">‹ Periodos</button><button class="small-btn" onclick="cerrarModalGlobal()">Cerrar</button></div>`);
+  const ps = (h.datos && h.datos.personas) || [], secs = [...new Set(ps.map(x=>x.s))].sort((a,b)=>a-b);
+  document.getElementById('fiab-per-secs').innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:6px;">${secs.map(sn=>{ let ok = 0, t = 0; ps.filter(x=>x.s===sn).forEach(x=>{ if(x.semana){ ok += x.semana.ok; t += x.semana.total; } }); const pct = t ? Math.round(100*ok/t) : null;
+    return `<span class="pe-sec-fiab" style="color:${fiabColor(pct)};border-color:${fiabColor(pct)};">Sección ${CURRENT.compania}${sn} · ${pct==null ? '—' : pct+' %'}</span>`; }).join('')}</div>`;
+  fiabPintarPeriodo();
+}
+function fiabPintarPeriodo(){
+  const h = FIAB.periodo, el = document.getElementById('fiab-per-lista'); if(!h || !el) return;
+  const nz = x => String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(), q = nz(FIAB.periodoQ);
+  const ps = ((h.datos && h.datos.personas) || []).filter(x=>!q || nz(x.n).includes(q))
+    .sort((a,b)=>(fiabPctO(a.semana) ?? 101) - (fiabPctO(b.semana) ?? 101) || String(a.n).localeCompare(String(b.n),'es'));
+  el.innerHTML = ps.map(x=>{ const t = fiabPctO(x.semana), c = fiabPctO(x.comidas), p = fiabPctO(x.pernoctas);
+    return `<div style="display:flex;justify-content:space-between;gap:8px;font-size:.82rem;padding:4px 0;border-bottom:1px solid var(--line);"><span>${escHtml(x.n)} <span class="pe-sec">${CURRENT.compania}${x.s}</span></span>
+      <span style="text-align:right;white-space:nowrap;"><b style="color:${fiabColor(t)};">${t==null ? '—' : t+' %'}</b> <span class="pe-sec">${x.semana ? `(${x.semana.ok}/${x.semana.total})` : ''} · 🍽️ ${c==null?'—':c+'%'} · 🛏️ ${p==null?'—':p+'%'}</span></span></div>`; }).join('') || '<p class="small-note">Nadie coincide con la búsqueda.</p>';
+}
+function fiabAntPersonaHtml(id){
+  const filas = (FIAB.histDatos||[]).map(h=>{ const x = ((h.datos && h.datos.personas) || []).find(y=>String(y.id)===String(id)); return x ? { h, x } : null; }).filter(Boolean);
+  if(!filas.length) return '<p class="small-note" style="margin:0;">No tiene valores de antes del reinicio.</p>';
+  return `<div style="font-weight:800;font-size:.8rem;margin-bottom:2px;">🗂 Antes del reinicio <span class="pe-sec">(solo lo ves tú y el superadmin)</span></div>` + filas.map(({ h, x })=>{ const t = fiabPctO(x.semana), c = fiabPctO(x.comidas), p = fiabPctO(x.pernoctas);
+    return `<div style="font-size:.8rem;padding:2px 0;"><b style="color:${fiabColor(t)};">${t==null ? '—' : t+' %'}</b> ${x.semana ? `(${x.semana.ok} de ${x.semana.total})` : ''} · 🍽️ ${c==null?'—':c+'%'} · 🛏️ ${p==null?'—':p+'%'} <span class="pe-sec">· ${escHtml(fiabPeriodo(h))}</span></div>`; }).join('');
+}
+async function fiabAntPersona(id){
+  const els = () => document.querySelectorAll(`[data-fiab-ant="${CSS.escape(String(id))}"]`);
+  els().forEach(e=>{ e.innerHTML = '<p class="small-note" style="margin:0;">Cargando…</p>'; });
+  try{ await fiabCargarHistDatos(); }catch(e){ els().forEach(x=>{ x.innerHTML = `<p class="small-note" style="margin:0;color:var(--danger);">${escHtml(e.message||String(e))}</p>`; }); return; }
+  els().forEach(e=>{ e.innerHTML = fiabAntPersonaHtml(id); });
+}
 // El cálculo en sí (lo usan el Furry, para toda la compañía, y el alumno, con su sección)
-function fiabCalc({ gente, rc, rp, info, ocultas, ahora }){
-    ahora = ahora || new Date(); ocultas = ocultas || new Set();
+function fiabCalc({ gente, rc, rp, info, ocultas, ahora, desde }){
+    ahora = ahora || new Date(); ocultas = ocultas || new Set(); // desde: fecha del último reinicio (solo cuentan las semanas cuyo plazo cierra después)
     const por = {}, faltan = { comidas:{}, pernoctas:{} }, semanas = { comidas:[], pernoctas:[] };
     [['comidas', rc], ['pernoctas', rp]].forEach(([m, filas])=>{
-      const semanasM = WEEKS.map(w=>w.key).filter(k=>k>=FIAB_DESDE && !ocultas.has(k) && (m!=='pernoctas' || !PERNOCTA_SEMANAS_INCLUIDAS[k]) && histCorteDe(info, k, m) < ahora);
+      const semanasM = WEEKS.map(w=>w.key).filter(k=>k>=FIAB_DESDE && !ocultas.has(k) && (m!=='pernoctas' || !PERNOCTA_SEMANAS_INCLUIDAS[k]) && histCorteDe(info, k, m) < ahora && (!desde || histCorteDe(info, k, m) > desde));
       semanas[m] = semanasM;
       const enBloque = new Map(); // «Confirmar a todos»: muchas en el mismo segundo
       filas.forEach(r=>{ if(r.confirmado && r.confirmado_en){ const k = r.semana_inicio+'|'+String(r.confirmado_en).slice(0,19); enBloque.set(k, (enBloque.get(k)||0) + 1); } });
@@ -8917,7 +9024,8 @@ function fiabDetalleHtml(p){
       <div style="height:7px;border-radius:99px;background:var(--paper-alt);overflow:hidden;margin-top:3px;"><div style="height:100%;width:${pct||0}%;background:${fiabColor(pct)};"></div></div>
       ${o && o.fallos.length ? `<div class="pe-sec" style="margin-top:3px;">Sin confirmar a tiempo: ${o.fallos.slice().reverse().map(k=>fmt(new Date(k+'T00:00:00'))).join(', ')}</div>` : ''}</div>`; };
   return `${t ? `<div style="font-size:1.4rem;font-weight:800;color:${fiabColor(t.pct)};line-height:1;">${t.pct}% <span class="pe-sec" style="font-size:.75rem;font-weight:600;">(${t.ok} de ${t.total} semanas enteras confirmadas a tiempo)</span></div>` : '<p class="small-note" style="margin:0;">Todavía no hay semanas cerradas que contar.</p>'}
-    ${barra('comidas')}${barra('pernoctas')}<p class="small-note" style="margin:4px 0 0;">Semanas cerradas desde el ${fmt(new Date(FIAB_DESDE+'T00:00:00'))} en las que confirmó antes del cierre del plazo.</p>`;
+    ${barra('comidas')}${barra('pernoctas')}<p class="small-note" style="margin:4px 0 0;">${FIAB.desde ? `Semanas cuyo plazo cerró después del reinicio del ${fiabFH(FIAB.desde)}` : `Semanas cerradas desde el ${fmt(new Date(FIAB_DESDE+'T00:00:00'))}`} en las que confirmó antes del cierre del plazo.</p>
+    ${!peRO() && (FIAB.hist||[]).length ? `<div class="fiab-ant" data-fiab-ant="${escHtml(String(p.id))}" style="margin-top:8px;">${FIAB.histDatos ? fiabAntPersonaHtml(p.id) : `<button class="small-btn" onclick="fiabAntPersona('${escHtml(String(p.id))}')">🗂 Ver su fiabilidad de antes del reinicio</button>`}</div>` : ''}`;
 }
 function fiabSel(v){ if(!v) return; FIAB.sel = v; fiabPintarCaja(); }
 // Ventanita con la fiabilidad de una persona (al pulsar su nombre en un podio o una lista); desde ahí se puede abrir su ficha
@@ -8979,7 +9087,7 @@ function fiabCajaHtml(){
     .sort((a,b)=>b.n-a.n || a.g-b.g || String(a.x.apellidos).localeCompare(String(b.x.apellidos),'es'));
   const dosCol = (a, b) => `<div class="fiab-dos"><div><div class="fiab-sub">📅 Semana del ${fSel}</div>${a}</div><div><div class="fiab-sub">📈 En general</div>${b}</div></div>`;
   const nada = t => `<p class="small-note" style="margin:6px 0;text-align:center;">${t}</p>`;
-  return cab + (sems.length ? sel : '<p class="small-note">Todavía no hay semanas cerradas.</p>')
+  return cab + fiabReinicioHtml() + (sems.length ? sel : `<p class="small-note">${FIAB.desde ? 'Desde el reinicio todavía no ha cerrado ningún plazo: aún no hay semanas que contar.' : 'Todavía no hay semanas cerradas.'}</p>`)
     + `<div class="fiab-bloque"><h4>🏆 Podio de secciones</h4>${dosCol(fiabPodioHtml(podSecSem,'mejor') || nada('Sin datos esa semana.'), fiabPodioHtml(podSecGen,'mejor') || nada('Sin datos.'))}</div>
     <div class="fiab-bloque"><h4>🚨 Podio de los menos fiables</h4>${dosCol(
       peorSem.length ? fiabPodioHtml(peorSem.map(o=>({ nom:nom(o.x.id), pct:o.que, color:'#c0392b' })),'peor') + (peorSem.length>3 ? `<div class="pe-sec" style="text-align:center;">y ${peorSem.length-3} más</div>` : '') : nada('✅ Esa semana todos la confirmaron entera.'),
