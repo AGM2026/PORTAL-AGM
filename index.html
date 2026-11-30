@@ -1951,7 +1951,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // texto distinto al anterior) junto a él en el repo. La app comprueba ese
 // archivo cada 2 minutos y, si cambió, recarga la página sola — así nadie
 // se queda usando una versión vieja sin darse cuenta.
-const APP_VERSION = "2026-11-30T14:30:00";
+const APP_VERSION = "2026-11-30T15:15:00";
 document.querySelectorAll('.ver-tag').forEach(e=>{ e.textContent = 'v'+APP_VERSION; }); // la versión se ve pequeña, arriba a la derecha de la cabecera
 // Devuelve true si hay versión nueva (y en ese caso recarga la página).
 let _verTs = 0;
@@ -14339,10 +14339,14 @@ const LIB_AZUL = [0.11,0.27,0.70], LIB_AZUL_CSS = '#1c45b3';
 const LIB_MES = ['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
 const LIB_MES3 = ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
 const LIB_DIAS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
-const LIB_ESTADO = { borrador:['Borrador','#4f5752','#eef0ec'], pendiente:['Pendiente de firma','#2b3f7a','#e4e8f4'], editado:['Editado tras firmar','#7a4a00','#fbebd0'], firmado:['Firmado','#1d5a33','#dcefe2'] };
+const LIB_ESTADO = { borrador:['Borrador','#4f5752','#eef0ec'], pendiente:['Pendiente de firma','#2b3f7a','#e4e8f4'], editado:['Editado tras firmar','#7a4a00','#fbebd0'], firmado:['Firmado','#1d5a33','#dcefe2'], cancelado:['Borrado / cancelado','#8a1c1c','#f8e1e1'] };
+const LIB_COLS_LISTA = 'id,compania,desde,hasta,hojas,estado,firma_tipo,firma_nombre,firmado_en,enviado_en,actualizado_en,historial,estado_previo,cancelado_en,cancelado_motivo';
+const LIB_GS_N = 22; // Guardias de Seguridad: 22 cadetes
 const LIB_HOJA_NOMBRE = { orden:'Orden', imag:'Imaginarias', gs:'Seguridad' };
 const libComp = () => CURRENT && (CURRENT.compania || (CURRENT.persona && CURRENT.persona.compania));
 const libEsMandos = () => !!(CURRENT && CURRENT.mode==='cuartel' && CURRENT.mandos);
+// Ven el libro el comandante y los capitanes; firma el comandante (en la vista previa del superadmin, también, para probarlo)
+const libEsComandante = () => libEsMandos() && (!!CURRENT.vistaPrevia || (typeof empleoDeNombre==='function' && empleoDeNombre(String((typeof CUARTEL!=='undefined' && CUARTEL.nombre)||''))==='Comandante'));
 const libFecha = s => new Date(s+'T00:00:00');
 const libFechaHora = t => t ? new Date(t).toLocaleString('es-ES',{ day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' }) : '';
 const libErr = e => { const m = (e && e.message) || String(e||''); return /libros_guardia|libro_guardia_firmar|schema cache|does not exist/i.test(m) ? 'Falta aplicar el parche 123 (parche_123_libro_guardias.sql) en Supabase.' : m; };
@@ -14357,7 +14361,7 @@ function libModal(html){
 function libVacioDia(fecha){
   return { fecha, nave1:'', nave2:'', conGs:false,
     orden:{ sgto:'', sgto_i:'', cabo:'', cabo_i:'', cuartelero:'', cuartelero_i:'', rec:'', rec_i:'', ginfo:'', ginfo_i:'', casino:'', casino_i:'', i1:'', i2:'', i3:'', i4:'', ii:'' },
-    gs:{ sgto:'', sgto_i:'', cabo1:'', cabo2:'', cabo_i:'', l:Array(21).fill(''), im:['',''] } };
+    gs:{ sgto:'', sgto_i:'', cabo1:'', cabo2:'', cabo_i:'', l:Array(LIB_GS_N).fill(''), im:['',''] } };
 }
 const libNomOrden = p => p ? [p.apellidos, p.nombre].filter(Boolean).join(', ') : ''; // «Soriano Cano, Marcos»
 const libNomGs = p => p ? `${p.nombre||''} ${p.apellidos||''}`.trim().toUpperCase() : ''; // «MARCOS SORIANO CANO»
@@ -14477,14 +14481,14 @@ function libPagGs(d, comp, f){
   const lab = (x, y, txt, val) => { const w = T(x, y, txt, { sz:12.5 }); T(x+w+8, y, val, { sz:11, az:true, max:540-(x+w+8) }); };
   lab(53, 133, 'Sgto. de Prevención,  C.C/D.C.:', g.sgto); lab(53, 149, 'Imaginaria, C.C/D.C.:', g.sgto_i);
   lab(53, 184, 'Cabo de Prevención,  C.C/D.C.:', g.cabo1); lab(53, 200, 'Cabo de Prevención,  C.C/D.C.:', g.cabo2); lab(53, 217, 'Imaginaria, C.C/D.C.:', g.cabo_i);
-  for(let i=0; i<21; i++){
-    const y = 265 + i*16.2;
+  for(let i=0; i<LIB_GS_N; i++){
+    const y = 263 + i*15.6;
     T(91, y, (i+1)+'.', { sz:12.5, der:true });
     const w = T(95, y, 'C.C/D.C.:', { sz:12.5 });
     T(95+w+6, y, g.l[i], { sz:10.5, az:true, max:540-(95+w+6) });
   }
-  lab(71, 607, 'Imaginaria C.C/D.C.:', g.im[0]); lab(71, 621, 'Imaginaria C.C/D.C.:', g.im[1]);
-  libFirmaBloque(h, comp, f, { sz:12.5, mes:LIB_MES, zx:128, zy:640, zd:222, zde:254, zmx:274, za:385, cx:166, cy:655, cn:291, cc:331, fx:166, fy:737, fmax:330, sig:[200,672,220,56] });
+  lab(71, 615, 'Imaginaria C.C/D.C.:', g.im[0]); lab(71, 630, 'Imaginaria C.C/D.C.:', g.im[1]);
+  libFirmaBloque(h, comp, f, { sz:12.5, mes:LIB_MES, zx:128, zy:650, zd:222, zde:254, zmx:274, za:385, cx:166, cy:665, cn:291, cc:331, fx:166, fy:745, fmax:330, sig:[200,682,220,54] });
   T(508, 815, 'GUARDIAS DE SEGURIDAD', { sz:11, b:true, der:true });
   return h;
 }
@@ -14565,25 +14569,39 @@ async function libHash(o){
 }
 
 /* ---------- Lista de libros ---------- */
+const libFiltrarMandos = a => a.filter(l=>!libEsMandos() || (l.estado!=='borrador' && !(l.estado==='cancelado' && l.estado_previo==='borrador')));
 async function libCargarLista(){
-  const { data, error } = await sb.from('libros_guardia').select('id,compania,desde,hasta,hojas,estado,firma_tipo,firma_nombre,firmado_en,enviado_en,actualizado_en,historial').eq('compania', libComp()).order('desde', { ascending:false }).order('id', { ascending:false }).limit(80);
+  const { data, error } = await sb.from('libros_guardia').select(LIB_COLS_LISTA).eq('compania', libComp()).order('desde', { ascending:false }).order('id', { ascending:false }).limit(80);
+  if(error && /estado_previo|cancelado/i.test(error.message||'')){ // sin el parche 124 todavía
+    const r = await sb.from('libros_guardia').select('id,compania,desde,hasta,hojas,estado,firma_tipo,firma_nombre,firmado_en,enviado_en,actualizado_en,historial').eq('compania', libComp()).order('desde', { ascending:false }).order('id', { ascending:false }).limit(80);
+    LIB.error = r.error ? libErr(r.error) : null; LIB.lista = libFiltrarMandos(r.data || []); return;
+  }
   LIB.error = error ? libErr(error) : null;
-  LIB.lista = (data || []).filter(l=>!libEsMandos() || l.estado!=='borrador');
+  LIB.lista = libFiltrarMandos(data || []);
 }
 function libFilaHtml(l){
   const mandos = libEsMandos(), ult = (l.historial||[]).filter(h=>h.accion==='firma_anulada').slice(-1)[0];
-  const det = l.estado==='firmado' ? `Firmado ${l.firma_tipo==='autofirma'?'con AutoFirma':'a mano'} · ${libFechaHora(l.firmado_en)}`
+  const det = l.estado==='cancelado' ? `${l.estado_previo==='firmado' ? 'Estaba firmado. ' : ''}Borrado el ${libFechaHora(l.cancelado_en)}${l.cancelado_motivo ? ' · Motivo: '+l.cancelado_motivo : ''}`
+    : l.estado==='firmado' ? `Firmado ${l.firma_tipo==='autofirma'?'con AutoFirma':'a mano'} · ${libFechaHora(l.firmado_en)}`
     : l.estado==='editado' ? `Editado tras firmar${ult ? ' el '+libFechaHora(ult.en) : ''}: hay que volver a firmarlo`
     : l.estado==='pendiente' ? `Enviado a firmar · ${libFechaHora(l.enviado_en)}` : 'Sin enviar';
   const bt = [`<button class="small-btn" onclick="libAbrir(${l.id})">${mandos ? '👁 Ver' : '✏️ Ver / editar'}</button>`];
   if(!mandos && l.estado==='borrador') bt.push(`<button class="small-btn" onclick="libEnviar(${l.id})">📨 Enviar a firmar</button>`);
-  if(mandos && (l.estado==='pendiente' || l.estado==='editado')) bt.push(`<button class="small-btn" onclick="libAbrir(${l.id}, true)">✍️ Firmar</button>`);
+  if(libEsComandante() && (l.estado==='pendiente' || l.estado==='editado')) bt.push(`<button class="small-btn" onclick="libAbrir(${l.id}, true)">✍️ Firmar</button>`);
   bt.push(`<button class="small-btn" onclick="libDescargar(${l.id})">⬇️ PDF</button>`);
-  if(!mandos && (l.estado==='borrador' || l.estado==='pendiente')) bt.push(`<button class="small-btn danger" onclick="libBorrar(${l.id})" aria-label="Borrar libro">🗑</button>`);
+  if(!mandos && l.estado==='cancelado') bt.push(`<button class="small-btn" onclick="libRecuperar(${l.id})">↩️ Recuperar</button>`);
   return `<div style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;">
     <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;"><div><b>${escHtml(libRango(l))}</b>
       <div class="small-note" style="margin:2px 0 0;">${escHtml((l.hojas||[]).map(h=>LIB_HOJA_NOMBRE[h]||h).join(' + '))} · ${escHtml(det)}</div></div>${libEstadoChip(l.estado)}</div>
     <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">${bt.join('')}</div></div>`;
+}
+function libBotonCompleto(){
+  return `<button class="primary-btn" style="width:auto;padding:9px 16px;margin:0 0 12px;" onclick="libVerCompleto()">📖 Ver el libro completo</button>`;
+}
+function libCanceladosHtml(){
+  const c = LIB.lista.filter(l=>l.estado==='cancelado');
+  if(!c.length) return '';
+  return `<details style="margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;"><summary style="font-weight:700;cursor:pointer;">🗑 Borrados o cancelados (${c.length})</summary><div style="margin-top:8px;">${c.map(libFilaHtml).join('')}</div></details>`;
 }
 function libPintarLista(){ if(libEsMandos()) libPintarMandos(); else libPintarFurry(); }
 async function libVolverLista(){
@@ -14611,7 +14629,9 @@ function libPintarFurry(){
       <label><input type="checkbox" id="lib-h-gs" checked> Guardias de Seguridad (solo los días que haya)</label></div>
     <button class="primary-btn" style="width:auto;padding:10px 18px;" onclick="libGenerar()">📒 Generar libro de guardias</button>
     <h4 style="margin:20px 0 8px;">Libros generados</h4>
-    ${LIB.lista.length ? LIB.lista.map(libFilaHtml).join('') : '<p class="small-note">Todavía no hay ninguno.</p>'}
+    ${libBotonCompleto()}
+    ${LIB.lista.filter(l=>l.estado!=='cancelado').map(libFilaHtml).join('') || '<p class="small-note">Todavía no hay ninguno.</p>'}
+    ${libCanceladosHtml()}
     <div class="modal-botones"><button class="small-btn" onclick="cerrarModalGlobal()">Cerrar</button></div>`;
 }
 function libModo(m){ const f = document.getElementById('lib-fecha'); if(f) LIB.fechaSel = f.value; LIB.modo = m; libPintarFurry(); }
@@ -14637,12 +14657,74 @@ async function libEnviar(id){
   showToast('📨 Enviado a firmar. Lo verán los mandos en Servicios › Libro de guardias.');
   if(LIB.actual && LIB.actual.id===id) await libAbrir(id); else { await libCargarLista(); libPintarFurry(); }
 }
-async function libBorrar(id){
-  if(!confirm('¿Borrar este libro? (Solo se pueden borrar los que no se han firmado nunca.)')) return;
-  const { error } = await sb.from('libros_guardia').delete().eq('id', id);
-  if(error){ showToast(libErr(error)); return; }
-  if(LIB.actual && LIB.actual.id===id){ LIB.actual = null; LIB.sucio = false; }
+// Borrar: un borrador que nunca se envió se borra del todo; lo enviado o firmado queda «cancelado» (los mandos lo ven en «Borrados o cancelados»)
+async function libPedirBorrar(id){
+  const L = LIB.actual && LIB.actual.id===id ? LIB.actual : LIB.lista.find(l=>l.id===id); if(!L) return;
+  if(L.estado==='borrador'){
+    if(!confirm('¿Borrar este borrador? Nunca se ha enviado a firmar, así que se borra del todo.')) return;
+    const { error } = await sb.from('libros_guardia').delete().eq('id', id);
+    if(error){ showToast(libErr(error)); return; }
+    LIB.actual = null; LIB.sucio = false; showToast('🗑 Borrador borrado.');
+    await libCargarLista(); libPintarFurry(); return;
+  }
+  const el = document.getElementById('lib-cuerpo'); if(!el) return;
+  el.innerHTML = `<button class="small-btn" onclick="libPintarLibro()">‹ Volver al libro</button>
+    <h4 style="margin:12px 0 6px;">🗑 Borrar · ${escHtml(libRango(L))}</h4>
+    <p class="small-note" style="margin:0 0 8px;">${L.estado==='firmado' ? 'Está firmado. ' : 'Ya se envió a firmar. '}No se borra del todo: sale del libro completo y los mandos lo verán en «Borrados o cancelados», con el motivo${L.estado==='firmado' ? ' y su firma' : ''}. Si te equivocas, lo puedes recuperar.</p>
+    <div class="field"><label>Motivo (opcional)</label><textarea id="lib-motivo" rows="2" maxlength="300" placeholder="P. ej.: generado dos veces, cambio de cuadrante…" style="width:100%;"></textarea></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;"><button class="small-btn" onclick="libPintarLibro()">No, volver</button><button class="small-btn danger" onclick="libCancelar(${id})">🗑 Sí, borrar el libro</button></div>`;
+}
+async function libCancelar(id){
+  const motivo = ((document.getElementById('lib-motivo')||{}).value || '').trim();
+  const { error } = await sb.from('libros_guardia').update({ estado:'cancelado', cancelado_motivo: motivo || null }).eq('id', id);
+  if(error){ showToast(/cancelado|estado_chk|check constraint/i.test(error.message||'') ? 'Falta aplicar el parche 124 (parche_124_libro_guardias_cancelados.sql) en Supabase.' : libErr(error)); return; }
+  LIB.actual = null; LIB.sucio = false; showToast('🗑 Libro borrado. Queda en «Borrados o cancelados».');
   await libCargarLista(); libPintarFurry();
+}
+async function libRecuperar(id){
+  const L = LIB.lista.find(l=>l.id===id) || (LIB.actual && LIB.actual.id===id ? LIB.actual : null); if(!L) return;
+  if(!confirm(`¿Recuperar este libro? Vuelve a como estaba (${(LIB_ESTADO[L.estado_previo]||[L.estado_previo])[0]}).`)) return;
+  const { error } = await sb.from('libros_guardia').update({ estado:L.estado_previo }).eq('id', id);
+  if(error){ showToast(libErr(error)); return; }
+  showToast('↩️ Libro recuperado.'); await libAbrir(id);
+}
+/* ---------- El libro completo: todos los libros (menos los borrados), uno detrás de otro por fechas ---------- */
+async function libVerCompleto(){
+  const el = document.getElementById('lib-cuerpo'); if(!el) return;
+  if(LIB.sucio && !confirm('Hay cambios sin guardar en este libro. ¿Salir sin guardarlos?')) return;
+  LIB.sucio = false; LIB.actual = null;
+  el.innerHTML = '<p class="small-note">Cargando el libro…</p>';
+  const cols = 'id,compania,desde,hasta,hojas,datos,estado,firma_tipo,firma_trazos,firma_nombre,firma_cargo,firma_hash,firmado_en';
+  const { data, error } = await sb.from('libros_guardia').select(cols).eq('compania', libComp()).neq('estado', 'cancelado').order('desde').order('id').limit(400);
+  if(error){ el.innerHTML = `<button class="small-btn" onclick="libVolverLista()">‹ Todos los libros</button><div class="notice closed" style="margin-top:10px;"><span>${escHtml(libErr(error))}</span></div>`; return; }
+  const libros = libFiltrarMandos(data || []);
+  LIB.completo = libros;
+  const nPag = libros.reduce((a,l)=>a+libPaginas(l, null).length, 0);
+  el.innerHTML = `<button class="small-btn" onclick="libVolverLista()">‹ Todos los libros</button>
+    <h4 style="margin:12px 0 4px;">📖 Libro de guardias completo · ${escHtml(libComp())}ª Compañía</h4>
+    <div class="small-note" style="margin:0 0 8px;">${libros.length} libro${libros.length===1?'':'s'} · ${nPag} hoja${nPag===1?'':'s'}, por orden de fechas. Los borrados no salen.</div>
+    ${libros.length ? `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:10px;">
+      <div class="field" style="flex:1;min-width:200px;margin:0;"><label>Ir a</label><select onchange="libIrA(this.value)">${libros.map(l=>`<option value="${l.id}">${escHtml(libRango(l))} · ${(LIB_ESTADO[l.estado]||[l.estado])[0]}</option>`).join('')}</select></div>
+      <button class="small-btn" onclick="libDescargarCompleto()">⬇️ PDF del libro completo</button></div>` : '<p class="small-note">Todavía no hay ningún libro.</p>'}
+    <div id="lib-completo" style="display:flex;flex-direction:column;gap:14px;align-items:center;background:#e6e8e3;border-radius:12px;padding:12px;overflow-x:auto;"></div>`;
+  // se pinta poco a poco para no bloquear el móvil
+  const cont = document.getElementById('lib-completo'); let i = 0;
+  const paso = () => {
+    if(!cont.isConnected || LIB.completo!==libros || i>=libros.length) return;
+    const l = libros[i++];
+    cont.insertAdjacentHTML('beforeend', `<div id="lib-sec-${l.id}" style="align-self:stretch;display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.85rem;font-weight:700;color:#333;border-top:2px solid #c9cdc4;padding-top:8px;"><span>${escHtml(libRango(l))}</span>${libEstadoChip(l.estado)}</div>` + libHojasHtml(l, libFirmaDe(l)));
+    setTimeout(paso, 0);
+  };
+  paso();
+}
+function libIrA(id){
+  const go = () => { const s = document.getElementById('lib-sec-'+id); if(s){ s.scrollIntoView({ behavior:'smooth', block:'start' }); return true; } return false; };
+  if(!go()) setTimeout(go, 600);
+}
+function libDescargarCompleto(){
+  const libros = LIB.completo || []; if(!libros.length) return;
+  const pags = []; libros.forEach(l=>pags.push(...libPaginas(l, libFirmaDe(l))));
+  descargarArchivo(new Blob([libPdfBytes(pags)], { type:'application/pdf' }), `Libro_guardias_${libComp()}Cia_completo_${libros[0].desde}_al_${libros[libros.length-1].hasta}.pdf`);
 }
 async function libGuardar(silencioso){
   const L = LIB.actual; if(!L) return false;
@@ -14688,6 +14770,7 @@ function libEditorHtml(L){
     if(ho.includes('gs')){
       h += tit(`<label style="font-weight:700;"><input type="checkbox" ${d.conGs?'checked':''} onchange="libSet(${i},'conGs',this.checked)"> Guardias de Seguridad este día</label>`);
       h += fila('Sgto. de Prevención','gs.sgto',g.sgto) + fila('· su Imaginaria','gs.sgto_i',g.sgto_i) + fila('Cabo de Prevención','gs.cabo1',g.cabo1) + fila('Cabo de Prevención','gs.cabo2',g.cabo2) + fila('· su Imaginaria','gs.cabo_i',g.cabo_i);
+      while(g.l.length < LIB_GS_N) g.l.push(''); // los libros hechos con 21 líneas pasan a 22
       g.l.forEach((v,k)=>{ h += fila(`${k+1}. C.C/D.C.`, 'gs.l.'+k, v); });
       h += fila('Imaginaria C.C/D.C.','gs.im.0',g.im[0]) + fila('Imaginaria C.C/D.C.','gs.im.1',g.im[1]);
     }
@@ -14703,23 +14786,26 @@ async function libAbrir(id, firmar){
 }
 function libPintarLibro(){
   const L = LIB.actual, el = document.getElementById('lib-cuerpo'); if(!L || !el) return;
-  const mandos = libEsMandos(), firma = libFirmaDe(L), puedeFirmar = mandos && (L.estado==='pendiente' || L.estado==='editado');
+  const mandos = libEsMandos(), firma = libFirmaDe(L), puedeFirmar = libEsComandante() && (L.estado==='pendiente' || L.estado==='editado'), cancelado = L.estado==='cancelado';
   const anul = (L.historial||[]).filter(h=>h.accion==='firma_anulada');
   const acc = [];
-  if(!mandos){
+  if(!mandos && !cancelado){
     acc.push(`<button class="primary-btn" id="lib-guardar" style="width:auto;padding:8px 14px;" onclick="libGuardar()">💾 Guardar cambios${LIB.sucio?' *':''}</button>`);
     if(L.estado==='borrador') acc.push(`<button class="small-btn" onclick="libEnviar(${L.id})">📨 Enviar a firmar</button>`);
     acc.push(`<button class="small-btn" onclick="libRegenerar()">🔄 Rellenar otra vez desde Servicios</button>`);
   }
+  if(!mandos && cancelado) acc.push(`<button class="small-btn" onclick="libRecuperar(${L.id})">↩️ Recuperar este libro</button>`);
   if(puedeFirmar) acc.push(`<button class="primary-btn" style="width:auto;padding:8px 14px;" onclick="libAbrirFirma()">✍️ Firmar digitalmente</button>`);
   acc.push(`<button class="small-btn" onclick="libDescargar(${L.id})">⬇️ PDF</button>`);
+  if(!mandos && !cancelado) acc.push(`<button class="small-btn danger" onclick="libPedirBorrar(${L.id})">🗑 Borrar libro</button>`);
   el.innerHTML = `<button class="small-btn" onclick="libVolverLista()">‹ Todos los libros</button>
     <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin:12px 0 4px;"><b style="font-size:1.05rem;">${escHtml(libRango(L))}</b>${libEstadoChip(L.estado)}</div>
+    ${cancelado ? `<div class="notice closed" style="margin-top:6px;"><span>Borrado el ${libFechaHora(L.cancelado_en)}${L.cancelado_motivo ? ' · Motivo: '+escHtml(L.cancelado_motivo) : ''}. ${mandos ? '' : 'No cuenta en el libro completo; si fue un error, recupéralo.'}</span></div>` : ''}
     ${L.estado==='firmado' ? `<div class="small-note" style="margin:0;">Firmado por ${escHtml(L.firma_nombre||'')} · ${libFechaHora(L.firmado_en)} · ${L.firma_tipo==='autofirma'?'con AutoFirma (certificado)':'a mano en pantalla'}</div>` : ''}
     ${L.estado==='firmado' && !mandos ? `<div class="notice" style="margin-top:8px;"><span>Ya está firmado, pero lo puedes editar: al guardar, la firma se anula (queda en el historial) y vuelve a los mandos para firmarlo otra vez.</span></div>` : ''}
     ${anul.length ? `<div class="small-note">Historial: ${anul.map(h=>`firma de ${escHtml(h.firma_anterior||'—')} del ${libFechaHora(h.firmado_en)} anulada al editar el ${libFechaHora(h.en)}`).join(' · ')}</div>` : ''}
     <div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px;">${acc.join('')}</div>
-    ${mandos ? '' : `<div id="lib-editor">${libEditorHtml(L)}</div>`}
+    ${mandos || cancelado ? '' : `<div id="lib-editor">${libEditorHtml(L)}</div>`}
     <h4 style="margin:14px 0 8px;">Hojas del libro</h4>
     <div id="lib-hojas" style="display:flex;flex-direction:column;gap:14px;align-items:center;background:#e6e8e3;border-radius:12px;padding:12px;overflow-x:auto;">${libHojasHtml(L, firma)}</div>
     ${puedeFirmar ? `<div style="margin-top:12px;"><button class="primary-btn" onclick="libAbrirFirma()">✍️ Firmar digitalmente</button></div>` : ''}`;
@@ -14735,8 +14821,10 @@ function libPintarMandos(){
   const el = document.getElementById('lib-cuerpo'); if(!el) return;
   const pend = LIB.lista.filter(l=>l.estado==='pendiente' || l.estado==='editado'), firm = LIB.lista.filter(l=>l.estado==='firmado');
   el.innerHTML = `${LIB.error ? `<div class="notice closed"><span>${escHtml(LIB.error)}</span></div>` : ''}
-    <h4 style="margin:0 0 8px;">Pendientes de firma</h4>${pend.length ? pend.map(libFilaHtml).join('') : '<p class="small-note">No hay ninguno pendiente.</p>'}
+    ${libBotonCompleto()}
+    <h4 style="margin:4px 0 8px;">Pendientes de firma${libEsComandante() ? '' : ' (los firma el comandante)'}</h4>${pend.length ? pend.map(libFilaHtml).join('') : '<p class="small-note">No hay ninguno pendiente.</p>'}
     <h4 style="margin:18px 0 8px;">Firmados</h4>${firm.length ? firm.map(libFilaHtml).join('') : '<p class="small-note">Todavía no hay ninguno firmado.</p>'}
+    ${libCanceladosHtml()}
     <div class="modal-botones"><button class="small-btn" onclick="cerrarModalGlobal()">Cerrar</button></div>`;
 }
 async function libContarPendientesMandos(){
@@ -14777,11 +14865,11 @@ function libModoFirma(m){
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;"><span class="small-note" style="margin:0;">Firme con el dedo o con el ratón dentro del recuadro</span><button class="small-btn" onclick="libLimpiarFirma()">Borrar</button></div>`;
     requestAnimationFrame(libPrepararCanvas);
   } else {
-    c.innerHTML = `<div class="notice"><span>Hace falta un <b>ordenador</b> con <b>AutoFirma</b> instalado y tu certificado (TIM o DNIe). Desde el móvil, usa la firma a mano.</span></div>
+    c.innerHTML = `<div class="notice"><span>Necesita un <b>ordenador</b> con <b>AutoFirma</b> instalado y su certificado (TIM o DNIe). Desde el móvil, utilice la firma a mano.</span></div>
       <ol style="font-size:.9rem;padding-left:20px;line-height:1.7;margin:10px 0;">
         <li><button class="small-btn" onclick="libDescargarParaAutofirma()">⬇️ Descargar el PDF para firmar</button></li>
-        <li>Ábrelo con AutoFirma y fírmalo con tu certificado (te guarda un «…_signed.pdf»).</li>
-        <li>Sube aquí ese PDF firmado: <input type="file" id="lib-pdf-firmado" accept="application/pdf,.pdf" onchange="libLeerPdfFirmado(this)"></li></ol>
+        <li>Ábralo con AutoFirma y fírmelo con su certificado (se guardará como «…_signed.pdf»).</li>
+        <li>Suba aquí ese PDF firmado: <input type="file" id="lib-pdf-firmado" accept="application/pdf,.pdf" onchange="libLeerPdfFirmado(this)"></li></ol>
       <div id="lib-pdf-estado" class="small-note"></div>`;
   }
   if(bf) bf.textContent = m==='mano' ? 'Firmar libro' : 'Guardar el libro firmado con AutoFirma';
@@ -14817,21 +14905,21 @@ function libLeerPdfFirmado(inp){
     const u = new Uint8Array(rd.result); let bin = '';
     for(let i=0; i<u.length; i+=0x8000) bin += String.fromCharCode.apply(null, u.subarray(i, i+0x8000));
     if(!bin.startsWith('%PDF')){ if(st) st.textContent = '❌ Ese archivo no es un PDF.'; return; }
-    if(!/\/ByteRange/.test(bin) || !/adbe\.pkcs7|ETSI\.CAdES/.test(bin)){ if(st) st.textContent = '❌ Ese PDF no lleva firma electrónica. Fírmalo con AutoFirma y sube el «…_signed.pdf».'; return; }
+    if(!/\/ByteRange/.test(bin) || !/adbe\.pkcs7|ETSI\.CAdES/.test(bin)){ if(st) st.textContent = '❌ Ese PDF no lleva firma electrónica. Fírmelo con AutoFirma y suba el «…_signed.pdf».'; return; }
     LIB.pdfFirmado = btoa(bin);
-    if(st) st.textContent = `✅ ${file.name} · lleva firma electrónica. Pulsa el botón de abajo para guardarlo.`;
+    if(st) st.textContent = `✅ ${file.name} · lleva firma electrónica. Pulse el botón de abajo para guardarlo.`;
   };
   rd.readAsArrayBuffer(file);
 }
 async function libFirmar(){
   const L = LIB.actual; if(!L) return;
-  if(!(document.getElementById('lib-revisado')||{}).checked){ showToast('Marca que has revisado todas las hojas.'); return; }
+  if(!(document.getElementById('lib-revisado')||{}).checked){ showToast('Marque que ha revisado todas las hojas.'); return; }
   const q = libFirmante(); let p_trazos = null, p_pdf = null;
   if(LIB.modoFirma==='mano'){
-    if(LIB.trazos.reduce((a,t)=>a+t.length, 0) < 8){ showToast('Haz la firma dentro del recuadro.'); return; }
+    if(LIB.trazos.reduce((a,t)=>a+t.length, 0) < 8){ showToast('Haga la firma dentro del recuadro.'); return; }
     p_trazos = LIB.trazos.filter(t=>t.length).map(t=>t.map(p=>[+p[0].toFixed(4), +p[1].toFixed(4)]));
   } else {
-    if(!LIB.pdfFirmado){ showToast('Sube el PDF firmado con AutoFirma.'); return; }
+    if(!LIB.pdfFirmado){ showToast('Suba el PDF firmado con AutoFirma.'); return; }
     p_pdf = LIB.pdfFirmado;
   }
   const b = document.getElementById('lib-btn-firmar'); if(b){ b.disabled = true; b.textContent = 'Firmando…'; }
