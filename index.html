@@ -1668,6 +1668,7 @@ aplicarTema();
       <div class="blq" data-blq="a-s-cuadrante"><h3 class="section-title">Cuadrante de servicios</h3>
       <div class="cajas-grid mini" id="serv-cajas">
         <button type="button" class="caja" onclick="abrirLecturaServicios()"><span class="caja-ico">📣</span><span class="caja-tit">Leer servicios</span><span class="caja-sub">Lo que se lee esta noche</span></button>
+        <button type="button" class="caja" onclick="abrirPuentesServicios()"><span class="caja-ico">🎌</span><span class="caja-tit">Puentes</span><span class="caja-sub">Qué días son de fin de semana</span></button>
         <button type="button" class="caja" onclick="libAbrirFurry()"><span class="caja-ico">📒</span><span class="caja-tit">Libro de guardias</span><span class="caja-sub">Generar y enviar a firmar</span></button>
         <button type="button" class="caja" data-caja="serv|manual" onclick="abrirCaja('serv','manual')"><span class="caja-ico">✍️</span><span class="caja-tit">Añadir o cambiar</span><span class="caja-sub">Un servicio a mano</span></button>
         <button type="button" class="caja" data-caja="serv|quedan" onclick="abrirCaja('serv','quedan')"><span class="caja-ico">⛺</span><span class="caja-tit">Se quedan</span><span class="caja-sub">Gente que no va a maniobras</span></button>
@@ -1951,7 +1952,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // texto distinto al anterior) junto a él en el repo. La app comprueba ese
 // archivo cada 2 minutos y, si cambió, recarga la página sola — así nadie
 // se queda usando una versión vieja sin darse cuenta.
-const APP_VERSION = "2026-12-01T19:20:00";
+const APP_VERSION = "2026-12-02T11:00:00";
 document.querySelectorAll('.ver-tag').forEach(e=>{ e.textContent = 'v'+APP_VERSION; }); // la versión se ve pequeña, arriba a la derecha de la cabecera
 // Devuelve true si hay versión nueva (y en ese caso recarga la página).
 let _verTs = 0;
@@ -2087,6 +2088,18 @@ async function fetchCortesEspeciales(compania){
   (data||[]).forEach(r=>{ (CORTES_ESPECIALES[r.semana_inicio] = CORTES_ESPECIALES[r.semana_inicio] || {})[r.modulo || 'ambos'] = r.corte_en; });
 }
 let PERNOCTA_FORZAR_AGM = {}; // semana_inicio (clave) -> Set de días forzados A MANO por el admin de la compañía (obligatorio dormir en la AGM)
+// «Permitir dormir fuera el viernes» a toda la compañía (parche 128): semanas en las que está activado. null = sin el parche (se usa el interruptor antiguo, para todas las semanas)
+let VIERNES_LIBRE = null;
+function viernesLibreSemana(key){
+  if(VIERNES_LIBRE) return VIERNES_LIBRE.has(key);
+  return !!(CURRENT && CURRENT.companiaInfo && CURRENT.companiaInfo.permitir_desbloqueo_pernocta);
+}
+async function fetchViernesLibre(compania){
+  try{
+    const { data, error } = await sb.from('pernocta_viernes_libre').select('semana_inicio').eq('compania', compania);
+    VIERNES_LIBRE = error ? null : new Set((data||[]).map(r=>String(r.semana_inicio).slice(0,10)));
+  }catch(e){ VIERNES_LIBRE = null; }
+}
 let FORZAR_QUITADOS = {};     // semana_inicio -> Set de días del "por defecto" que el admin ha quitado en esa semana
 let FORZAR_DEFECTO = { dias:[], desde:null }; // días (0 = viernes…) que se fuerzan en TODAS las semanas a partir de la semana "desde"
 async function fetchPernoctaForzarAgm(compania){
@@ -2101,7 +2114,7 @@ async function fetchPernoctaForzarAgm(compania){
     const c = await sb.from('companias').select('forzar_agm_defecto,forzar_agm_defecto_desde').eq('numero', compania).maybeSingle();
     if(!c.error && c.data && Array.isArray(c.data.forzar_agm_defecto) && c.data.forzar_agm_defecto_desde) FORZAR_DEFECTO = { dias:c.data.forzar_agm_defecto.slice(), desde:String(c.data.forzar_agm_defecto_desde).slice(0,10) };
   }catch(e){}
-  await fetchPuentesYManiobras(compania); // además de lo forzado por el admin, se cargan los puentes del superadmin y las maniobras de esta compañía
+  await Promise.all([ fetchPuentesYManiobras(compania), fetchViernesLibre(compania) ]); // además de lo forzado por el admin: los puentes del superadmin, las maniobras de esta compañía y las semanas con el viernes libre
 }
 // Días forzados por el admin de la compañía en esa semana: los marcados a mano + los "por defecto" (desde su fecha), menos los que quitó
 function diasForzadosCompania(week){
@@ -4723,7 +4736,6 @@ async function mandosElegirSemanaCuartel(k){
 async function cargarCuartel(){
   const c = CURRENT.compania;
   const hora = CURRENT.companiaInfo ? CURRENT.companiaInfo.hora_corte : '10:00:00';
-  PERN_DESBLOQUEO = !!(CURRENT.companiaInfo && CURRENT.companiaInfo.permitir_desbloqueo_pernocta);
   const esCom = CUARTEL.modulo==='comidas';
   // Mandos: eligen la semana en el calendario (comidas y pernoctas, también pasadas y futuras); el servicio de cuartel solo ve la semana en curso
   const iElegida = (CURRENT.mandos && CUARTEL.semanaKey) ? WEEKS.findIndex(w=>w.key===CUARTEL.semanaKey) : -1;
@@ -4810,7 +4822,7 @@ async function cargarCuartelServicios(){
   document.getElementById('cuartel-controles').innerHTML = mandos ? mandosControlesServiciosHtml() : '';
   if(mandos) libContarPendientesMandos(); // «Libro de guardias»: cuántos hay pendientes de firma
   document.getElementById('cuartel-vista').innerHTML = '<p class="small-note">Cargando…</p>';
-  try{ await fetchPuentesYManiobras(c); window._servFest = diasFestivosServicios(c); }catch(e){ window._servFest = {}; } // para saber qué días cuentan como «fin de semana» en el PDF
+  try{ await Promise.all([ fetchPuentesYManiobras(c), fetchPuenteCfg(c) ]); window._servFest = diasFestivosServicios(c); }catch(e){ window._servFest = {}; } // para saber qué días cuentan como «fin de semana» en el PDF
   const { data, error } = await sb.rpc('cuartel_servicios_semana', mandos ? { p_compania: c, p_semana: ymd(CUARTEL_SERV.lunes) } : { p_compania: c });
   if(error){ document.getElementById('cuartel-vista').innerHTML = `<div class="notice closed"><span>No se pudieron cargar los servicios: ${escHtml(cuErrorParche(error))}</span></div>`; return; }
   CUARTEL_SERV.filas = data || [];
@@ -5120,7 +5132,7 @@ async function firmasPernoctasDescargar(){
     if(await comprobarVersionNueva()) return;
     const secciones = await fetchCompanySections(CURRENT.compania), ids = secciones.flatMap(sec=>sec.people.map(x=>x.id));
     const pernMap = await fetchPernoctaMapAdmin(ids, ACTIVE_WEEK.key);
-    PERN_DESBLOQUEO = !!(CURRENT.companiaInfo && CURRENT.companiaInfo.permitir_desbloqueo_pernocta);
+    PERN_DESBLOQUEO = viernesLibreSemana(ACTIVE_WEEK.key);
     // teléfono, ciudad y dirección: los de la primera noche «fuera» de esas noches que los tenga apuntados
     const dato = (p, ns, campo) => { for(const d of ns){ const m = pernMap[p.id+'|'+d]; if(m && m.duerme_agm===false && m[campo]) return String(m[campo]); } return ''; };
     doc = docFirmasPernoctas({ secciones, noches, valor:(id,d)=>pernValor(id,d,pernMap), motivo:(p,d)=>pernMotivoDe(p,d,pernMap),
@@ -5258,7 +5270,7 @@ function pernMotivoDe(p, d, mapa){
   const vf = Number(p.viernes_fuera) || 0;
   if(vf>=4) return 'Todos los viernes libres';
   if(vf>=2) return '2 viernes libres al mes';
-  if(PERN_DESBLOQUEO) return 'Viernes libre para toda la compañía';
+  if(viernesLibreSemana(ACTIVE_WEEK.key)) return 'Viernes libre para toda la compañía';
   return 'Concedido por el Furry';
 }
 const cPernPermiso = (id,d) => { const m = CUARTEL.data.pernMap[id+'|'+d]; return m && m.permiso && !nocheObligatoriaManiobra(id,ACTIVE_WEEK,d) ? ' <span title="Permiso extraordinario">🧳</span>' : ''; };
@@ -10942,7 +10954,7 @@ let PERN_DESBLOQUEO = false; // la compañía tiene desbloqueado el viernes (se 
 // «Viernes libre para toda la compañía» solo quita la obligación NORMAL del viernes. Lo que obliga por otro lado
 // (noches forzadas por un puente o por el Furry, maniobras) sigue obligatorio aunque esté desbloqueado.
 function pernoctaSoloPorViernes(personaId, dia){ return !nocheObligatoriaManiobra(personaId, ACTIVE_WEEK, dia) && !diaForzadoAgm(dia); }
-function pernoctaBloqueada(personaId, dia){ return pernoctaObligatoria(personaId, dia) && !(PERN_DESBLOQUEO && pernoctaSoloPorViernes(personaId, dia)); }
+function pernoctaBloqueada(personaId, dia){ return pernoctaObligatoria(personaId, dia) && !(viernesLibreSemana(ACTIVE_WEEK.key) && pernoctaSoloPorViernes(personaId, dia)); }
 const sinElegirActivo = week => ((week || ACTIVE_WEEK).key) >= PERN_SIN_ELEGIR_DESDE;
 // Dónde duerme una persona una noche: true = AGM · false = fuera · null = SIN ELEGIR (no es obligatoria y nadie la ha apuntado)
 function pernValor(id, dia, mapa){
@@ -11051,7 +11063,8 @@ async function renderAlumnoPernoctas(){
   const code = ''+persona.compania+persona.seccion;
   if(SEMANAS_OCULTAS.has(ACTIVE_WEEK.key)) setActiveWeek(firstVisibleWeekIndex()); // las semanas pasadas ya NO se saltan: el alumno puede quedarse viéndolas
   const { data: companiaInfo } = await sb.from('companias').select('permitir_desbloqueo_pernocta,hora_corte').eq('numero', persona.compania).single();
-  const unlocked = !!(companiaInfo && companiaInfo.permitir_desbloqueo_pernocta); PERN_DESBLOQUEO = unlocked;
+  if(companiaInfo && CURRENT) CURRENT.companiaInfo = Object.assign(CURRENT.companiaInfo || {}, { permitir_desbloqueo_pernocta: companiaInfo.permitir_desbloqueo_pernocta });
+  const unlocked = viernesLibreSemana(ACTIVE_WEEK.key); PERN_DESBLOQUEO = unlocked;
   const horaCorte = companiaInfo ? companiaInfo.hora_corte : '10:00:00'; CURRENT.horaCorte = horaCorte;
   const open = weekIsOpen(ACTIVE_WEEK, horaCorte);
   const pernoctaListEl = document.getElementById('alumno-pernocta-table');
@@ -11367,8 +11380,17 @@ async function borrarHabitual(){
 let expandedPernoctaSections = new Set();
 function togglePernoctaSectionDetail(code){ if(expandedPernoctaSections.has(code)) expandedPernoctaSections.delete(code); else expandedPernoctaSections.add(code); renderAdminPernoctas(); }
 async function togglePernoctaUnlock(checked){
-  const { error } = await sb.from('companias').update({permitir_desbloqueo_pernocta:checked}).eq('numero', CURRENT.compania);
-  if(error) showToast('No se pudo cambiar: '+error.message);
+  const c = CURRENT.compania, key = ACTIVE_WEEK.key, etiqueta = `la semana del viernes ${fmt(diaPern(ACTIVE_WEEK,0))}`;
+  if(VIERNES_LIBRE){ // parche 128: solo para la semana que se está viendo
+    const r = checked ? await sb.from('pernocta_viernes_libre').upsert({ compania:c, semana_inicio:key }, { onConflict:'compania,semana_inicio' })
+                      : await sb.from('pernocta_viernes_libre').delete().eq('compania', c).eq('semana_inicio', key);
+    if(r.error) showToast('No se pudo cambiar: '+r.error.message);
+    else showToast(checked ? `🟢 Viernes libre para toda la ${c}ª solo en ${etiqueta}.` : `Viernes libre quitado en ${etiqueta}.`);
+    await fetchViernesLibre(c);
+  } else {
+    const { error } = await sb.from('companias').update({permitir_desbloqueo_pernocta:checked}).eq('numero', c);
+    if(error) showToast('No se pudo cambiar: '+error.message); else showToast('Ojo: sin el parche 128 esto vale para TODAS las semanas.');
+  }
   await renderAdminPernoctas();
 }
 /* ---- Casilla de día "tipo pastilla" (la usan Forzar AGM y el desbloqueo de comidas) ---- */
@@ -11836,8 +11858,8 @@ async function _renderAdminPernoctasImpl(){
         <button class="primary-btn" style="width:auto;padding:10px 16px;" onclick="firmasPernoctas('admin')" title="PDF para imprimir y firmar el viernes por la mañana: quienes duermen fuera, con un recuadro para la firma">✍️ PDF para firmar</button></div>
       </div>`;
   const filaPermitirFuera = `<div class="panel-row">
-        <div class="switch-label">Permitir dormir fuera el viernes<span class="sub2">Permiso extraordinario / pase de horas para TODA la ${c}ª esta semana — para puentes, no lo normal</span></div>
-        <label class="switch"><input type="checkbox" ${companiaInfo.permitir_desbloqueo_pernocta?'checked':''} onchange="togglePernoctaUnlock(this.checked)"><span class="track"></span><span class="thumb"></span></label>
+        <div class="switch-label">Permitir dormir fuera el viernes ${fmt(diaPern(ACTIVE_WEEK,0))}<span class="sub2">Permiso extraordinario / pase de horas para TODA la ${c}ª <b>solo esta semana</b>${VIERNES_LIBRE ? '' : ' (⚠️ sin el parche 128 vale para todas las semanas)'} — las demás semanas siguen como siempre</span></div>
+        <label class="switch"><input type="checkbox" ${viernesLibreSemana(ACTIVE_WEEK.key)?'checked':''} onchange="togglePernoctaUnlock(this.checked)"><span class="track"></span><span class="thumb"></span></label>
       </div>`;
   const filaForzar = forzarAgmFilaHtml();
   const filaOcultaP = `<div class="panel-row">
@@ -11870,7 +11892,7 @@ async function _renderAdminPernoctasImpl(){
   const pernMap = await fetchPernoctaMapAdmin(allIds, ACTIVE_WEEK.key);
   const confirmMapPern = await fetchConfirmMapPernocta(allIds, ACTIVE_WEEK.key);
   function valFor(id,dia){ return pernValor(id, dia, pernMap); }
-  PERN_DESBLOQUEO = !!companiaInfo.permitir_desbloqueo_pernocta;
+  PERN_DESBLOQUEO = viernesLibreSemana(ACTIVE_WEEK.key);
   const nAGM = (dia)=> allPeople.filter(p=>valFor(p.id,dia)===true).length, nSinElegir = (dia)=> allPeople.filter(p=>valFor(p.id,dia)===null).length;
   const nConfirmadosPern = allPeople.filter(p=>confirmMapPern[p.id]).length;
   // Quién duerme fuera y no ha puesto la CIUDAD (hace falta sí o sí): el Furry puede completarla desde aquí
@@ -13152,7 +13174,7 @@ async function estIr(id){
 function cerrarFichaServ(){ servFichaId = null; pintarServGrid(); pintarFichaServ(); }
 const esFindeServ = f => {
   const fe = (window._servFest||{})[f];
-  if(fe && fe.tipo==='puente'){ const c = cfgPuente(fe.ini); return (fe.borde==='primero' ? c.primero : fe.borde==='ultimo' ? c.ultimo : c.medio)==='finde'; } // en un puente, los días cuentan como se haya elegido (por defecto, entre semana: el fin de semana son solo los sábados y domingos normales)
+  if(fe && fe.tipo==='puente') return puenteDiaEsFinde(fe.ini, f, fe.borde); // en un puente, los días cuentan como se haya elegido (por defecto, fin de semana / festivo; antes era entre semana: el fin de semana eran solo los sábados y domingos normales)
   const dw = new Date(f+'T00:00:00').getDay(); return dw===0 || dw===6 || !!(fe && fe.tipo==='puente');
 };
 function pintarFichaServ(){
@@ -13367,7 +13389,7 @@ function generarEstimacion(op, rosterCompleto, existentes, deudas){
   const puenteDia = {};
   Object.values(op.puentes || {}).forEach(p=>(p.dias||[]).forEach(d=>{
     const primero = d===p.ini, ultimo = d===p.fin;
-    puenteDia[d] = { modo:p.modo, ini:p.ini, esPrimero:primero, esUltimo:ultimo, finde: primero ? (p.primero==='finde') : ultimo ? (p.ultimo==='finde') : (p.medio==='finde' || [0,6].includes(new Date(d+'T00:00:00').getDay())) }; // los sábados y domingos de en medio de un puente cuentan siempre como fin de semana
+    puenteDia[d] = { modo:p.modo, ini:p.ini, esPrimero:primero, esUltimo:ultimo, finde: (p.dias_cfg && p.dias_cfg[d]) ? p.dias_cfg[d]==='finde' : primero ? (p.primero==='finde') : ultimo ? (p.ultimo==='finde') : (p.medio==='finde' || [0,6].includes(new Date(d+'T00:00:00').getDay())) }; // los sábados y domingos de en medio de un puente cuentan siempre como fin de semana
   }));
   const esFinde = f => { const pu = puenteDia[f]; if(pu && pu.finde!==undefined) return pu.finde; return op.festivos.has(f) || [0,6].includes(new Date(f+'T00:00:00').getDay()); };
   const porFecha = {};
@@ -13737,34 +13759,106 @@ const MODOS_PUENTE = {
   ninguno: 'No hay cuartelero ningún día del puente y la cola no avanza'
 };
 /* Cómo se trata cada puente (se recuerda en este dispositivo): modo del cuartelero + si el día de salida (viernes) y el de la vuelta cuentan como entre semana o como fin de semana/festivo */
-const PUENTE_CFG_KEY = 'portalagm_puentes_cfg';
+const PUENTE_CFG_KEY = 'portalagm_puentes_cfg2'; // v2: por defecto los días de puente cuentan como fin de semana / festivo (de la v1 solo se aprovecha cómo va el cuartelero)
+const PUENTE_CFG_KEY_V1 = 'portalagm_puentes_cfg';
 let _cfgPuentesCache = null; // la configuración de puentes se lee de localStorage una sola vez (antes, por cada servicio)
+// Lo que el Furry ha elegido para cada puente, guardado en la base de datos (parche 128). null = sin el parche (se usa el navegador, como antes)
+let PUENTE_CFG_DB = null, PUENTE_CFG_COMP = null;
+async function fetchPuenteCfg(c){
+  try{
+    const { data, error } = await sb.from('servicios_puente_cfg').select('puente_ini,dias,modo').eq('compania', c);
+    if(error) throw error;
+    PUENTE_CFG_DB = {}; (data||[]).forEach(r=>{ PUENTE_CFG_DB[String(r.puente_ini).slice(0,10)] = { dias:r.dias || {}, modo:r.modo }; });
+    PUENTE_CFG_COMP = c;
+  }catch(e){ PUENTE_CFG_DB = null; }
+}
+// ¿Ese día de un puente cuenta como fin de semana? Lo que eligió el Furry para ESE día; si no ha elegido: el día de salida (de clase) entre semana, los demás fin de semana / festivo
+function puenteDiaEsFinde(ini, f, borde){
+  const c = cfgPuente(ini);
+  if(c.dias && c.dias[f]) return c.dias[f]==='finde';
+  return (borde==='primero' ? c.primero : borde==='ultimo' ? c.ultimo : c.medio)==='finde' || (borde!=='primero' && borde!=='ultimo' && [0,6].includes(new Date(f+'T00:00:00').getDay()));
+}
 function cfgPuente(ini){
-  if(_cfgPuentesCache === null){ try{ _cfgPuentesCache = JSON.parse(localStorage.getItem(PUENTE_CFG_KEY)||'{}') || {}; }catch(e){ _cfgPuentesCache = {}; } }
+  if(PUENTE_CFG_DB){ const r = PUENTE_CFG_DB[ini]; if(r) return { modo: ['repite','avanza','ninguno'].includes(r.modo) ? r.modo : 'repite', primero:'semana', medio:'finde', ultimo:'finde', dias: r.dias || {}, configurado:true }; }
+  return Object.assign(cfgPuenteLocal(ini), { configurado:false });
+}
+function cfgPuenteLocal(ini){
+  if(_cfgPuentesCache === null){
+    try{ _cfgPuentesCache = JSON.parse(localStorage.getItem(PUENTE_CFG_KEY)||'null'); }catch(e){ _cfgPuentesCache = null; }
+    if(!_cfgPuentesCache){ // primera vez con la v2: se trae solo el modo del cuartelero de lo que hubiera guardado
+      _cfgPuentesCache = {};
+      try{ const v1 = JSON.parse(localStorage.getItem(PUENTE_CFG_KEY_V1)||'{}') || {}; Object.keys(v1).forEach(k=>{ if(v1[k] && v1[k].modo) _cfgPuentesCache[k] = { modo:v1[k].modo }; }); localStorage.setItem(PUENTE_CFG_KEY, JSON.stringify(_cfgPuentesCache)); }catch(e){}
+    }
+  }
   const c = _cfgPuentesCache[ini] || {};
-  return { modo: ['repite','avanza','ninguno'].includes(c.modo) ? c.modo : 'repite', primero: c.primero==='finde' ? 'finde' : 'semana', ultimo: c.ultimo==='finde' ? 'finde' : 'semana', medio: c.medio==='finde' ? 'finde' : 'semana' };
+  // Los días de puente o festivo (los de en medio y el de la vuelta) cuentan como fin de semana; el de salida es un día de clase normal (entre semana).
+  // El Furry lo puede cambiar para cada puente en la pregunta del puente.
+  return { modo: ['repite','avanza','ninguno'].includes(c.modo) ? c.modo : 'repite', primero: c.primero==='finde' ? 'finde' : 'semana', ultimo: c.ultimo==='semana' ? 'semana' : 'finde', medio: c.medio==='semana' ? 'semana' : 'finde' };
 }
 function guardarCfgPuente(ini, cfg){ try{ const all = JSON.parse(localStorage.getItem(PUENTE_CFG_KEY)||'{}'); all[ini] = cfg; localStorage.setItem(PUENTE_CFG_KEY, JSON.stringify(all)); }catch(e){} _cfgPuentesCache = null; }
 function preguntarPuentesEstimacion(pus){
-  const tipoOpts = sel => `<option value="semana" ${sel==='semana'?'selected':''}>Entre semana</option><option value="finde" ${sel==='finde'?'selected':''}>Fin de semana / festivo</option>`;
-  abrirModalGlobal(`<h3>🎌 La estimación incluye un puente</h3>
-    <p class="modal-nota" style="margin-top:0;">En un puente el batallón cierra. Elige cómo se trata el <b>cuartelero</b> (las imaginarias ya se ponen solo la última noche, la que se duerme en la academia) y a qué cola pertenecen los días del puente. Por defecto todos cuentan como «entre semana»: en la cola de cuarteleros de fin de semana solo entran los sábados y domingos normales, no los de un puente.</p>
-    ${pus.map(p=>{ const c = cfgPuente(p.ini); return `<div class="servicio-card" style="margin-bottom:8px;"><div class="titulo">${escHtml(p.nombre)} · del ${fmtFecha(p.ini)} al ${fmtFecha(p.fin)}</div>${p.abierto ? '<div class="small-note" style="margin:4px 0 6px;color:var(--olive);font-weight:700;">🪖 Batallón abierto para tu compañía: habrá imaginarias todas las noches del puente.</div>' : ''}
-      <div class="field"><label>Cuartelero</label><select id="est-pu-modo-${p.ini}">${Object.entries(MODOS_PUENTE).map(([v,t])=>`<option value="${v}" ${c.modo===v?'selected':''}>${t}</option>`).join('')}</select></div>
-      <div class="field"><label>El día de salida (${fmtFecha(p.ini)}) cuenta como</label><select id="est-pu-pri-${p.ini}">${tipoOpts(c.primero)}</select></div>
-      <div class="field"><label>Los días de en medio cuentan como</label><select id="est-pu-med-${p.ini}">${tipoOpts(c.medio)}</select></div>
-      <div class="field"><label>El día de la vuelta (${fmtFecha(p.fin)}) cuenta como</label><select id="est-pu-ult-${p.ini}">${tipoOpts(c.ultimo)}</select></div></div>`; }).join('')}
-    <p class="modal-nota">«Entre semana» significa que ese día usa la misma cola de cuarteleros que el resto de días laborables; «fin de semana / festivo», la de los fines de semana. Si el viernes de la tabla ya lo hizo alguien de la cola de entre semana, déjalo en «Entre semana».</p>
-    <div class="modal-botones"><button class="small-btn" onclick="cerrarModalGlobal()">Cancelar</button><button class="primary-btn" onclick="confirmarPuentesEstimacion()">Continuar</button></div>`);
-  window._estPuentesPregunta = pus.map(p=>p.ini);
+  abrirPuentesServicios(pus, { estimacion:true });
 }
-function confirmarPuentesEstimacion(){
-  (window._estPuentesPregunta||[]).forEach(ini=>{
-    const v = id => (document.getElementById(id)||{}).value;
-    guardarCfgPuente(ini, { modo: v('est-pu-modo-'+ini), primero: v('est-pu-pri-'+ini), medio: v('est-pu-med-'+ini), ultimo: v('est-pu-ult-'+ini) });
+
+/* ---- 🎌 Puentes en Servicios (parche 128): el Furry elige qué días de cada puente son de fin de semana y cuáles de entre semana ---- */
+const puenteDiaCorto = f => new Date(f+'T00:00:00').toLocaleDateString('es-ES', { weekday:'short', day:'2-digit', month:'2-digit' });
+function puenteBorde(p, f){ return f===p.ini ? 'primero' : f===p.fin ? 'ultimo' : null; }
+function puenteResumenDias(p){
+  const fin = (p.dias||[]).filter(f=>puenteDiaEsFinde(p.ini, f, puenteBorde(p, f))), sem = (p.dias||[]).filter(f=>!fin.includes(f));
+  return `Fin de semana/festivo: ${fin.map(puenteDiaCorto).join(', ') || 'ninguno'} · entre semana: ${sem.map(puenteDiaCorto).join(', ') || 'ninguno'}`;
+}
+function puenteEditorHtml(p){
+  const c = cfgPuente(p.ini);
+  return `<div class="servicio-card" style="margin-bottom:8px;" data-puente="${p.ini}">
+    <div class="titulo">${escHtml(p.nombre)} · del ${fmtFecha(p.ini)} al ${fmtFecha(p.fin)} ${c.configurado ? '' : '<span class="badge-estado pendiente">sin elegir</span>'}</div>
+    ${p.abierto ? '<div class="small-note" style="margin:4px 0 6px;color:var(--olive);font-weight:700;">🪖 Batallón abierto para tu compañía: habrá imaginarias todas las noches del puente.</div>' : ''}
+    <div style="display:flex;flex-direction:column;gap:6px;margin:8px 0;">${(p.dias||[]).map(f=>{ const fi = puenteDiaEsFinde(p.ini, f, puenteBorde(p, f)), nm = `pu-${p.ini}-${f}`;
+      return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.88rem;"><b style="min-width:92px;">${puenteDiaCorto(f)}</b>
+        <span style="display:flex;gap:12px;"><label><input type="radio" name="${nm}" value="semana" ${fi?'':'checked'}> Entre semana</label><label><input type="radio" name="${nm}" value="finde" ${fi?'checked':''}> Fin de semana / festivo</label></span></div>`; }).join('')}</div>
+    <div class="field"><label>Cuartelero durante el puente</label><select data-pu-modo="${p.ini}" style="width:100%;max-width:100%;">${Object.entries(MODOS_PUENTE).map(([v,t])=>`<option value="${v}" ${c.modo===v?'selected':''}>${t}</option>`).join('')}</select></div>
+  </div>`;
+}
+// Sin «pus»: todos los puentes de hace poco y los que vienen. opts.estimacion: al guardar sigue con la estimación; opts.aviso: se abre solo porque hay puentes sin elegir
+function abrirPuentesServicios(pus, opts){
+  opts = opts || {};
+  const hoy = ymd(new Date()), hace = sumarDia(hoy, -60);
+  const lista = pus || (window._servPuentes||[]).filter(p=>p.fin>=hace).sort((a,b)=>a.ini.localeCompare(b.ini));
+  window._puEditando = lista;
+  abrirModalGlobal(`<h3>🎌 ${opts.aviso ? 'Hay un puente: ¿qué días son de fin de semana?' : opts.estimacion ? 'La estimación incluye un puente' : 'Puentes: días de fin de semana y de entre semana'}</h3>
+    <p class="modal-nota" style="margin-top:0;">Elige, para cada día del puente, si sus servicios van por la cola de <b>fin de semana / festivo</b> o por la de <b>entre semana</b> (cuarteleros e imaginarias). Lo que elijas sirve para la estimación, los totales del cuadrante y las deudas de los cambios, y lo puedes cambiar cuando quieras desde la caja «🎌 Puentes» de Servicios.${PUENTE_CFG_DB ? '' : ' <b>Sin el parche 128 se guarda solo en este navegador.</b>'}</p>
+    ${lista.length ? lista.map(puenteEditorHtml).join('') : '<p class="small-note">No hay puentes recientes ni próximos para tu compañía.</p>'}
+    <div class="modal-botones"><button class="small-btn" onclick="cerrarModalGlobal()">${opts.aviso ? 'Luego' : 'Cancelar'}</button>${lista.length ? `<button class="primary-btn" onclick="guardarPuentesServicios(${opts.estimacion ? 'true' : 'false'})">${opts.estimacion ? 'Guardar y continuar' : 'Guardar'}</button>` : ''}</div>`);
+}
+async function guardarPuentesServicios(seguirEstimacion){
+  const lista = window._puEditando || [], c = CURRENT.compania;
+  const filas = lista.map(p=>{
+    const dias = {}; (p.dias||[]).forEach(f=>{ const r = document.querySelector(`input[name="pu-${p.ini}-${f}"]:checked`); dias[f] = r ? r.value : (puenteDiaEsFinde(p.ini, f, puenteBorde(p, f)) ? 'finde' : 'semana'); });
+    const m = document.querySelector(`select[data-pu-modo="${p.ini}"]`);
+    return { compania:c, puente_ini:p.ini, dias, modo: m ? m.value : 'repite', actualizado_en: new Date().toISOString() };
   });
+  if(PUENTE_CFG_DB){
+    const { error } = await sb.from('servicios_puente_cfg').upsert(filas, { onConflict:'compania,puente_ini' });
+    if(error){ showToast('No se pudo guardar: '+error.message); return; }
+    await fetchPuenteCfg(c);
+  } else {
+    filas.forEach(r=>{ const p = lista.find(x=>x.ini===r.puente_ini); guardarCfgPuente(r.puente_ini, { modo:r.modo, primero:r.dias[p.ini], ultimo:r.dias[p.fin], medio: Object.entries(r.dias).some(([f,v])=>f!==p.ini && f!==p.fin && v==='finde') ? 'finde' : 'semana' }); });
+  }
   cerrarModalGlobal();
-  previsualizarEstimacion('puentes');
+  showToast('🎌 Puentes guardados.');
+  if(seguirEstimacion){ previsualizarEstimacion('puentes'); return; }
+  window._servFest = diasFestivosServicios(c);
+  try{ pintarServGrid(); }catch(e){}
+}
+// Al abrir Servicios: si hay un puente (que no ha terminado) sin elegir, se le pregunta al Furry una vez por sesión
+function puentesPreguntarPendientes(){
+  if(!(CURRENT && CURRENT.mode==='admin' && currentModule==='servicios')) return;
+  if(document.querySelector('#global-modal:not(.hidden) .modal-box')) return; // ya hay otra ventana abierta
+  const hoy = ymd(new Date());
+  window._puPreguntados = window._puPreguntados || new Set();
+  const pend = (window._servPuentes||[]).filter(p=>p.fin>=hoy && !cfgPuente(p.ini).configurado && !window._puPreguntados.has(p.ini));
+  if(!pend.length) return;
+  pend.forEach(p=>window._puPreguntados.add(p.ini));
+  abrirPuentesServicios(pend, { aviso:true });
 }
 /* ---- Maniobras dentro de la estimación: la estimación se las salta, pero se pregunta si la noche de la vuelta (el último día) se hacen imaginarias ---- */
 const MANI_CFG_KEY = 'portalagm_mani_cfg';
@@ -13817,7 +13911,7 @@ async function previsualizarEstimacion(paso, opts){
   if(paso===undefined && !(opts && opts.mantenerSaldos)) window._estExcluirDeudas = new Set(); // los saldos quitados a mano valen solo para ESTA vista previa
   op.excluirDeudas = window._estExcluirDeudas || new Set();
   const pus = (window._servPuentes||[]).filter(p=>p.fin>=op.desde && p.ini<=op.hasta);
-  if(pus.length && (op.que==='todos' || op.que==='cuartel') && paso!=='puentes' && paso!=='manis' && paso!=='piquete'){ preguntarPuentesEstimacion(pus); return; }
+  if(pus.some(p=>!cfgPuente(p.ini).configurado) && paso!=='puentes' && paso!=='manis' && paso!=='piquete'){ preguntarPuentesEstimacion(pus); return; }
   const mans = (window._servManiobras||[]).filter(m=>m.fin>=op.desde && m.fin<=op.hasta);
   if(mans.length && (op.que==='todos' || op.que==='imag') && paso!=='manis' && paso!=='piquete'){ preguntarManiobrasEstimacion(mans); return; }
   const quierePq = (op.que==='todos' || op.que==='piquete') && op.dias!=='finde';
@@ -13826,7 +13920,7 @@ async function previsualizarEstimacion(paso, opts){
   window._estUltimoPaso = paso;
   // Maniobras cuyo último día (la vuelta) sí lleva imaginarias
   op.maniImag = new Set((op.que==='todos' || op.que==='imag') ? mans.filter(m=>cfgManiobra(m).imag==='si').map(m=>m.fin) : []);  // Se pasan TODOS los puentes (también los de antes de "Desde"): hace falta para leer en qué cola cae cada día ya puesto de la tabla
-  op.puentes = {}; (window._servPuentes||[]).forEach(p=>{ op.puentes[p.ini] = { ...p, ...cfgPuente(p.ini) }; });
+  op.puentes = {}; (window._servPuentes||[]).forEach(p=>{ const c = cfgPuente(p.ini); op.puentes[p.ini] = { ...p, ...c, dias:p.dias, dias_cfg:c.dias || null }; });
   el.innerHTML = '<p class="small-note">Calculando…</p>';
   try{
     const roster = SERV_GRID.roster;
@@ -13872,7 +13966,7 @@ async function previsualizarEstimacion(paso, opts){
         <div class="titulo">Saldrían ${r.filas.length} servicios estimados en ${new Set(r.filas.map(f=>f.fecha)).size} días (del ${fmtFecha(op.desde)} al ${fmtFecha(op.hasta)})</div>
         <div class="meta">Arranque según la tabla — Cuartelero: entre semana por el #${r.arranque.C.semana?puesto(r.arranque.C.semana):'—'}, fin de semana por el #${r.arranque.C.finde?puesto(r.arranque.C.finde):'—'} · Imaginarias: entre semana por el #${r.arranque.I.semana?puesto(r.arranque.I.semana):'—'}, fin de semana por el #${r.arranque.I.finde?puesto(r.arranque.I.finde):'—'} (puesto en la lista del cuadrante)${roster.some(p=>p.sin_servicios)?' · Se salta a: '+roster.filter(p=>p.sin_servicios).map(p=>escHtml(p.apellidos)).join(', '):''}</div>
         ${r.finCola && r.finCola.length ? `<div class="notice closed" style="display:block;margin-top:8px;"><span>⛔ <b>Se acabó la lista en:</b> ${r.finCola.join(', ')}. Esa cola no vuelve a empezar por abajo sola: pon a mano a quien empieza la siguiente vuelta, o marca «🔄 Vuelta de un servicio» (abajo, antes de previsualizar) y la estimación seguirá desde ahí.</span></div>` : ''}
-        ${(op.que==='todos' || op.que==='cuartel') && pus.length ? `<div class="notice" style="display:block;border-color:#2e7d32;margin-top:8px;">🎌 <b>Puentes en esta estimación (cuartelero):</b><br>${pus.map(p=>{ const c = op.puentes[p.ini]; return `${escHtml(p.nombre)} (${fmtFecha(p.ini)}–${fmtFecha(p.fin)}): ${MODOS_PUENTE[c.modo]}. Salida: ${c.primero==='finde'?'fin de semana/festivo':'entre semana'} · días de en medio: ${c.medio==='finde'?'fin de semana/festivo':'entre semana'} · vuelta: ${c.ultimo==='finde'?'fin de semana/festivo':'entre semana'}.`; }).join('<br>')}</div>` : ''}
+        ${(op.que==='todos' || op.que==='cuartel') && pus.length ? `<div class="notice" style="display:block;border-color:#2e7d32;margin-top:8px;">🎌 <b>Puentes en esta estimación (cuartelero):</b><br>${pus.map(p=>{ const c = op.puentes[p.ini]; return `${escHtml(p.nombre)} (${fmtFecha(p.ini)}–${fmtFecha(p.fin)}): ${MODOS_PUENTE[c.modo]}. ${puenteResumenDias(p)}.`; }).join('<br>')}</div>` : ''}
         ${sinImagPrev.length && (op.que==='todos' || op.que==='imag') ? `<div class="notice" style="display:block;border-color:#2e7d32;margin-top:8px;">🎌 <b>Puente, batallón cerrado:</b> no se ponen imaginarias el ${sinImagPrev.map(f=>fmtFecha(f)).join(', ')}. La última noche del puente (la que se duerme en la academia) sí.</div>` : ''}
         ${vueltaImag.length ? `<div class="notice" style="display:block;border-color:#2e7d32;margin-top:8px;">⛺ <b>Vuelta de maniobras:</b> la noche del ${vueltaImag.map(f=>fmtFecha(f)).join(', ')} sí se hacen imaginarias (ese día no hay cuartelero).</div>` : ''}
         ${saltadas.length ? `<div class="notice" style="display:block;border-color:#2e7d32;margin-top:8px;">⛺ <b>Se saltan las maniobras:</b> ${saltadas.map(f=>fmtFecha(f)).join(', ')}. Esos servicios los hacen los rebajados: ponlos a mano.</div>` : ''}
@@ -14218,7 +14312,7 @@ async function abrirLecturaServicios(fecha){
   LECTURA.fecha = fecha || ymd(new Date());
   abrirModalGlobal(`<div id="lectura-cont"><p class="small-note">Cargando…</p></div>`);
   const c = CURRENT.compania || (CURRENT.persona && CURRENT.persona.compania);
-  try{ await fetchPuentesYManiobras(c); LECTURA.fest = diasFestivosServicios(c) || {}; }catch(e){ LECTURA.fest = {}; }
+  try{ await Promise.all([ fetchPuentesYManiobras(c), fetchPuenteCfg(c) ]); LECTURA.fest = diasFestivosServicios(c) || {}; }catch(e){ LECTURA.fest = {}; }
   const partes = lecturaPartes(LECTURA.fecha);
   const { data, error } = await sb.rpc('servicios_lectura', { p_compania: c, p_desde: LECTURA.fecha, p_hasta: partes[partes.length-1].fecha });
   LECTURA.error = error ? (typeof cuErrorParche==='function' ? cuErrorParche(error) : error.message) : null;
@@ -14313,7 +14407,9 @@ async function renderAdminServicios(){
     return (oa-ob) || normTxtJS(a.apellidos+' '+a.nombre).localeCompare(normTxtJS(b.apellidos+' '+b.nombre));
   });
   SERV_GRID = { roster: ordenado, dias, servicios: servicios||[] };
+  await fetchPuenteCfg(c);
   window._servFest = diasFestivosServicios(c);
+  setTimeout(puentesPreguntarPendientes, 400); // 🎌 si hay un puente que todavía no tiene elegido qué días son de fin de semana, se le pregunta al Furry
   try{ // cuenta de servicios por persona y tipo (todos los de la compañía, no solo los días que se ven)
     window._servCuentas = calcularCuentasServ(todosAll);
     window._servTodos = todosAll;
