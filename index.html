@@ -1952,7 +1952,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // texto distinto al anterior) junto a él en el repo. La app comprueba ese
 // archivo cada 2 minutos y, si cambió, recarga la página sola — así nadie
 // se queda usando una versión vieja sin darse cuenta.
-const APP_VERSION = "2026-12-02T11:00:00";
+const APP_VERSION = "2026-12-02T11:30:00";
 document.querySelectorAll('.ver-tag').forEach(e=>{ e.textContent = 'v'+APP_VERSION; }); // la versión se ve pequeña, arriba a la derecha de la cabecera
 // Devuelve true si hay versión nueva (y en ese caso recarga la página).
 let _verTs = 0;
@@ -2233,6 +2233,69 @@ function nameCellHtml(p){
 let SABADO_AGM_ADMIN = new Set(); // quiénes duermen en la AGM la noche del sábado (calculado en el panel de admin a partir de las pernoctas guardadas)
 function avisoDomingoAdmin(p, apuntesMap){
   return !!(ACTIVE_WEEK && ACTIVE_WEEK.key >= SEMANA_DOMINGO_LIBRE_DESDE && SABADO_AGM_ADMIN.has(p.id) && !getVal(p.id, {type:'desayuno', day:2}, apuntesMap));
+}
+
+/* ---- 🛏️🍳 Quien duerme fuera y tiene marcado el desayuno del día siguiente en la AGM (sirve también para semanas pasadas) ---- */
+function fueraDesayunoFilaHtml(){
+  const pk = PERNOCTA_SEMANAS_INCLUIDAS[ACTIVE_WEEK.key] || ACTIVE_WEEK.key, pw = WEEKS.find(w=>w.key===pk) || ACTIVE_WEEK;
+  const esp = PERNOCTA_SEMANAS_ESPECIALES[pk];
+  return `<p class="small-note" style="margin-top:0;">Busca a quien ha puesto que duerme <b>fuera</b> una noche y tiene marcado el <b>desayuno de la mañana siguiente</b> en la AGM (a mucha gente se le olvida desmarcarlo). Mira las noches ${esp ? 'del puente «'+escHtml(esp.nombre)+'»' : 'de la semana'} del ${fmt(pw.days[0])}: para otra semana, elígela arriba.</p>
+    <button class="primary-btn" style="width:auto;padding:9px 16px;" onclick="revisarFueraConDesayuno()">🔍 Revisar ${esp ? 'el puente' : 'esta semana'}</button>`;
+}
+async function revisarFueraConDesayuno(){
+  const c = CURRENT.compania, pk = PERNOCTA_SEMANAS_INCLUIDAS[ACTIVE_WEEK.key] || ACTIVE_WEEK.key, pw = WEEKS.find(w=>w.key===pk) || ACTIVE_WEEK;
+  abrirModalGlobal('<h3>🛏️ Duermen fuera y tienen el desayuno marcado</h3><div id="fd-cuerpo"><p class="small-note">Revisando…</p></div>');
+  const el = () => document.getElementById('fd-cuerpo');
+  try{
+    const secciones = await fetchCompanySections(c), gente = secciones.flatMap(sec=>sec.people.map(p=>({ ...p, sec:sec.code }))), ids = gente.map(p=>p.id);
+    const pern = await fetchPernoctaMapAdmin(ids, pk), n = pernoctaDiasCountFor(pw);
+    // Para cada noche, el desayuno es el del día siguiente: puede caer en otra semana de comidas (p. ej. la noche del jueves → desayuno del viernes)
+    const dias = [];
+    for(let d=0; d<n; d++){
+      const fDes = ymd(diaPern(pw, d+1)), wk = WEEKS.find(w=>ymd(w.days[0])<=fDes && fDes<=ymd(w.days[6]));
+      if(!wk) continue;
+      const dia = Math.round((new Date(fDes+'T00:00:00') - new Date(ymd(wk.days[0])+'T00:00:00'))/86400000);
+      dias.push({ noche:d, fNoche:ymd(diaPern(pw, d)), fDes, wk, dia });
+    }
+    const mapas = {};
+    for(const k of [...new Set(dias.map(x=>x.wk.key))]) mapas[k] = await fetchApuntesMap(ids, k);
+    const marcado = (id, x) => {
+      const v = mapas[x.wk.key][id+'|desayuno|'+x.dia];
+      if(v!==undefined) return !!v;
+      if(x.wk.key < SEMANA_SIN_DEFECTO_DESDE) return true;
+      const col = buildColumnsForWeek(x.wk).find(cc=>cc.type==='desayuno' && cc.day===x.dia);
+      return !!(col && effectiveObligatorio(id, col, x.wk)); // sin guardar: viene marcado si es obligatorio (así lo cuenta la cocina)
+    };
+    FD.grupos = dias.map(x=>({ ...x, gente: gente.filter(p=>{ const r = pern[p.id+'|'+x.noche]; return r && r.duerme_agm===false && marcado(p.id, x); }) })).filter(g=>g.gente.length);
+    fdPintar();
+  }catch(e){ const x = el(); if(x) x.innerHTML = `<p class="small-note" style="color:var(--danger);">No se pudo revisar: ${escHtml(e.message||String(e))}</p>`; }
+}
+const FD = { grupos:[] };
+function fdPintar(){
+  const el = document.getElementById('fd-cuerpo'); if(!el) return;
+  const largo = f => new Date(f+'T00:00:00').toLocaleDateString('es-ES', { weekday:'short', day:'2-digit', month:'2-digit' });
+  if(!FD.grupos.length){ el.innerHTML = `<p class="small-note">✅ Nadie que duerma fuera tiene marcado el desayuno del día siguiente.</p><div class="modal-botones"><button class="small-btn" onclick="cerrarModalGlobal()">Cerrar</button></div>`; return; }
+  const total = FD.grupos.reduce((a,g)=>a+g.gente.length, 0), hoy = ymd(new Date());
+  el.innerHTML = `<p class="small-note" style="margin-top:0;">${total} desayuno${total===1?'':'s'} marcado${total===1?'':'s'} de gente que duerme fuera la noche anterior. Marca los días (o quita a alguien) y pulsa «Desmarcar».</p>
+    ${FD.grupos.map((g,i)=>`<div style="border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;">
+      <label style="display:flex;gap:8px;align-items:center;font-weight:700;font-size:.88rem;"><input type="checkbox" data-fd-dia="${i}" checked onchange="document.querySelectorAll('[data-fd-p^=&quot;${i}|&quot;]').forEach(x=>x.checked=this.checked)"> Desayuno ${largo(g.fDes)} <span class="pe-sec" style="font-weight:400;">· fuera la noche del ${largo(g.fNoche)} · ${g.gente.length}${g.fDes < hoy ? ' · ya pasado' : ''}</span></label>
+      <div style="display:flex;flex-direction:column;gap:2px;margin:6px 0 0 24px;font-size:.8rem;">${g.gente.map(p=>`<label><input type="checkbox" data-fd-p="${i}|${p.id}" checked> ${escHtml(p.apellidos)}, ${escHtml(p.nombre)} <span class="pe-sec">${escHtml(String(p.sec))}</span></label>`).join('')}</div></div>`).join('')}
+    <div class="modal-botones"><button class="small-btn" onclick="cerrarModalGlobal()">Cerrar</button><button class="small-btn" onclick="document.querySelectorAll('[data-fd-dia],[data-fd-p]').forEach(x=>x.checked=true)">Seleccionar todos</button><button class="primary-btn" id="fd-btn" onclick="fdDesmarcar()">🧹 Desmarcar a los seleccionados</button></div>`;
+}
+async function fdDesmarcar(){
+  const sel = [...document.querySelectorAll('[data-fd-p]:checked')].map(x=>{ const [i, id] = x.getAttribute('data-fd-p').split('|'); return { g:FD.grupos[+i], id }; });
+  if(!sel.length){ showToast('No hay nadie seleccionado.'); return; }
+  if(!await confirmarApp(`¿Desmarcar ${sel.length} desayuno${sel.length===1?'':'s'}? Se quitan de la cuenta de la cocina.`, { si:'Desmarcar' })) return;
+  const b = document.getElementById('fd-btn'); if(b){ b.disabled = true; b.textContent = 'Desmarcando…'; }
+  const filas = sel.map(({ g, id })=>{ const col = buildColumnsForWeek(g.wk).find(cc=>cc.type==='desayuno' && cc.day===g.dia);
+    return { persona_id:id, semana_inicio:g.wk.key, tipo:'desayuno', dia:g.dia, obligatoria: !!(col && effectiveObligatorio(id, col, g.wk)), valor:false }; });
+  for(let i=0; i<filas.length; i+=500){
+    const { error } = await sb.from('apuntes').upsert(filas.slice(i, i+500), { onConflict:'persona_id,semana_inicio,tipo,dia' });
+    if(error){ showToast('No se pudo desmarcar: '+error.message); if(b){ b.disabled = false; b.textContent = '🧹 Desmarcar a los seleccionados'; } return; }
+  }
+  showToast(`🧹 ${filas.length} desayuno${filas.length===1?'':'s'} desmarcado${filas.length===1?'':'s'}.`);
+  await revisarFueraConDesayuno();
+  try{ if(currentModule==='comidas') renderAdmin(); }catch(e){}
 }
 // Apartado de «Compañía y alumnos»: quién duerme en la AGM el sábado y no tiene el desayuno del domingo marcado
 function domingoRevisionHtml(secciones, apuntesMap){
@@ -7803,7 +7866,7 @@ async function _renderAdminImpl(){
         + cajaSub('cg-confirmar','✅ Confirmar a todos', filaConfirmarTodos) + cajaSub('cg-nocomen','🍽️ Quiénes no comen / no cenan', companyAbsencesSummary(secciones, apuntesMap)) + cajaSub('cg-hist','📜 Historial de cambios', filaHistorial) },
     { id:'excel', icono:'🔍', titulo:'Comprobar Excel', sub:'Compáralo con lo que hay en la app', tituloPanel:'Comprobar un Excel contra la app', cuerpo:filaExcel },
     { id:'compania', icono:'🏢', titulo:'Compañía y alumnos', sub:'Efectivos, código y domingo', tituloPanel:'Compañía y alumnos', // conexiones, cuartel y «quién falta por registrarse»: en la pestaña Personal
-      cuerpo: cajaSub('cc-efectivos','👥 Efectivos y código de invitación', filaEfectivos + filaCodigo) + cajaSub('cc-domingo','🍳 Desayuno del domingo sin marcar', domingoRevisionHtml(secciones, apuntesMap)) },
+      cuerpo: cajaSub('cc-efectivos','👥 Efectivos y código de invitación', filaEfectivos + filaCodigo) + cajaSub('cc-domingo','🍳 Desayuno del domingo sin marcar', domingoRevisionHtml(secciones, apuntesMap)) + cajaSub('cc-fuera-des','🛏️ Duermen fuera y tienen el desayuno marcado', fueraDesayunoFilaHtml()) },
     { id:'ayuda', icono:'🆘', titulo:'Peticiones de ayuda', sub: nAyuda ? `${nAyuda} sin atender` : 'De tu compañía', badge:(nAyuda||''), tituloPanel:'Peticiones de ayuda', alAbrir:'cargarAyudaFurry()', cuerpo:'<div id="admin-ayuda-cont"><p class="small-note">Cargando…</p></div>' },
     { id:'intol', icono:'🍽️', titulo:'Intolerancias', sub:'Peticiones de los alumnos', badge:(intolPendientesCount||''), tituloPanel:'Solicitudes de intolerancias', cuerpo:filaIntol },
   ]) + '<p class="small-note">👥 Altas, bajas, externados, viernes, intolerancias, arrestos, quién falta por registrarse, conexión de los alumnos y contraseña del cuartel: en la pestaña <a href="#" onclick="setModule(\'personal\'); return false;">Personal</a>.</p>';
