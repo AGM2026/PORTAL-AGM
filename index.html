@@ -1952,7 +1952,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // texto distinto al anterior) junto a él en el repo. La app comprueba ese
 // archivo cada 2 minutos y, si cambió, recarga la página sola — así nadie
 // se queda usando una versión vieja sin darse cuenta.
-const APP_VERSION = "2026-12-02T11:30:00";
+const APP_VERSION = "2026-12-04T10:00:00";
 document.querySelectorAll('.ver-tag').forEach(e=>{ e.textContent = 'v'+APP_VERSION; }); // la versión se ve pequeña, arriba a la derecha de la cabecera
 // Devuelve true si hay versión nueva (y en ese caso recarga la página).
 let _verTs = 0;
@@ -6167,7 +6167,7 @@ async function alFiabCargar(forzar){
   if(ALFIAB.cargando) return ALFIAB.cargando;
   ALFIAB.cargando = (async()=>{
     const per = CURRENT.persona, gente = (CURRENT.seccionPeople && CURRENT.seccionPeople.length) ? CURRENT.seccionPeople : [per], ids = gente.map(x=>x.id);
-    const traer = t => traerTodoServ(()=>sb.from(t).select('persona_id,semana_inicio,confirmado,confirmado_en').in('persona_id', ids).gte('semana_inicio', FIAB_DESDE).order('semana_inicio').order('persona_id'));
+    const traer = t => fiabTraerConf(t, ids);
     const [info, rc, rp, desde] = await Promise.all([ histCargarCortes(per.compania), traer('confirmaciones'), traer('confirmaciones_pernocta'), fiabLeerReinicio(per.compania) ]);
     const r = fiabCalc({ gente, rc, rp, info, ocultas: SEMANAS_OCULTAS_REAL, desde });
     ALFIAB.por = r.por; ALFIAB.datos = r.por[per.id] || null; return ALFIAB.datos;
@@ -6569,8 +6569,9 @@ window.addEventListener('resize', ()=>{ document.querySelectorAll('.conf-semana.
 function pintarBarraPendiente(tipo, pendiente){
   const el = document.getElementById('alumno-pend-bar');
   if(!el) return;
-  CONF_FLOTA = !!pendiente || CONF_CAMBIO; confFlotaAplicar(); // en vez de la barra de abajo, la tarjeta grande se queda fija en la pantalla
-  pendiente = false;
+  CONF_FLOTA = !!pendiente || CONF_CAMBIO; confFlotaAplicar(); // en las últimas 24 h la tarjeta grande se queda fija en la pantalla
+  if(pendiente && document.querySelector('.conf-semana.flota')) pendiente = false; // si ya está la tarjeta grande, no hace falta la barra
+  document.body.style.paddingBottom = pendiente ? '72px' : '';
   if(!pendiente){ el.classList.add('hidden'); el.innerHTML = ''; return; }
   el.innerHTML = `<span>⚠️ Has cambiado tus ${tipo==='comidas'?'comidas':'pernoctas'} y todavía <b>no las has confirmado</b></span><button onclick="abrirResumenConfirmar('${tipo}')">Revisar y confirmar</button>`;
   el.classList.remove('hidden');
@@ -8892,8 +8893,8 @@ async function fiabCargar(forzar){
     const [info, ocu, rc, rp, desde, hist] = await Promise.all([
       histCargarCortes(c),
       sb.from('semanas_ocultas').select('semana_inicio').eq('compania', c),
-      traerTodoServ(()=>sb.from('confirmaciones').select('persona_id,semana_inicio,confirmado,confirmado_en').in('persona_id', ids).gte('semana_inicio', FIAB_DESDE).order('semana_inicio').order('persona_id')),
-      traerTodoServ(()=>sb.from('confirmaciones_pernocta').select('persona_id,semana_inicio,confirmado,confirmado_en').in('persona_id', ids).gte('semana_inicio', FIAB_DESDE).order('semana_inicio').order('persona_id')),
+      fiabTraerConf('confirmaciones', ids),
+      fiabTraerConf('confirmaciones_pernocta', ids),
       fiabLeerReinicio(c),
       peRO() ? Promise.resolve([]) : fiabLeerHistorico(c)
     ]);
@@ -9014,16 +9015,28 @@ async function fiabAntPersona(id){
   els().forEach(e=>{ e.innerHTML = fiabAntPersonaHtml(id); });
 }
 // El cálculo en sí (lo usan el Furry, para toda la compañía, y el alumno, con su sección)
+// Confirmaciones para la fiabilidad: con la PRIMERA vez que se confirmó cada semana (parche 129), que no cambia aunque luego se vuelva a confirmar
+let FIAB_PRIMERA_OK = true;
+async function fiabTraerConf(t, ids){
+  const q = cols => traerTodoServ(()=>sb.from(t).select(cols).in('persona_id', ids).gte('semana_inicio', FIAB_DESDE).order('semana_inicio').order('persona_id'));
+  if(FIAB_PRIMERA_OK){
+    try{ return await q('persona_id,semana_inicio,confirmado,confirmado_en,confirmado_primera'); }
+    catch(e){ if(!/confirmado_primera/i.test((e && e.message) || '')) throw e; FIAB_PRIMERA_OK = false; }
+  }
+  return q('persona_id,semana_inicio,confirmado,confirmado_en');
+}
 function fiabCalc({ gente, rc, rp, info, ocultas, ahora, desde }){
     ahora = ahora || new Date(); ocultas = ocultas || new Set(); // desde: fecha del último reinicio (solo cuentan las semanas cuyo plazo cierra después)
     const por = {}, faltan = { comidas:{}, pernoctas:{} }, semanas = { comidas:[], pernoctas:[] };
     [['comidas', rc], ['pernoctas', rp]].forEach(([m, filas])=>{
       const semanasM = WEEKS.map(w=>w.key).filter(k=>k>=FIAB_DESDE && !ocultas.has(k) && (m!=='pernoctas' || !PERNOCTA_SEMANAS_INCLUIDAS[k]) && histCorteDe(info, k, m) < ahora && (!desde || histCorteDe(info, k, m) > desde));
       semanas[m] = semanasM;
+      // Cuenta la PRIMERA vez que confirmó (si volvió a confirmar después del plazo porque se reabrió, no es un fallo). Sin el parche 129: la última
+      const cuando = r => r.confirmado_primera || (r.confirmado ? r.confirmado_en : null);
       const enBloque = new Map(); // «Confirmar a todos»: muchas en el mismo segundo
-      filas.forEach(r=>{ if(r.confirmado && r.confirmado_en){ const k = r.semana_inicio+'|'+String(r.confirmado_en).slice(0,19); enBloque.set(k, (enBloque.get(k)||0) + 1); } });
-      const aTiempo = new Set(filas.filter(r=>r.confirmado && r.confirmado_en && new Date(r.confirmado_en) <= histCorteDe(info, r.semana_inicio, m)
-        && (enBloque.get(r.semana_inicio+'|'+String(r.confirmado_en).slice(0,19))||0) < 4).map(r=>r.persona_id+'|'+r.semana_inicio));
+      filas.forEach(r=>{ const t = cuando(r); if(t){ const k = r.semana_inicio+'|'+String(t).slice(0,19); enBloque.set(k, (enBloque.get(k)||0) + 1); } });
+      const aTiempo = new Set(filas.filter(r=>{ const t = cuando(r); return t && new Date(t) <= histCorteDe(info, r.semana_inicio, m)
+        && (enBloque.get(r.semana_inicio+'|'+String(t).slice(0,19))||0) < 4; }).map(r=>r.persona_id+'|'+r.semana_inicio));
       gente.forEach(x=>{
         const alta = x.created_at ? new Date(x.created_at) : null;
         const suyas = semanasM.filter(k=>!alta || histCorteDe(info, k, m) > alta);
