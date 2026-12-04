@@ -266,6 +266,8 @@ details.mini-manual .cuerpo{padding:0 14px 10px;}
 /* Aviso de "tienes cambios sin confirmar": barra fija abajo, no se puede cerrar; solo desaparece al confirmar */
 .pend-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:#e08a00;color:#1b1400;font-size:.9rem;box-shadow:0 -2px 10px rgba(0,0,0,.25);}
 .pend-bar button{background:#1b1400;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-weight:700;font-family:inherit;cursor:pointer;}
+.pend-bar.urgente{background:#c0392b;color:#fff;}
+.pend-bar.urgente button{background:#fff;color:#c0392b;}
 .modal-overlay{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;}
 .lectura-bloque{border-left:3px solid var(--brass);background:rgba(0,0,0,.03);border-radius:6px;padding:6px 10px;margin-bottom:6px;}
 .lectura-bloque.noche{border-left-color:#3b5b8c;}
@@ -1952,7 +1954,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // texto distinto al anterior) junto a él en el repo. La app comprueba ese
 // archivo cada 2 minutos y, si cambió, recarga la página sola — así nadie
 // se queda usando una versión vieja sin darse cuenta.
-const APP_VERSION = "2026-12-04T10:00:00";
+const APP_VERSION = "2026-12-04T10:15:00";
 document.querySelectorAll('.ver-tag').forEach(e=>{ e.textContent = 'v'+APP_VERSION; }); // la versión se ve pequeña, arriba a la derecha de la cabecera
 // Devuelve true si hay versión nueva (y en ese caso recarga la página).
 let _verTs = 0;
@@ -6569,11 +6571,21 @@ window.addEventListener('resize', ()=>{ document.querySelectorAll('.conf-semana.
 function pintarBarraPendiente(tipo, pendiente){
   const el = document.getElementById('alumno-pend-bar');
   if(!el) return;
-  CONF_FLOTA = !!pendiente || CONF_CAMBIO; confFlotaAplicar(); // en las últimas 24 h la tarjeta grande se queda fija en la pantalla
-  if(pendiente && document.querySelector('.conf-semana.flota')) pendiente = false; // si ya está la tarjeta grande, no hace falta la barra
-  document.body.style.paddingBottom = pendiente ? '72px' : '';
-  if(!pendiente){ el.classList.add('hidden'); el.innerHTML = ''; return; }
-  el.innerHTML = `<span>⚠️ Has cambiado tus ${tipo==='comidas'?'comidas':'pernoctas'} y todavía <b>no las has confirmado</b></span><button onclick="abrirResumenConfirmar('${tipo}')">Revisar y confirmar</button>`;
+  CONF_FLOTA = false; confFlotaAplicar(); // la tarjeta grande ya no se queda fija en medio de la pantalla: avisa la barra de abajo (en rojo en las últimas 24 h)
+  const urg = confUltimas24h(), mostrar = !!pendiente || (CONF_CAMBIO && urg);
+  document.body.style.paddingBottom = mostrar ? '72px' : '';
+  if(!mostrar){ el.classList.add('hidden'); el.classList.remove('urgente'); el.innerHTML = ''; return; }
+  el.classList.toggle('urgente', urg);
+  if(urg){
+    const st = _confSt, pn = confPendiente(st), corte = (pn.c && pn.p) ? Math.min(st.corteC, st.corteP) : pn.c ? st.corteC : st.corteP;
+    const ms = Math.max(0, corte - new Date()), h = Math.floor(ms/3600000), mi = Math.floor(ms%3600000/60000);
+    const que = pn.c && pn.p ? 'tus comidas y tus pernoctas' : pn.c ? 'tus comidas' : 'tus pernoctas';
+    const aqui = (tipo==='comidas' && pn.c) || (tipo==='pernoctas' && pn.p), otro = pn.c ? 'comidas' : 'pernoctas';
+    el.innerHTML = `<span>⏰ Cierra en <b>${h ? h+' h '+mi+' min' : Math.max(1,mi)+' min'}</b> y no has confirmado ${que}</span>`
+      + (aqui ? `<button onclick="abrirResumenConfirmar('${tipo}')">Revisar y confirmar</button>` : `<button onclick="setModule('${otro}')">Ir a confirmar</button>`);
+  } else {
+    el.innerHTML = `<span>⚠️ Has cambiado tus ${tipo==='comidas'?'comidas':'pernoctas'} y todavía <b>no las has confirmado</b></span><button onclick="abrirResumenConfirmar('${tipo}')">Revisar y confirmar</button>`;
+  }
   el.classList.remove('hidden');
 }
 async function abrirResumenConfirmar(tipo){
