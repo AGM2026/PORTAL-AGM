@@ -1,18 +1,31 @@
 {
   "name": "Portal AGM",
   "short_name": "Portal AGM",
-  "description": "Comidas, pernoctas y servicios de la AGM",
+  "description": "Comidas, pernoctas y servicios de la AGM: apúntate, confirma y consulta desde el móvil.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#FAF8F0",
+  "orientation": "portrait",
+  "background_color": "#1B2019",
   "theme_color": "#1B2019",
   "lang": "es",
+  "dir": "ltr",
+  "categories": ["education", "productivity"],
   "icons": [
     { "src": "icon-192.png?v=3", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "icon-maskable-192.png?v=3", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
     { "src": "icon-maskable-512.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Comidas", "short_name": "Comidas", "description": "Apuntar y confirmar tus comidas", "url": "./?ir=comidas", "icons": [{ "src": "icon-192.png?v=3", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Pernoctas", "short_name": "Pernoctas", "description": "Dónde duermes el fin de semana", "url": "./?ir=pernoctas", "icons": [{ "src": "icon-192.png?v=3", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Mis servicios", "short_name": "Servicios", "description": "Tus próximos servicios", "url": "./?ir=servicios", "icons": [{ "src": "icon-192.png?v=3", "sizes": "192x192", "type": "image/png" }] }
+  ],
+  "screenshots": [
+    { "src": "capturas/1-comidas.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "Tus comidas de la semana y las próximas" },
+    { "src": "capturas/3-pernoctas.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "Dónde duermes el fin de semana" },
+    { "src": "capturas/4-servicios.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "Tus servicios y el cuadrante" }
   ]
 }
