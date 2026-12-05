@@ -720,10 +720,11 @@ body.blq-editando .toast{bottom:auto;top:12px;pointer-events:none;} /* que el av
 .pernocta-day .daylabel{font-size:.6rem;color:var(--ink-soft);}
 .pernocta-total-bar{display:flex;justify-content:space-between;padding:12px 14px;border:2px solid var(--ink);margin-top:14px;font-size:.78rem;font-weight:700;flex-wrap:wrap;gap:10px;}
 .pernocta-addr{width:100%;margin-top:6px;padding:7px 9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:inherit;font-size:.8rem;}
-.confirm-box{border:2px solid var(--olive);background:var(--card);padding:14px 16px;margin:20px 0;display:flex;align-items:center;gap:12px;}
+.confirm-box{border:2px solid var(--olive);background:var(--card);padding:9px 14px;margin:10px 0 8px;display:flex;align-items:center;gap:12px;border-radius:12px;}
 .confirm-box.done{border-color:var(--olive);background:rgba(78,92,60,.08);}
-.confirm-box.pending{border:none;background:var(--danger);padding:18px 20px;}
-.confirm-box.pending label{color:#fff;font-size:1rem;font-weight:700;}
+.confirm-box.pending{border:none;background:#9b1111;padding:11px 16px;box-shadow:0 4px 14px rgba(155,17,17,.35);}
+.confirm-box.pending label{color:#fff;font-size:.92rem;font-weight:700;}
+.confirm-box.flota{position:fixed;left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 20px));z-index:90;margin:0;box-shadow:0 14px 50px rgba(0,0,0,.55),0 0 0 3px rgba(255,255,255,.15);animation:csFlota .25s ease;}
 .confirm-box.pending .ts{color:rgba(255,255,255,.85);}
 .confirm-box input{width:22px;height:22px;accent-color:var(--olive);cursor:pointer;flex-shrink:0;}
 .confirm-box label{font-size:.85rem;cursor:pointer;}
@@ -1186,6 +1187,30 @@ details.caja-det.pe-caja-abierta > summary::after{content:'Cerrar ✕';margin-le
 .conf-semana .cs-fiab > b{font-size:1rem;}
 .conf-semana .cs-grupo{margin-top:8px;}
 .conf-semana.flota{max-width:560px;}
+.conf-semana .cs-linea{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch;}
+.conf-semana .cs-linea.sin-btn{grid-template-columns:1fr;}
+.conf-semana .cs-linea .cs-btn{margin-top:0;width:auto;padding:8px 18px;white-space:nowrap;}
+@media(max-width:560px){ .conf-semana .cs-linea{grid-template-columns:1fr;} .conf-semana .cs-linea .cs-btn{width:100%;} }
+/* 🍽️ Tus próximas comidas (debajo de «Confirma tu semana») */
+.prox-dias{margin:0 0 4px;}
+#alumno-comidas-mod [data-blq="c-tabla"] > .section-title,#alumno-pernoctas-mod [data-blq="p-tabla"] > .section-title{margin-top:8px;}
+.sec-sem-bar{position:static !important;margin:8px 0 0 !important;}
+.cs-abajo{margin:8px 0 0;font-size:.8rem;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--card);}
+.cs-abajo > summary{cursor:pointer;color:var(--ink-soft);font-weight:700;list-style:none;}
+.cs-abajo > summary::after{content:' ▾';} .cs-abajo[open] > summary::after{content:' ▴';}
+.pd-tit{font-weight:800;font-size:.85rem;margin:0 0 6px;}
+.pd-tit span{font-weight:600;color:var(--ink-soft);font-size:.75rem;}
+.pd-fila{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(112px,1fr);gap:8px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--line) transparent;}
+.pd-dia{scroll-snap-align:start;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:8px 10px;display:flex;flex-direction:column;gap:4px;}
+.pd-dia.hoy{border:2px solid #D4A72C;background:rgba(212,167,44,.14);}
+.pd-dia.hoy .pd-cab b{color:#E0B640;}
+.pd-dia.manana{border:1.5px solid rgba(212,167,44,.55);}
+.pd-dia.nada{opacity:.7;}
+.pd-cab{font-size:.8rem;} .pd-cab span{color:var(--ink-soft);font-size:.72rem;}
+.pd-ico{display:flex;gap:6px;font-size:1.05rem;}
+.pd-ico .no{opacity:.18;filter:grayscale(1);}
+.pd-txt{font-size:.76rem;line-height:1.3;}
+.pd-dia.hoy .pd-txt{font-weight:800;font-size:.82rem;}
 @media(max-width:560px){ .conf-semana .cs-f{flex-direction:column;align-items:flex-start;gap:1px;padding:5px 8px;} .conf-semana .cs-tit{font-size:.95rem;} }
 /* Barra «% de tu sección»: fuera de la tabla, pegada arriba mientras se ve la tabla */
 .sec-sem-bar{position:sticky;top:6px;z-index:6;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;padding:6px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:.78rem;line-height:1.3;box-shadow:0 4px 12px -8px rgba(0,0,0,.35);}
@@ -1544,19 +1569,13 @@ aplicarTema();
       <div class="blq" data-blq="c-avisos"><div id="alumno-avisos"></div></div>
       <div class="blq" data-blq="c-tabla"><h3 class="section-title">Comidas de la semana </h3>
       <div id="alumno-view-toggle"></div>
-      <div class="sec-sem-bar sec-sem-slot" data-mod="comidas"></div>
       <div class="table-scroll" id="alumno-table-scroll"><table class="roster" id="alumno-table"></table></div>
-      <div id="alumno-desayuno-domingo-aviso"></div></div>
+      <div id="alumno-desayuno-domingo-aviso"></div>
+      <div class="sec-sem-bar sec-sem-slot" data-mod="comidas"></div><div id="conf-semana-c"></div></div>
       <div class="blq-cajas"><div class="cajas-grid" id="alumno-cajas">
-        <button type="button" class="caja blq blq-caja" data-blq="caja-proximas" data-caja="alumno|proximas" onclick="abrirCaja('alumno','proximas')"><span class="caja-ico">🍽️</span><span class="caja-tit">Tus próximas comidas</span><span class="caja-sub">Lo que tienes cada día</span></button>
         <button type="button" class="caja blq blq-caja" data-blq="caja-seccion" data-caja="alumno|seccion" onclick="abrirCaja('alumno','seccion')"><span class="caja-ico">👥</span><span class="caja-tit">Próximas comidas de tu sección</span><span class="caja-sub">Quién tiene cada comida</span></button>
         <button type="button" class="caja blq blq-caja" data-blq="caja-jefe" data-caja="alumno|jefe" onclick="abrirCaja('alumno','jefe')"><span class="caja-ico">🎖️</span><span class="caja-tit">Jefe de clase</span><span class="caja-sub">Descarga el listado en PDF</span></button>
         <button type="button" class="caja blq blq-caja" data-blq="caja-intol" data-caja="alumno|intol" onclick="abrirCaja('alumno','intol')"><span class="caja-ico">🥗</span><span class="caja-tit">Intolerancias</span><span class="caja-sub">Pide que te apunten una</span></button>
-      </div>
-      <div class="caja-panel hidden" data-caja="alumno|proximas">
-        <div class="caja-panel-cab"><b>🍽️ Tus próximas comidas</b><button type="button" class="small-btn" onclick="abrirCaja('alumno','proximas')">Cerrar ✕</button></div>
-        <div id="alumno-dia-selector" class="fixed-row" style="margin-bottom:12px;"></div>
-        <div id="alumno-dia-resumen" style="font-size:.95rem;"></div>
       </div>
       <div class="caja-panel hidden" data-caja="alumno|seccion">
         <div class="caja-panel-cab"><b>👥 Próximas comidas de tu sección</b><button type="button" class="small-btn" onclick="abrirCaja('alumno','seccion')">Cerrar ✕</button></div>
@@ -1585,8 +1604,8 @@ aplicarTema();
       <div class="blq" data-blq="p-confirm"><div id="alumno-pernocta-confirm"></div></div>
       <div class="blq" data-blq="p-tabla"><h3 class="section-title">Pernoctas del fin de semana</h3>
       <div id="alumno-pernocta-view-toggle"></div>
-      <div class="sec-sem-bar sec-sem-slot" data-mod="pernoctas"></div>
-      <div class="pernocta-list" id="alumno-pernocta-table"></div></div>
+      <div class="pernocta-list" id="alumno-pernocta-table"></div>
+      <div class="sec-sem-bar sec-sem-slot" data-mod="pernoctas"></div><div id="conf-semana-p"></div></div>
       <div class="blq" data-blq="p-pases"><div id="alumno-pases"></div></div>
       <div class="blq" data-blq="p-resumen"><div class="summary-grid" id="alumno-pernocta-summary"></div></div>
       <div class="blq" data-blq="p-own"><div id="alumno-pernocta-own"></div></div>
@@ -1954,7 +1973,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // texto distinto al anterior) junto a él en el repo. La app comprueba ese
 // archivo cada 2 minutos y, si cambió, recarga la página sola — así nadie
 // se queda usando una versión vieja sin darse cuenta.
-const APP_VERSION = "2026-12-04T10:15:00";
+const APP_VERSION = "2026-12-05T18:31:09";
 document.querySelectorAll('.ver-tag').forEach(e=>{ e.textContent = 'v'+APP_VERSION; }); // la versión se ve pequeña, arriba a la derecha de la cabecera
 // Devuelve true si hay versión nueva (y en ese caso recarga la página).
 let _verTs = 0;
@@ -2539,7 +2558,6 @@ const BLQ_DEF = {
     { id:'plazo',       nom:'⏰ Plazo y avisos de la compañía',  fijoOcultar:true },
     { id:'c-confirm',   nom:'✅ Confirmación',                    fijoOcultar:true },
     { id:'c-tabla',     nom:'🍽️ Tabla de comidas',               fijoOcultar:true },
-    { id:'caja-proximas', nom:'🍽️ Tus próximas comidas', caja:true, grupo:'alumno', cid:'proximas' },
     { id:'caja-seccion',  nom:'👥 Próximas comidas de tu sección', caja:true, grupo:'alumno', cid:'seccion' },
     { id:'caja-jefe',     nom:'🎖️ Jefe de clase', caja:true, grupo:'alumno', cid:'jefe' },
     { id:'caja-intol',    nom:'🥗 Intolerancias', caja:true, grupo:'alumno', cid:'intol' }
@@ -5917,7 +5935,7 @@ async function enterAlumno(persona, adminCompania, isSuperadmin){
   document.getElementById('alumno-mod-servicios-btn').classList.toggle('hidden', !CURRENT.serviciosVisibles);
   showScreen('screen-alumno');
   mostrarNovedadesAlumno(); // aviso de novedades (una sola vez) nada más abrir el menú alumno; no se espera
-  setActiveWeek(defaultWeekIndex());
+  setActiveWeek(semanaEnCursoIndex()); // la semana en la que está (de viernes a jueves)
   await setModule('comidas');
 }
 function switchToAdmin(){ return enterAdmin(CURRENT.adminCompania, CURRENT.persona, CURRENT.isSuperadmin); }
@@ -5989,8 +6007,14 @@ async function renderAlumno(){
 
   const confirmado = !!(confRow && confRow.confirmado);
   const confTs = confRow && confRow.confirmado_en ? new Date(confRow.confirmado_en).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : null;
-  document.getElementById('alumno-confirm').innerHTML = ''; // la casilla de antes se ha cambiado por la tarjeta grande «Confirmar semana»
-  document.getElementById('alumno-confirm').insertAdjacentHTML('afterbegin', '<div id="conf-semana-c"></div>'); pintarConfSemana('conf-semana-c', 'comidas'); // ✅ tarjeta grande «Confirmar semana»
+  document.getElementById('alumno-confirm').innerHTML = `
+    <div class="confirm-box ${confirmado?'done':'pending'}">
+      <input type="checkbox" id="confirm-check" ${confirmado?'checked':''} ${open?'':'disabled'} onchange="onConfirmToggle(this.checked)">
+      <label for="confirm-check">${confirmado
+        ? `He revisado esta semana y son las comidas que quiero.<span class="ts">Confirmado el ${confTs}</span>`
+        : open ? `⚠️ NO HAS CONFIRMADO TUS COMIDAS DE ESTA SEMANA<span class="ts">Revisa la tabla y marca aquí cuando esté correcta</span>` : `🔒 Plazo cerrado: no confirmaste tus comidas de esta semana`}</label>
+    </div><div id="alumno-prox-dias"></div>`;
+  pintarConfSemana('conf-semana-c', 'comidas'); // debajo de la tabla: tu fiabilidad y cómo va cada sección
   // Resumen que se enseña antes de confirmar + barra de aviso si ha tocado la tabla y no ha confirmado
   RESUMEN_CONFIRM.comidas = Array.from({length:7},(_,d)=>{
     const marcadas = cols.filter(c=>c.day===d && getVal(persona.id,c,apuntesMap)).map(c=>c.type);
@@ -6000,27 +6024,20 @@ async function renderAlumno(){
   pintarBarraPendiente('comidas', open && haEditado && !confirmado);
 
   // — Justo aquí, pegado a PERNOCTA_SABADO_FUERA recién calculado, para que nunca pueda desincronizarse con la tabla —
-  if(selectedDiaComida===null){ selectedDiaComida = diaDeHoyEnSemana(ACTIVE_WEEK); }
-  if(selectedDiaComida===null){ selectedDiaComida = 0; }
-  document.getElementById('alumno-dia-selector').innerHTML = DAY_NAMES.map((dn,i)=>
-    `<button class="small-btn${i===selectedDiaComida?' active':''}" onclick="setDiaComida(${i})">${dn} ${fmt(diaPern(ACTIVE_WEEK,i))}</button>`
-  ).join('');
-  const colsDelDia = cols.filter(c=>c.day===selectedDiaComida);
-  const tienen = colsDelDia.filter(c=>getVal(persona.id,c,apuntesMap)).map(c=>c.type);
-  const noTienen = colsDelDia.filter(c=>!getVal(persona.id,c,apuntesMap)).map(c=>c.type);
-  const nombreComida = t => t==='desayuno'?'desayuno':t==='comida'?'comida':'cena';
-  const listar = arr => arr.length<=1 ? (arr.map(nombreComida)[0]||'') : arr.slice(0,-1).map(nombreComida).join(', ')+' y '+nombreComida(arr[arr.length-1]);
-  const esHoy = diaDeHoyEnSemana(ACTIVE_WEEK)===selectedDiaComida;
-  const diaPalabra = esHoy ? 'Hoy' : DAY_NAMES_FULL[selectedDiaComida].charAt(0).toUpperCase()+DAY_NAMES_FULL[selectedDiaComida].slice(1);
-  let frase;
-  if(noTienen.length===0) frase = `${diaPalabra} tienes ${listar(tienen)}.`;
-  else if(tienen.length===0) frase = `${diaPalabra} no tienes ninguna comida marcada.`;
-  else frase = `${diaPalabra} no tienes ${listar(noTienen)}, solo tienes ${listar(tienen)}.`;
-  document.getElementById('alumno-dia-resumen').innerHTML = `
-    <div class="servicio-card">
-      <div class="titulo">${frase}</div>
-    </div>
-    ${!confirmado ? `<div class="notice closed" style="margin-top:8px;"><span>⚠️ No has confirmado esta semana todavía — lo de arriba podría cambiar hasta que confirmes</span></div>` : ''}`;
+  { // 🍽️ Tus próximas comidas: desde hoy hasta el jueves de la semana que se ve (si es una semana futura, la semana entera)
+    const hoyI = diaDeHoyEnSemana(ACTIVE_WEEK), pasada = weekHasElapsed(ACTIVE_WEEK), desde = hoyI===null ? 0 : hoyI;
+    const nombreComida = t => t==='desayuno'?'desayuno':t==='comida'?'comida':'cena';
+    const listar = arr => arr.length<=1 ? (arr.map(nombreComida)[0]||'') : arr.slice(0,-1).map(nombreComida).join(', ')+' y '+nombreComida(arr[arr.length-1]);
+    const dias = pasada ? [] : Array.from({length:7-desde},(_,j)=>desde+j);
+    const celdas = dias.map(d=>{
+      const tiene = cols.filter(c=>c.day===d && getVal(persona.id,c,apuntesMap)).map(c=>c.type);
+      const cuando = hoyI===null ? DAY_NAMES_FULL[d].charAt(0).toUpperCase()+DAY_NAMES_FULL[d].slice(1) : d===hoyI ? 'Hoy' : d===hoyI+1 ? 'Mañana' : DAY_NAMES_FULL[d].charAt(0).toUpperCase()+DAY_NAMES_FULL[d].slice(1);
+      const ico = ['desayuno','comida','cena'].map(t=>`<span class="${tiene.includes(t) ? 'si' : 'no'}" title="${nombreComida(t)}">${t==='desayuno' ? '☕' : t==='comida' ? '🍽️' : '🌙'}</span>`).join('');
+      return `<div class="pd-dia${d===hoyI ? ' hoy' : hoyI!==null && d===hoyI+1 ? ' manana' : ''}${tiene.length ? '' : ' nada'}"><div class="pd-cab"><b>${cuando}</b> <span>${fmt(diaPern(ACTIVE_WEEK,d))}</span></div><div class="pd-ico">${ico}</div><div class="pd-txt">${tiene.length ? (d===hoyI ? 'Tienes ' : '')+listar(tiene) : 'Sin comidas'}</div></div>`;
+    }).join('');
+    const el = document.getElementById('alumno-prox-dias');
+    if(el) el.innerHTML = celdas ? `<div class="prox-dias"><div class="pd-tit">🍽️ Tus próximas comidas${open && !confirmado ? ' <span>(sin confirmar todavía: puede cambiar)</span>' : ''}</div><div class="pd-fila">${celdas}</div></div>` : '';
+  }
   const tableScrollEl = document.getElementById('alumno-table-scroll');
   tableScrollEl.classList.toggle('plazo-abierto', open);
   tableScrollEl.classList.toggle('plazo-cerrado', !open);
@@ -6265,11 +6282,13 @@ async function pintarConfSemana(elId, mod){
   const fila = (ico, nom, conf, corte) => `<div class="cs-f ${conf ? 'ok' : ahora>corte ? 'cerr' : 'no'}"><span>${ico} ${nom}</span><b>${conf ? '✓ Confirmadas' : ahora>corte ? '🔒 Plazo cerrado' : '✗ Sin confirmar'}</b></div>`;
   const quedan = Math.max(0, Math.min(st.corteC, st.corteP) - ahora), h = Math.floor(quedan/3600000);
   const masAb = (()=>{ try{ return localStorage.getItem('cs_mas_ab')==='1'; }catch(e){ return false; } })();
-  el.innerHTML = `<div class="conf-semana ${todo ? 'done' : (pn.c||pn.p) ? 'pend' : 'cerr'}">
+  el.innerHTML = `<details class="cs-mas cs-abajo" ${masAb ? 'open' : ''} ontoggle="try{localStorage.setItem('cs_mas_ab', this.open?'1':'0')}catch(e){}"><summary>📊 Tu fiabilidad y cómo va cada sección</summary>
+    <div id="${elId}-fiab"></div><div id="${elId}-grupo"></div></details>`;
+  if(false) el.innerHTML = `<div class="conf-semana ${todo ? 'done' : (pn.c||pn.p) ? 'pend' : 'cerr'}">
     <div class="cs-cab"><div class="cs-tit">${todo ? '✅ Semana confirmada' : (pn.c||pn.p) ? '✅ Confirma tu semana' : '🔒 Plazo cerrado'}</div>
     <div class="cs-sub">Semana del viernes ${fmt(st.wC.days[0])}${(pn.c||pn.p) ? ` · cierra ${escHtml(fmtCutoff(st.wC, st.hora))}${h<48 ? ` (quedan ${h<1 ? 'menos de 1 h' : h+' h'})` : ''}` : ''}</div></div>
-    <div class="cs-filas">${fila('🍽️','Comidas', st.confC, st.corteC)}${fila('🛏️','Pernoctas', st.confP, st.corteP)}</div>
-    ${(pn.c||pn.p) ? '<button type="button" class="cs-btn" onclick="confirmarSemana()">✅ Confirmar semana</button>' : ''}
+    <div class="cs-linea${(pn.c||pn.p) ? '' : ' sin-btn'}"><div class="cs-filas">${fila('🍽️','Comidas', st.confC, st.corteC)}${fila('🛏️','Pernoctas', st.confP, st.corteP)}</div>
+    ${(pn.c||pn.p) ? '<button type="button" class="cs-btn" onclick="confirmarSemana()">✅ Confirmar semana</button>' : ''}</div>
     <details class="cs-mas" ${masAb ? 'open' : ''} ontoggle="try{localStorage.setItem('cs_mas_ab', this.open?'1':'0')}catch(e){}"><summary>📊 Tu fiabilidad y cómo va cada sección</summary>
     <div id="${elId}-fiab"></div><div id="${elId}-grupo"></div></details>
   </div>`;
@@ -6550,9 +6569,9 @@ const RESUMEN_CONFIRM = { comidas:'', pernoctas:'' }; // HTML del resumen; se re
 // Barra fija abajo mientras haya cambios sin confirmar en una semana con plazo abierto. No se puede cerrar: solo desaparece al confirmar.
 let CONF_FLOTA = false, CONF_CAMBIO = false;
 function confFlotaAplicar(){
-  ['conf-semana-c','conf-semana-p'].forEach(id=>{
-    const box = document.getElementById(id), card = box && box.querySelector('.conf-semana'); if(!card) return;
-    const on = CONF_FLOTA && card.classList.contains('pend') && box.offsetParent!==null && confUltimas24h();
+  ['alumno-confirm','alumno-pernocta-confirm'].forEach(id=>{
+    const box = document.getElementById(id), card = box && box.querySelector('.confirm-box'); if(!card) return;
+    const on = CONF_FLOTA && card.classList.contains('pending') && !card.querySelector('input:disabled') && box.offsetParent!==null && confUltimas24h();
     if(on && !card.classList.contains('flota')) box.style.minHeight = card.offsetHeight + 'px'; // deja su hueco para que no salte la página
     if(!on){ box.style.minHeight = ''; card.style.top = ''; }
     card.classList.toggle('flota', on);
@@ -6567,7 +6586,7 @@ function confUltimas24h(){
   return q > 0 && q <= 24*3600000;
 }
 function confFlotaPos(card){ const H = window.innerHeight, h = card.offsetHeight; card.style.top = Math.max(8, Math.min(H*0.58 - h/2, H - h - 10)) + 'px'; }
-window.addEventListener('resize', ()=>{ document.querySelectorAll('.conf-semana.flota').forEach(confFlotaPos); });
+window.addEventListener('resize', ()=>{ document.querySelectorAll('.confirm-box.flota').forEach(confFlotaPos); });
 function pintarBarraPendiente(tipo, pendiente){
   const el = document.getElementById('alumno-pend-bar');
   if(!el) return;
@@ -11278,8 +11297,14 @@ async function renderAlumnoPernoctas(){
   const { data: confRow } = await sb.from('confirmaciones_pernocta').select('confirmado,confirmado_en').eq('persona_id', persona.id).eq('semana_inicio', ACTIVE_WEEK.key).maybeSingle();
   const confirmado = !!(confRow && confRow.confirmado);
   const confTs = confRow && confRow.confirmado_en ? new Date(confRow.confirmado_en).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : null;
-  document.getElementById('alumno-pernocta-confirm').innerHTML = ''; // la casilla de antes se ha cambiado por la tarjeta grande «Confirmar semana»
-  document.getElementById('alumno-pernocta-confirm').insertAdjacentHTML('afterbegin', '<div id="conf-semana-p"></div>'); pintarConfSemana('conf-semana-p', 'pernoctas'); // ✅ tarjeta grande «Confirmar semana»
+  document.getElementById('alumno-pernocta-confirm').innerHTML = `
+    <div class="confirm-box ${confirmado?'done':'pending'}">
+      <input type="checkbox" id="confirm-check-pernocta" ${confirmado?'checked':''} ${open?'':'disabled'} onchange="onConfirmTogglePernocta(this.checked)">
+      <label for="confirm-check-pernocta">${confirmado
+        ? `He revisado dónde duermo este fin de semana y es correcto.<span class="ts">Confirmado el ${confTs}</span>`
+        : open ? `⚠️ NO HAS CONFIRMADO DÓNDE DUERMES ESTE FIN DE SEMANA<span class="ts">${sinElegirAhora ? `Te falta elegir ${sinElegirAhora===1 ? 'una noche' : sinElegirAhora+' noches'} (AGM o Fuera) antes de poder confirmar` : 'Revisa la lista y marca aquí cuando esté correcto'}</span>` : `🔒 Plazo cerrado: no confirmaste dónde dormías este fin de semana`}</label>
+    </div>`;
+  pintarConfSemana('conf-semana-p', 'pernoctas'); // debajo de la lista: tu fiabilidad y cómo va cada sección
   // Resumen que se enseña antes de confirmar + barra de aviso si ha tocado la lista y no ha confirmado
   const nNoches = pernoctaDiasCount();
   const hayFuera = Array.from({length:nNoches},(_,i)=>i).some(d=>valFor(persona.id,d)===false && !permSet.has(persona.id+'|'+d)); // por un permiso no hace falta ciudad
