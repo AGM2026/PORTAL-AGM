@@ -1083,6 +1083,57 @@ table.roster.roster-totales thead th{font-size:.68rem;}
 #admin-pe-arrsol:not(:empty),#admin-pe-solicitudes:not(:empty),#mandos-pe-arrsol:not(:empty){margin-top:22px;}
 .pe-q-activo{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;margin:8px 0;border:1.5px solid var(--brass);border-radius:12px;font-size:.85rem;}
 .pe-lista-det>summary .fiab-modo{margin:0 0 0 auto;}
+.sec-sem-caja{margin:0 0 8px;font-size:.88rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+/* 📅 Semana plegada en una fila */
+.cal-plegado{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:stretch;margin:0 0 12px;}
+.cp-flecha{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;font-size:1.5rem;line-height:1;cursor:pointer;min-height:44px;}
+.cp-flecha:disabled{opacity:.3;cursor:default;}
+.cp-centro{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;text-align:left;font:inherit;color:var(--ink);cursor:pointer;
+  border:1.5px solid var(--olive);border-radius:16px;padding:9px 12px 10px;background:linear-gradient(135deg,rgba(61,107,40,.22),rgba(61,107,40,.06));box-shadow:0 4px 14px -8px rgba(0,0,0,.5);}
+.cp-eti{grid-column:1;font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);}
+.cp-tit{grid-column:1;font-size:1.08rem;font-weight:800;line-height:1.15;}
+.cp-estado{grid-column:1 / 3;font-size:.74rem;font-weight:700;display:flex;align-items:center;gap:6px;}
+.cp-estado i{width:8px;height:8px;border-radius:50%;flex:0 0 8px;}
+.cp-estado.ab{color:#7BC26B;} .cp-estado.ab i{background:#4CAF50;box-shadow:0 0 0 3px rgba(76,175,80,.25);}
+.cp-estado.ce{color:#E57373;} .cp-estado.ce i{background:#E53935;}
+.cp-cambiar{grid-column:2;grid-row:1 / 3;align-self:center;font-size:.74rem;font-weight:800;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:10px;padding:7px 9px;white-space:nowrap;}
+.cp-dias{grid-column:1 / 3;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:7px;}
+.cp-dias span{display:flex;flex-direction:column;align-items:center;font-size:.86rem;font-weight:800;padding:3px 0 4px;border-radius:9px;background:rgba(61,107,40,.22);}
+.cp-dias span small{font-size:.58rem;font-weight:700;color:var(--ink-soft);text-transform:uppercase;}
+.cp-dias span.hoy{background:#D4A72C;color:#1B2019;} .cp-dias span.hoy small{color:#1B2019;}
+.cp-dias span.off{opacity:.3;}
+.avisos-sem:not(:has(> div:not(:empty))){display:none;}
+#screen-alumno .confirm-box{margin-top:0;}
+.cal-plegar{display:block;margin:10px auto 0;border:1px solid var(--line);background:none;color:var(--ink-soft);font:inherit;font-weight:700;font-size:.8rem;border-radius:10px;padding:8px 14px;cursor:pointer;}
+/* Iconos de la barra de pestañas (a dos tonos, con su color) */
+.module-btn .mb-ico svg{display:block;}
+[id$="-mod-comidas-btn"]{--ico:#8FC16E;} [id$="-mod-pernoctas-btn"]{--ico:#7FA8D6;} [id$="-mod-servicios-btn"]{--ico:#E0B84A;}
+[id$="-mod-personal-btn"]{--ico:#C39BE0;} [id$="-mod-arrestados-btn"]{--ico:#E57373;}
+.module-btn .mb-ico{color:var(--ico,currentColor);}
+.module-btn.active .mb-ico{color:inherit;}
+.module-btn{position:relative;}
+.module-btn .mb-ico{display:inline-flex;vertical-align:-4px;margin-right:6px;}
+.module-btn .mb-ico svg{width:19px;height:19px;}
+/* 📱 Móvil: cabecera más baja y pestañas con el icono encima */
+@media(max-width:560px){
+  .masthead{padding-top:6px;padding-bottom:8px;margin-bottom:12px;row-gap:2px;}
+  .masthead .mh-logo{height:40px;}
+  .masthead h1{font-size:1.12rem;}
+  .instalar-banner{padding:7px 10px;margin:4px 0 8px;}
+  .instalar-banner .ib-txt small{display:none;}
+  .instalar-banner .ib-ico{font-size:1.25rem;}
+  .instalar-banner .ib-btn{padding:8px 14px;min-height:40px;}
+}
+@media(max-width:760px){
+  .module-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.72rem;padding:7px 2px !important;letter-spacing:0;}
+  .module-btn,.module-btn.active,html.navidad .module-btn.active{background:transparent !important;box-shadow:none !important;}
+  .module-btn .mb-ico{margin:0;width:58px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;transition:background .2s ease,transform .2s ease;}
+  .module-btn .mb-ico svg{width:25px;height:25px;}
+  .module-btn .mb-t{color:var(--ink-soft);font-weight:600;}
+  .module-btn.active .mb-ico{background:var(--ico,var(--olive));color:#14190F;transform:translateY(-1px);box-shadow:0 4px 12px -4px var(--ico,rgba(0,0,0,.5));}
+  .module-btn.active .mb-t{color:var(--ink);font-weight:800;}
+  .module-btn .mod-badge{position:absolute;top:3px;left:calc(50% + 6px);margin:0;}
+}
 /* 📱 En el móvil, la barra de pestañas va fija abajo (como en las apps): se cambia de pestaña sin subir */
 @media(max-width:760px){
   .module-switch{position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;border:none;border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 22px rgba(0,0,0,.3);}
@@ -1543,10 +1594,10 @@ aplicarTema();
     <div id="alumno-pend-bar" class="pend-bar hidden"></div>
     <div id="alumno-modal" class="modal-overlay hidden"></div>
     <div class="module-switch">
-      <button class="module-btn" id="alumno-mod-comidas-btn" onclick="setModule('comidas')">🍽️ Comidas</button>
-      <button class="module-btn" id="alumno-mod-pernoctas-btn" onclick="setModule('pernoctas')">🛏️ Pernoctas</button>
-      <button class="module-btn" id="alumno-mod-servicios-btn" onclick="setModule('servicios')">📋 Servicios</button>
-      <button class="module-btn" id="alumno-mod-personal-btn" onclick="setModule('personal')">👤 Personal<span id="alumno-pr-badge" class="mod-badge hidden"></span></button>
+      <button class="module-btn" id="alumno-mod-comidas-btn" onclick="setModule('comidas')"><span class="mb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12.5" r="6.2" fill="currentColor" opacity=".28"/><circle cx="12" cy="12.5" r="6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.6 3.2v4.3c0 1 .8 1.8 1.8 1.8M6.2 3.2v4.3c0 1-.8 1.8-1.8 1.8M4.4 3.2v18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M21.4 21.2V3.4c-1.9.6-3 2.6-3 5.3v4.1h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="mb-t">Comidas</span></button>
+      <button class="module-btn" id="alumno-mod-pernoctas-btn" onclick="setModule('pernoctas')"><span class="mb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="11" width="19" height="6" rx="1.8" fill="currentColor" opacity=".28"/><path d="M2.5 19.5V9M2.5 17h19v2.5M21.5 17v-4a2 2 0 0 0-2-2H10.5v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="4.6" y="12.2" width="4" height="2.9" rx="1.2" fill="currentColor"/><path d="M17.8 2.6a3.1 3.1 0 1 0 3.6 3.9 2.6 2.6 0 0 1-3.6-3.9z" fill="currentColor"/></svg></span><span class="mb-t">Pernoctas</span></button>
+      <button class="module-btn" id="alumno-mod-servicios-btn" onclick="setModule('servicios')"><span class="mb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4 19.6 5.3v5.9c0 4.8-3.2 8.6-7.6 10.4-4.4-1.8-7.6-5.6-7.6-10.4V5.3z" fill="currentColor" opacity=".28"/><path d="M12 2.4 19.6 5.3v5.9c0 4.8-3.2 8.6-7.6 10.4-4.4-1.8-7.6-5.6-7.6-10.4V5.3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m12 7.3 1.45 2.95 3.25.47-2.35 2.3.55 3.24L12 14.73l-2.9 1.53.55-3.24-2.35-2.3 3.25-.47z" fill="currentColor"/></svg></span><span class="mb-t">Servicios</span></button>
+      <button class="module-btn" id="alumno-mod-personal-btn" onclick="setModule('personal')"><span class="mb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.6" y="5.2" width="18.8" height="14.8" rx="2.8" fill="currentColor" opacity=".28"/><rect x="2.6" y="5.2" width="18.8" height="14.8" rx="2.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.6 5.2V3h4.8v2.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8.6" cy="11.3" r="2.2" fill="currentColor"/><path d="M5.4 16.8c.6-1.8 1.8-2.7 3.2-2.7s2.6.9 3.2 2.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.4 10.6h4M14.4 14.3h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="mb-t">Personal</span><span id="alumno-pr-badge" class="mod-badge hidden"></span></button>
     </div>
     <div class="blq" data-blq="semana"><div id="alumno-week-select"></div>
     <div class="avisos-sem"><div id="alumno-maniobras"></div><div id="alumno-pernocta-maniobras"></div><div id="alumno-desbloqueo"></div></div></div>
@@ -1559,10 +1610,11 @@ aplicarTema();
       <div id="alumno-view-toggle"></div>
       <div class="table-scroll" id="alumno-table-scroll"><table class="roster" id="alumno-table"></table></div>
       <div id="alumno-desayuno-domingo-aviso"></div>
-      <div class="sec-sem-bar sec-sem-slot" data-mod="comidas"></div><div id="conf-semana-c"></div></div>
+      <div class="acciones-fila" style="margin-top:10px;"><button class="small-btn" onclick="descargarIcsComidas()">📅 Añadir a mi calendario</button></div></div>
       <div class="blq-cajas"><div class="cajas-grid" id="alumno-cajas">
         <button type="button" class="caja blq blq-caja" data-blq="caja-seccion" data-caja="alumno|seccion" onclick="abrirCaja('alumno','seccion')"><span class="caja-ico">👥</span><span class="caja-tit">Próximas comidas de tu sección</span><span class="caja-sub">Quién tiene cada comida</span></button>
         <button type="button" class="caja blq blq-caja" data-blq="caja-jefe" data-caja="alumno|jefe" onclick="abrirCaja('alumno','jefe')"><span class="caja-ico">🎖️</span><span class="caja-tit">Jefe de clase</span><span class="caja-sub">Descarga el listado en PDF</span></button>
+        <button type="button" class="caja blq blq-caja" data-blq="caja-secpct" data-caja="alumno|secpct" onclick="abrirCaja('alumno','secpct')"><span class="caja-ico">📊</span><span class="caja-tit">Tu sección</span><span class="caja-sub" id="caja-secpct-sub">Quién ha confirmado esta semana</span></button>
         <button type="button" class="caja blq blq-caja" data-blq="caja-intol" data-caja="alumno|intol" onclick="abrirCaja('alumno','intol')"><span class="caja-ico">🥗</span><span class="caja-tit">Intolerancias</span><span class="caja-sub">Pide que te apunten una</span></button>
       </div>
       <div class="caja-panel hidden" data-caja="alumno|seccion">
@@ -1575,6 +1627,13 @@ aplicarTema();
         <div class="caja-panel-cab"><b>🎖️ Jefe de clase</b><button type="button" class="small-btn" onclick="abrirCaja('alumno','jefe')">Cerrar ✕</button></div>
         <p class="small-note" style="margin-top:0;">Descarga un PDF con quién de tu sección está apuntado a cada comida de esta semana: primero el total y después los nombres. Puedes elegir una comida o todas.</p>
         <div id="alumno-jefe-contenido"></div>
+      </div>
+      <div class="caja-panel hidden" data-caja="alumno|secpct">
+        <div class="caja-panel-cab"><b>📊 Tu sección esta semana</b><button type="button" class="small-btn" onclick="abrirCaja('alumno','secpct')">Cerrar ✕</button></div>
+        <div class="sec-sem-slot sec-sem-caja" data-mod="comidas"></div>
+        <div class="sec-sem-slot sec-sem-caja" data-mod="pernoctas"></div>
+        <div id="jefe-faltan"></div>
+        <div id="conf-semana-c"></div>
       </div>
       <div class="caja-panel hidden" data-caja="alumno|intol">
         <div class="caja-panel-cab"><b>🥗 Intolerancias</b><button type="button" class="small-btn" onclick="abrirCaja('alumno','intol')">Cerrar ✕</button></div>
@@ -1593,7 +1652,7 @@ aplicarTema();
       <div class="blq" data-blq="p-tabla"><h3 class="section-title">Pernoctas del fin de semana</h3>
       <div id="alumno-pernocta-view-toggle"></div>
       <div class="pernocta-list" id="alumno-pernocta-table"></div>
-      <div class="sec-sem-bar sec-sem-slot" data-mod="pernoctas"></div><div id="conf-semana-p"></div></div>
+      <div id="conf-semana-p" style="display:none;"></div></div>
       <div class="blq" data-blq="p-pases"><div id="alumno-pases"></div></div>
       <div class="blq" data-blq="p-resumen"><div class="summary-grid" id="alumno-pernocta-summary"></div></div>
       <div class="blq" data-blq="p-own"><div id="alumno-pernocta-own"></div></div>
@@ -1618,10 +1677,10 @@ aplicarTema();
     </div>
 
     <div id="alumno-personal-mod" class="hidden blq-mod">
+      <div class="blq" data-blq="pr-perfil"><div id="alumno-pr-perfil"></div></div>
       <div class="blq" data-blq="pr-arrestos"><div id="alumno-pr-arrestos"></div></div>
       <div class="blq" data-blq="pr-pases"><div id="alumno-pr-pases"></div></div>
       <div class="blq" data-blq="pr-servicios"><div id="alumno-pr-servicios"></div></div>
-      <div class="blq" data-blq="pr-perfil"><div id="alumno-pr-perfil"></div></div>
     </div>
   </div>
 
@@ -1636,10 +1695,10 @@ aplicarTema();
       <div id="admin-config" class="config-panel hidden"></div>
     </div>
     <div class="module-switch">
-      <button class="module-btn" id="admin-mod-comidas-btn" onclick="setModule('comidas')">🍽️ Comidas</button>
-      <button class="module-btn" id="admin-mod-pernoctas-btn" onclick="setModule('pernoctas')">🛏️ Pernoctas</button>
-      <button class="module-btn" id="admin-mod-servicios-btn" onclick="setModule('servicios')">📋 Servicios</button>
-      <button class="module-btn" id="admin-mod-personal-btn" onclick="setModule('personal')">👥 Personal<span class="mod-badge hidden" id="admin-pe-badge"></span></button>
+      <button class="module-btn" id="admin-mod-comidas-btn" onclick="setModule('comidas')"><span class="mb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12.5" r="6.2" fill="currentColor" opacity=".28"/><circle cx="12" cy="12.5" r="6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.6 3.2v4.3c0 1 .8 1.8 1.8 1.8M6.2 3.2v4.3c0 1-.8 1.8-1.8 1.8M4.4 3.2v18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M21.4 21.2V3.4c-1.9.6-3 2.6-3 5.3v4.1h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="mb-t">Comidas</span></button>
+      <button class="module-btn" id="admin-mod-pernoctas-btn" onclick="setModule('pernoctas')"><span class="mb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="11" width="19" height="6" rx="1.8" fill="currentColor" opacity=".28"/><path d="M2.5 19.5V9M2.5 17h19v2.5M21.5 17v-4a2 2 0 0 0-2-2H10.5v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="4.6" y="12.2" width="4" height="2.9" rx="1.2" fill="currentColor"/><path d="M17.8 2.6a3.1 3.1 0 1 0 3.6 3.9 2.6 2.6 0 0 1-3.6-3.9z" fill="currentColor"/></svg></span><span class="mb-t">Pernoctas</span></button>
+      <button class="module-btn" id="admin-mod-servicios-btn" onclick="setModule('servicios')"><span class="mb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4 19.6 5.3v5.9c0 4.8-3.2 8.6-7.6 10.4-4.4-1.8-7.6-5.6-7.6-10.4V5.3z" fill="currentColor" opacity=".28"/><path d="M12 2.4 19.6 5.3v5.9c0 4.8-3.2 8.6-7.6 10.4-4.4-1.8-7.6-5.6-7.6-10.4V5.3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m12 7.3 1.45 2.95 3.25.47-2.35 2.3.55 3.24L12 14.73l-2.9 1.53.55-3.24-2.35-2.3 3.25-.47z" fill="currentColor"/></svg></span><span class="mb-t">Servicios</span></button>
+      <button class="module-btn" id="admin-mod-personal-btn" onclick="setModule('personal')"><span class="mb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.6" fill="currentColor" opacity=".28"/><path d="M2.5 20v-1.3a4.7 4.7 0 0 1 4.7-4.7h3.6a4.7 4.7 0 0 1 4.7 4.7V20z" fill="currentColor" opacity=".28"/><circle cx="9" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 20v-1.3a4.7 4.7 0 0 1 4.7-4.7h3.6a4.7 4.7 0 0 1 4.7 4.7V20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.2 4.6a3.6 3.6 0 0 1 0 6.9M18.6 14.3a4.7 4.7 0 0 1 2.9 4.4V20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="mb-t">Personal</span><span class="mod-badge hidden" id="admin-pe-badge"></span></button>
     </div>
     <div class="blq" data-blq="a-semana"><div id="admin-week-select"></div></div>
     <div class="blq" data-blq="a-plazo"><div id="admin-notice"></div></div>
@@ -1878,11 +1937,11 @@ aplicarTema();
       <div class="mh-acts"><div id="cuartel-modo" class="modo-badge hidden"></div><div class="mh-botones"><button class="logout" id="cuartel-salir-btn" onclick="salirCuartel()">Salir</button></div></div>
     </div>
     <div class="module-switch">
-      <button class="module-btn" id="cuartel-mod-comidas-btn" onclick="setCuartelModulo('comidas')">🍽️ Comidas</button>
-      <button class="module-btn" id="cuartel-mod-pernoctas-btn" onclick="setCuartelModulo('pernoctas')">🛏️ Pernoctas</button>
-      <button class="module-btn" id="cuartel-mod-servicios-btn" onclick="setCuartelModulo('servicios')">📋 Servicios</button>
-      <button class="module-btn hidden" id="cuartel-mod-personal-btn" onclick="setCuartelModulo('personal')">👥 Personal</button>
-      <button class="module-btn hidden" id="cuartel-mod-arrestados-btn" onclick="setCuartelModulo('arrestados')">🚨 Arrestados</button>
+      <button class="module-btn" id="cuartel-mod-comidas-btn" onclick="setCuartelModulo('comidas')"><span class="mb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12.5" r="6.2" fill="currentColor" opacity=".28"/><circle cx="12" cy="12.5" r="6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.6 3.2v4.3c0 1 .8 1.8 1.8 1.8M6.2 3.2v4.3c0 1-.8 1.8-1.8 1.8M4.4 3.2v18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M21.4 21.2V3.4c-1.9.6-3 2.6-3 5.3v4.1h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="mb-t">Comidas</span></button>
+      <button class="module-btn" id="cuartel-mod-pernoctas-btn" onclick="setCuartelModulo('pernoctas')"><span class="mb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="11" width="19" height="6" rx="1.8" fill="currentColor" opacity=".28"/><path d="M2.5 19.5V9M2.5 17h19v2.5M21.5 17v-4a2 2 0 0 0-2-2H10.5v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="4.6" y="12.2" width="4" height="2.9" rx="1.2" fill="currentColor"/><path d="M17.8 2.6a3.1 3.1 0 1 0 3.6 3.9 2.6 2.6 0 0 1-3.6-3.9z" fill="currentColor"/></svg></span><span class="mb-t">Pernoctas</span></button>
+      <button class="module-btn" id="cuartel-mod-servicios-btn" onclick="setCuartelModulo('servicios')"><span class="mb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4 19.6 5.3v5.9c0 4.8-3.2 8.6-7.6 10.4-4.4-1.8-7.6-5.6-7.6-10.4V5.3z" fill="currentColor" opacity=".28"/><path d="M12 2.4 19.6 5.3v5.9c0 4.8-3.2 8.6-7.6 10.4-4.4-1.8-7.6-5.6-7.6-10.4V5.3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m12 7.3 1.45 2.95 3.25.47-2.35 2.3.55 3.24L12 14.73l-2.9 1.53.55-3.24-2.35-2.3 3.25-.47z" fill="currentColor"/></svg></span><span class="mb-t">Servicios</span></button>
+      <button class="module-btn hidden" id="cuartel-mod-personal-btn" onclick="setCuartelModulo('personal')"><span class="mb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.6" fill="currentColor" opacity=".28"/><path d="M2.5 20v-1.3a4.7 4.7 0 0 1 4.7-4.7h3.6a4.7 4.7 0 0 1 4.7 4.7V20z" fill="currentColor" opacity=".28"/><circle cx="9" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 20v-1.3a4.7 4.7 0 0 1 4.7-4.7h3.6a4.7 4.7 0 0 1 4.7 4.7V20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.2 4.6a3.6 3.6 0 0 1 0 6.9M18.6 14.3a4.7 4.7 0 0 1 2.9 4.4V20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="mb-t">Personal</span></button>
+      <button class="module-btn hidden" id="cuartel-mod-arrestados-btn" onclick="setCuartelModulo('arrestados')"><span class="mb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 18v-5.5a5.5 5.5 0 0 1 11 0V18z" fill="currentColor" opacity=".28"/><path d="M6.5 18v-5.5a5.5 5.5 0 0 1 11 0V18M4.5 21h15v-1.2a1.8 1.8 0 0 0-1.8-1.8H6.3a1.8 1.8 0 0 0-1.8 1.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 2.3v1.6M3.4 6l1.2 1.1M20.6 6l-1.2 1.1M1.8 12.5h1.6M20.6 12.5h1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 10.2v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="mb-t">Arrestados</span></button>
     </div>
     <div id="cuartel-week-select"></div>
     <div id="cuartel-notice"></div>
@@ -1961,7 +2020,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // texto distinto al anterior) junto a él en el repo. La app comprueba ese
 // archivo cada 2 minutos y, si cambió, recarga la página sola — así nadie
 // se queda usando una versión vieja sin darse cuenta.
-const APP_VERSION = "2026-12-05T19:57:39";
+const APP_VERSION = "2026-12-06T01:38:12";
 document.querySelectorAll('.ver-tag').forEach(e=>{ e.textContent = 'v'+APP_VERSION; }); // la versión se ve pequeña, arriba a la derecha de la cabecera
 // Devuelve true si hay versión nueva (y en ese caso recarga la página).
 let _verTs = 0;
@@ -2222,38 +2281,50 @@ function avisoDomingoAdmin(p, apuntesMap){
   return !!(ACTIVE_WEEK && ACTIVE_WEEK.key >= SEMANA_DOMINGO_LIBRE_DESDE && SABADO_AGM_ADMIN.has(p.id) && !getVal(p.id, {type:'desayuno', day:2}, apuntesMap));
 }
 
-/* ---- 🛏️🍳 Quien duerme fuera y tiene marcado el desayuno del día siguiente en la AGM (sirve también para semanas pasadas) ---- */
+/* ---- 🛏️🍽️ Duermen fuera y pueden tener errores en comidas (sirve también para semanas pasadas) ----
+   Por cada noche que alguien duerme FUERA se miran las comidas que seguramente no hará en la AGM:
+   · el desayuno de la mañana siguiente (casi siempre un olvido: sale marcado por defecto) → viene seleccionado
+   · si duerme en OTRA CIUDAD: la cena de esa noche y la comida del día siguiente
+   · si también duerme fuera la noche siguiente: la comida y la cena de ese día (está todo el día fuera)
+   Las dudosas salen sin seleccionar: el Furry decide. */
+const CIUDAD_AGM = /zaragoza/i;
+const FD_TIPO = { desayuno:'Desayuno', comida:'Comida', cena:'Cena' }, FD_ORDEN = { desayuno:0, comida:1, cena:2 };
 function fueraDesayunoFilaHtml(){
-  const pk = PERNOCTA_SEMANAS_INCLUIDAS[ACTIVE_WEEK.key] || ACTIVE_WEEK.key, pw = WEEKS.find(w=>w.key===pk) || ACTIVE_WEEK;
-  const esp = PERNOCTA_SEMANAS_ESPECIALES[pk];
-  return `<p class="small-note" style="margin-top:0;">Busca a quien ha puesto que duerme <b>fuera</b> una noche y tiene marcado el <b>desayuno de la mañana siguiente</b> en la AGM (a mucha gente se le olvida desmarcarlo). Mira las noches ${esp ? 'del puente «'+escHtml(esp.nombre)+'»' : 'de la semana'} del ${fmt(pw.days[0])}: para otra semana, elígela arriba.</p>
+  const pk = PERNOCTA_SEMANAS_INCLUIDAS[ACTIVE_WEEK.key] || ACTIVE_WEEK.key, esp = PERNOCTA_SEMANAS_ESPECIALES[pk];
+  return `<p class="small-note" style="margin-top:0;">Busca a quien duerme <b>fuera</b> y tiene marcadas comidas que seguramente no hará en la AGM: el <b>desayuno</b> de la mañana siguiente y, si está en <b>otra ciudad</b> o fuera dos noches seguidas, también la <b>comida y la cena</b> de esos días. Tú eliges qué desmarcar.</p>
     <button class="primary-btn" style="width:auto;padding:9px 16px;" onclick="revisarFueraConDesayuno()">🔍 Revisar ${esp ? 'el puente' : 'esta semana'}</button>`;
 }
 async function revisarFueraConDesayuno(){
   const c = CURRENT.compania, pk = PERNOCTA_SEMANAS_INCLUIDAS[ACTIVE_WEEK.key] || ACTIVE_WEEK.key, pw = WEEKS.find(w=>w.key===pk) || ACTIVE_WEEK;
-  abrirModalGlobal('<h3>🛏️ Duermen fuera y tienen el desayuno marcado</h3><div id="fd-cuerpo"><p class="small-note">Revisando…</p></div>');
+  abrirModalGlobal('<h3>🛏️ Duermen fuera y pueden tener errores en comidas</h3><div id="fd-cuerpo"><p class="small-note">Revisando…</p></div>');
   const el = () => document.getElementById('fd-cuerpo');
   try{
     const secciones = await fetchCompanySections(c), gente = secciones.flatMap(sec=>sec.people.map(p=>({ ...p, sec:sec.code }))), ids = gente.map(p=>p.id);
     const pern = await fetchPernoctaMapAdmin(ids, pk), n = pernoctaDiasCountFor(pw);
-    // Para cada noche, el desayuno es el del día siguiente: puede caer en otra semana de comidas (p. ej. la noche del jueves → desayuno del viernes)
-    const dias = [];
-    for(let d=0; d<n; d++){
-      const fDes = ymd(diaPern(pw, d+1)), wk = WEEKS.find(w=>ymd(w.days[0])<=fDes && fDes<=ymd(w.days[6]));
-      if(!wk) continue;
-      const dia = Math.round((new Date(fDes+'T00:00:00') - new Date(ymd(wk.days[0])+'T00:00:00'))/86400000);
-      dias.push({ noche:d, fNoche:ymd(diaPern(pw, d)), fDes, wk, dia });
-    }
+    // Cada fecha puede caer en otra semana de comidas (p. ej. la noche del jueves → desayuno del viernes)
+    const pos = f => { const wk = WEEKS.find(w=>ymd(w.days[0])<=f && f<=ymd(w.days[6])); return wk ? { wk, dia: Math.round((new Date(f+'T00:00:00') - new Date(ymd(wk.days[0])+'T00:00:00'))/86400000) } : null; };
+    const fuera = (id, d) => { const r = pern[id+'|'+d]; return r && r.duerme_agm===false ? r : null; };
+    const cand = new Map();
+    const add = (f, tipo, p, motivo, seguro) => { const x = pos(f); if(!x) return; const k = f+'|'+tipo;
+      if(!cand.has(k)) cand.set(k, { fecha:f, tipo, wk:x.wk, dia:x.dia, gente:new Map() });
+      const g = cand.get(k), ya = g.gente.get(p.id); if(!ya || (seguro && !ya.seguro)) g.gente.set(p.id, { p, motivo, seguro }); };
+    gente.forEach(p=>{ for(let d=0; d<n; d++){ const r = fuera(p.id, d); if(!r) continue;
+      const fN = ymd(diaPern(pw, d)), fS = ymd(diaPern(pw, d+1)), ciudad = (r.ciudad || '').trim(), otra = ciudad && !CIUDAD_AGM.test(ciudad);
+      add(fS, 'desayuno', p, 'durmió fuera la noche anterior' + (ciudad ? ' ('+ciudad+')' : ''), true);
+      if(otra){ add(fN, 'cena', p, 'esa noche duerme en '+ciudad, false); add(fS, 'comida', p, 'la noche anterior durmió en '+ciudad, false); }
+      if(d+1<n && fuera(p.id, d+1)){ add(fS, 'comida', p, 'duerme fuera esa noche y la anterior', false); add(fS, 'cena', p, 'duerme fuera esa noche y la anterior', false); }
+    } });
     const mapas = {};
-    for(const k of [...new Set(dias.map(x=>x.wk.key))]) mapas[k] = await fetchApuntesMap(ids, k);
-    const marcado = (id, x) => {
-      const v = mapas[x.wk.key][id+'|desayuno|'+x.dia];
+    for(const k of [...new Set([...cand.values()].map(g=>g.wk.key))]) mapas[k] = await fetchApuntesMap(ids, k);
+    const marcado = (id, g) => {
+      const v = mapas[g.wk.key][id+'|'+g.tipo+'|'+g.dia];
       if(v!==undefined) return !!v;
-      if(x.wk.key < SEMANA_SIN_DEFECTO_DESDE) return true;
-      const col = buildColumnsForWeek(x.wk).find(cc=>cc.type==='desayuno' && cc.day===x.dia);
-      return !!(col && effectiveObligatorio(id, col, x.wk)); // sin guardar: viene marcado si es obligatorio (así lo cuenta la cocina)
+      if(g.wk.key < SEMANA_SIN_DEFECTO_DESDE) return true;
+      const col = buildColumnsForWeek(g.wk).find(cc=>cc.type===g.tipo && cc.day===g.dia);
+      return !!(col && effectiveObligatorio(id, col, g.wk)); // sin guardar: viene marcado si es obligatorio (así lo cuenta la cocina)
     };
-    FD.grupos = dias.map(x=>({ ...x, gente: gente.filter(p=>{ const r = pern[p.id+'|'+x.noche]; return r && r.duerme_agm===false && marcado(p.id, x); }) })).filter(g=>g.gente.length);
+    FD.grupos = [...cand.values()].map(g=>({ ...g, gente:[...g.gente.values()].filter(x=>marcado(x.p.id, g)) })).filter(g=>g.gente.length)
+      .sort((a,b)=> a.fecha<b.fecha ? -1 : a.fecha>b.fecha ? 1 : FD_ORDEN[a.tipo]-FD_ORDEN[b.tipo]);
     fdPintar();
   }catch(e){ const x = el(); if(x) x.innerHTML = `<p class="small-note" style="color:var(--danger);">No se pudo revisar: ${escHtml(e.message||String(e))}</p>`; }
 }
@@ -2261,26 +2332,27 @@ const FD = { grupos:[] };
 function fdPintar(){
   const el = document.getElementById('fd-cuerpo'); if(!el) return;
   const largo = f => new Date(f+'T00:00:00').toLocaleDateString('es-ES', { weekday:'short', day:'2-digit', month:'2-digit' });
-  if(!FD.grupos.length){ el.innerHTML = `<p class="small-note">✅ Nadie que duerma fuera tiene marcado el desayuno del día siguiente.</p><div class="modal-botones"><button class="small-btn" onclick="cerrarModalGlobal()">Cerrar</button></div>`; return; }
-  const total = FD.grupos.reduce((a,g)=>a+g.gente.length, 0), hoy = ymd(new Date());
-  el.innerHTML = `<p class="small-note" style="margin-top:0;">${total} desayuno${total===1?'':'s'} marcado${total===1?'':'s'} de gente que duerme fuera la noche anterior. Marca los días (o quita a alguien) y pulsa «Desmarcar».</p>
-    ${FD.grupos.map((g,i)=>`<div style="border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;">
-      <label style="display:flex;gap:8px;align-items:center;font-weight:700;font-size:.88rem;"><input type="checkbox" data-fd-dia="${i}" checked onchange="document.querySelectorAll('[data-fd-p^=&quot;${i}|&quot;]').forEach(x=>x.checked=this.checked)"> Desayuno ${largo(g.fDes)} <span class="pe-sec" style="font-weight:400;">· fuera la noche del ${largo(g.fNoche)} · ${g.gente.length}${g.fDes < hoy ? ' · ya pasado' : ''}</span></label>
-      <div style="display:flex;flex-direction:column;gap:2px;margin:6px 0 0 24px;font-size:.8rem;">${g.gente.map(p=>`<label><input type="checkbox" data-fd-p="${i}|${p.id}" checked> ${escHtml(p.apellidos)}, ${escHtml(p.nombre)} <span class="pe-sec">${escHtml(String(p.sec))}</span></label>`).join('')}</div></div>`).join('')}
-    <div class="modal-botones"><button class="small-btn" onclick="cerrarModalGlobal()">Cerrar</button><button class="small-btn" onclick="document.querySelectorAll('[data-fd-dia],[data-fd-p]').forEach(x=>x.checked=true)">Seleccionar todos</button><button class="primary-btn" id="fd-btn" onclick="fdDesmarcar()">🧹 Desmarcar a los seleccionados</button></div>`;
+  if(!FD.grupos.length){ el.innerHTML = `<p class="small-note">✅ No hay nadie que duerma fuera con comidas marcadas que parezcan un error.</p><div class="modal-botones"><button class="small-btn" onclick="cerrarModalGlobal()">Cerrar</button></div>`; return; }
+  const total = FD.grupos.reduce((a,g)=>a+g.gente.length, 0), seguros = FD.grupos.reduce((a,g)=>a+g.gente.filter(x=>x.seguro).length, 0);
+  el.innerHTML = `<p class="small-note" style="margin-top:0;">${total} comida${total===1?'':'s'} marcada${total===1?'':'s'} de gente que duerme fuera. Vienen seleccionados los <b>desayunos</b> (${seguros}), que casi siempre son un olvido; el resto (comidas y cenas) revísalo tú. Pulsa «Desmarcar» para quitarlas de la cuenta de la cocina.</p>
+    ${FD.grupos.map((g,i)=>{ const todos = g.gente.every(x=>x.seguro);
+      return `<div style="border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;">
+      <label style="display:flex;gap:8px;align-items:center;font-weight:700;font-size:.88rem;"><input type="checkbox" data-fd-dia="${i}" ${todos?'checked':''} onchange="document.querySelectorAll('[data-fd-p^=&quot;${i}|&quot;]').forEach(x=>x.checked=this.checked)"> ${FD_TIPO[g.tipo]} del ${escHtml(largo(g.fecha))} <span class="gp-cuenta" style="margin-left:0;">${g.gente.length}</span></label>
+      <div style="display:flex;flex-direction:column;gap:3px;margin:6px 0 0 24px;font-size:.8rem;">${g.gente.map(x=>`<label><input type="checkbox" data-fd-p="${i}|${x.p.id}" ${x.seguro?'checked':''}> ${escHtml(x.p.apellidos)}, ${escHtml(x.p.nombre)} <span class="pe-sec">${escHtml(String(x.p.sec||''))} · ${escHtml(x.motivo)}</span></label>`).join('')}</div></div>`; }).join('')}
+    <div class="modal-botones"><button class="small-btn" onclick="cerrarModalGlobal()">Cerrar</button><button class="small-btn" onclick="document.querySelectorAll('[data-fd-dia],[data-fd-p]').forEach(x=>x.checked=true)">Seleccionar todas</button><button class="primary-btn" style="width:auto;" id="fd-btn" onclick="fdDesmarcar()">🧹 Desmarcar las seleccionadas</button></div>`;
 }
 async function fdDesmarcar(){
   const sel = [...document.querySelectorAll('[data-fd-p]:checked')].map(x=>{ const [i, id] = x.getAttribute('data-fd-p').split('|'); return { g:FD.grupos[+i], id }; });
-  if(!sel.length){ showToast('No hay nadie seleccionado.'); return; }
-  if(!await confirmarApp(`¿Desmarcar ${sel.length} desayuno${sel.length===1?'':'s'}? Se quitan de la cuenta de la cocina.`, { si:'Desmarcar' })) return;
+  if(!sel.length){ showToast('No hay nada seleccionado.'); return; }
+  if(!await confirmarApp(`¿Desmarcar ${sel.length} comida${sel.length===1?'':'s'}? Se quitan de la cuenta de la cocina.`, { si:'Desmarcar' })) return;
   const b = document.getElementById('fd-btn'); if(b){ b.disabled = true; b.textContent = 'Desmarcando…'; }
-  const filas = sel.map(({ g, id })=>{ const col = buildColumnsForWeek(g.wk).find(cc=>cc.type==='desayuno' && cc.day===g.dia);
-    return { persona_id:id, semana_inicio:g.wk.key, tipo:'desayuno', dia:g.dia, obligatoria: !!(col && effectiveObligatorio(id, col, g.wk)), valor:false }; });
+  const filas = sel.map(({ g, id })=>{ const col = buildColumnsForWeek(g.wk).find(cc=>cc.type===g.tipo && cc.day===g.dia);
+    return { persona_id:id, semana_inicio:g.wk.key, tipo:g.tipo, dia:g.dia, obligatoria: !!(col && effectiveObligatorio(id, col, g.wk)), valor:false }; });
   for(let i=0; i<filas.length; i+=500){
     const { error } = await sb.from('apuntes').upsert(filas.slice(i, i+500), { onConflict:'persona_id,semana_inicio,tipo,dia' });
-    if(error){ showToast('No se pudo desmarcar: '+error.message); if(b){ b.disabled = false; b.textContent = '🧹 Desmarcar a los seleccionados'; } return; }
+    if(error){ showToast('No se pudo desmarcar: '+error.message); if(b){ b.disabled = false; b.textContent = '🧹 Desmarcar las seleccionadas'; } return; }
   }
-  showToast(`🧹 ${filas.length} desayuno${filas.length===1?'':'s'} desmarcado${filas.length===1?'':'s'}.`);
+  showToast(`🧹 ${filas.length} comida${filas.length===1?'':'s'} desmarcada${filas.length===1?'':'s'}.`);
   await revisarFueraConDesayuno();
   try{ if(currentModule==='comidas') renderAdmin(); }catch(e){}
 }
@@ -2510,6 +2582,7 @@ const BLQ_DEF = {
     { id:'c-tabla',     nom:'🍽️ Tabla de comidas',               fijoOcultar:true },
     { id:'caja-seccion',  nom:'👥 Próximas comidas de tu sección', caja:true, grupo:'alumno', cid:'seccion' },
     { id:'caja-jefe',     nom:'🎖️ Jefe de clase', caja:true, grupo:'alumno', cid:'jefe' },
+    { id:'caja-secpct',   nom:'📊 Tu sección', caja:true, grupo:'alumno', cid:'secpct' },
     { id:'caja-intol',    nom:'🥗 Intolerancias', caja:true, grupo:'alumno', cid:'intol' }
   ],
   pernoctas:[
@@ -2530,10 +2603,10 @@ const BLQ_DEF = {
     { id:'s-deudas',    nom:'🤝 Debo / me deben' }
   ],
   personal:[
+    { id:'pr-perfil',    nom:'👤 Mi perfil' },
     { id:'pr-arrestos',  nom:'🚨 Arrestos' },
     { id:'pr-pases',     nom:'📝 Pases de hora y permisos' },
-    { id:'pr-servicios', nom:'📋 Mis servicios' },
-    { id:'pr-perfil',    nom:'👤 Mi perfil' }
+    { id:'pr-servicios', nom:'📋 Mis servicios' }
   ],
   // Pantalla del Furry (modo admin): sus bloques llevan «a-» delante y se guardan aparte (DISENO.layout['admin-…'])
   'admin-comidas':[
@@ -3196,7 +3269,7 @@ async function aplicarHabitualComidas(){
   showToast('⭐ Copiadas tus comidas de la semana anterior. Revísalas y confirma.');
   await rerenderActual();
 }
-const accionesComidasHtml = open => `<div class="acciones-fila">${open ? '<button class="small-btn" onclick="aplicarHabitualComidas()" title="Copia tus comidas de la semana anterior">⭐ Igual que la semana anterior</button>' : ''}<button class="small-btn" onclick="descargarIcsComidas()">📅 Añadir a mi calendario</button></div>`;
+const accionesComidasHtml = open => open ? `<div class="acciones-fila"><button class="small-btn" onclick="aplicarHabitualComidas()" title="Copia tus comidas de la semana anterior">⭐ Igual que la semana anterior</button></div>` : ''; // «Añadir a mi calendario» va debajo de la tabla
 
 /* ---- ICS: un archivo por pestaña (Comidas y Servicios). Comidas en verde, servicios en rojo (el color lo acaba decidiendo la app de calendario) ---- */
 const ICS_HORAS = { desayuno:[7,0], comida:[14,10], cena:[20,20] }; // hora peninsular, aproximada
@@ -3713,7 +3786,7 @@ function setPref(clave, valor){
 }
 /* Pinta el selector de semana (desplegable y/o calendario, según la preferencia) dentro de #<prefix>-week-select */
 function pintarSelectorSemanas(tipo, prefix, handler, horaCorte, filterHidden){
-  CAL_CFG = { tipo, prefix, handler, filterHidden };
+  CAL_CFG = { tipo, prefix, handler, filterHidden, horaCorte };
   let html = '';
   if(PREFS.semana!=='calendario'){
     const permitidas = null; // se ven todas las semanas
@@ -3734,11 +3807,44 @@ function calNumMeses(el){
 }
 // Calendario: cada franja es una semana (viernes a jueves). Tocar una la selecciona.
 // En Pernoctas solo se resaltan las noches que cuentan (p. ej. viernes y sábado); el resto de días sale apagado.
+/* Calendario plegado: la semana elegida en una sola fila (con flechas para ir a la anterior/siguiente). Al tocarla se abre el calendario entero;
+   al elegir otra semana se vuelve a plegar. Así lo importante (las comidas) queda arriba. */
+let CAL_ABIERTO = false;
+function calAlternar(){ CAL_ABIERTO = !CAL_ABIERTO; pintarCalendario(); }
+function calElegir(k){ CAL_ABIERTO = false; const h = window[CAL_CFG.handler]; if(typeof h==='function') h(k); }
+function calPaso(delta){
+  const lista = semanasSeleccionables(CAL_CFG.tipo, CAL_CFG.filterHidden); if(!lista.length) return;
+  let pos = lista.indexOf(weekIndex); if(pos<0) pos = lista.findIndex(i=>i>weekIndex) - (delta>0 ? 1 : 0);
+  const k = lista[pos+delta]; if(k!=null) calElegir(k);
+}
+function calPlegadoHtml(){
+  const esPern = CAL_CFG.tipo==='pernoctas', w = ACTIVE_WEEK, n = esPern ? pernoctaDiasCount() : 7;
+  const lista = semanasSeleccionables(CAL_CFG.tipo, CAL_CFG.filterHidden), pos = lista.indexOf(weekIndex);
+  const hayAnt = pos>0 || (pos<0 && lista.some(i=>i<weekIndex)), haySig = pos>=0 ? pos<lista.length-1 : lista.some(i=>i>weekIndex);
+  const ini = w.days[0], fin = esPern ? diaPern(w, n-1) : w.days[6];
+  const mes = d => MESES_ES[d.getMonth()].slice(0,3).toLowerCase();
+  const titulo = `${ini.getDate()}${ini.getMonth()!==fin.getMonth() ? ' '+mes(ini) : ''} – ${fin.getDate()} ${mes(fin)}`;
+  const enCurso = semanaEnCursoIndex(), etiqueta = weekIndex===enCurso ? 'Esta semana' : (lista.indexOf(weekIndex) - lista.indexOf(enCurso))===1 ? 'La próxima' : weekIndex<enCurso ? 'Semana pasada' : 'Más adelante';
+  let estado = '';
+  if(CAL_CFG.horaCorte){
+    const corte = cutoffFor(w, CAL_CFG.horaCorte), ms = corte - new Date();
+    if(ms > 0){ const h = Math.floor(ms/3600000), d = Math.floor(h/24), dd = x => String(x).padStart(2,'0'); estado = `<span class="cp-estado ab"><i></i>Abierta hasta ${['dom','lun','mar','mié','jue','vie','sáb'][corte.getDay()]} ${dd(corte.getDate())}/${dd(corte.getMonth()+1)}, ${dd(corte.getHours())}:${dd(corte.getMinutes())}${h<72 ? ` · quedan ${d ? d+' d '+(h%24)+' h' : h ? h+' h' : 'minutos'}` : ''}</span>`; }
+    else estado = `<span class="cp-estado ce"><i></i>Plazo cerrado</span>`;
+  }
+  const hoy = ymd(new Date());
+  const dias = Array.from({length:7},(_,i)=>{ const x = w.days[i]; return `<span class="${ymd(x)===hoy ? 'hoy' : ''}${i>=n ? ' off' : ''}"><small>${DAY_NAMES[i]}</small>${x.getDate()}</span>`; }).join('');
+  return `<div class="cal-plegado">
+    <button type="button" class="cp-flecha" onclick="calPaso(-1)" aria-label="Semana anterior" ${hayAnt ? '' : 'disabled'}>‹</button>
+    <button type="button" class="cp-centro" onclick="calAlternar()" aria-expanded="false" aria-label="Cambiar de semana"><span class="cp-eti">${etiqueta}</span><span class="cp-tit">${titulo}</span>${estado}<span class="cp-cambiar">📅 Cambiar</span><span class="cp-dias">${dias}</span></button>
+    <button type="button" class="cp-flecha" onclick="calPaso(1)" aria-label="Semana siguiente" ${haySig ? '' : 'disabled'}>›</button>
+  </div>`;
+}
 function pintarCalendario(){
   if(!CAL_CFG) return;
   const el = document.getElementById(CAL_CFG.prefix+'-cal-wrap');
   if(!el) return;
   if(PREFS.semana==='selector'){ el.innerHTML = ''; return; }
+  if(!CAL_ABIERTO){ el.innerHTML = calPlegadoHtml(); return; }
   const esPern = CAL_CFG.tipo==='pernoctas';
   const nMeses = calNumMeses(el);
   const ini = ACTIVE_WEEK.days[0], fin = esPern ? diaPern(ACTIVE_WEEK, pernoctaDiasCount()-1) : ACTIVE_WEEK.days[6];
@@ -3778,7 +3884,7 @@ function pintarCalendario(){
         const mdia = maniobraDia(ymd(x)); // día de maniobras: se marca ese día exacto (del de salida al de vuelta)
         if(mdia) c += ' mani' + (mdia.ini?' mani-i':'') + (mdia.fin?' mani-f':''); // (no «mani-fin»: esa clase ya la usa otro bloque y descolocaba el día)
         if(ymd(x)===hoy) c += ' hoy';
-        const click = (esPern && cub[i] && disponible) ? ` onclick="${CAL_CFG.handler}(${k})"` : '';
+        const click = (esPern && cub[i] && disponible) ? ` onclick="calElegir(${k})"` : '';
         return `<span class="${c}"${click}><b class="n">${x.getDate()}</b></span>`;
       }).join('');
       if(esPern){
@@ -3787,7 +3893,7 @@ function pintarCalendario(){
         filas += `<div class="${clases}">${celdas}</div>`;
       } else {
         const clases = ['cal-fila', disponible?'ok':'', seleccionada?'sel':'', esActual?'actual':'', (disponible && weekHasElapsed(WEEKS[k]))?'pasada':''].filter(Boolean).join(' ');
-        filas += `<div class="${clases}" ${disponible?`onclick="${CAL_CFG.handler}(${k})"`:''}>${celdas}</div>`;
+        filas += `<div class="${clases}" ${disponible?`onclick="calElegir(${k})"`:''}>${celdas}</div>`;
       }
       d.setDate(d.getDate()+7);
     }
@@ -3803,7 +3909,8 @@ function pintarCalendario(){
   el.innerHTML = `<div class="cal-semanas${nMeses>1?' multi':''}">
     <div class="cal-cab"><button onclick="calMover(-1)" aria-label="Mes anterior">‹</button><b>${titulo}</b><button onclick="calMover(1)" aria-label="Mes siguiente">›</button></div>
     <div class="cal-meses" style="grid-template-columns:repeat(${nMeses},minmax(0,1fr));">${meses.map(mesHtml).join('')}</div>
-    <div class="cal-leyenda">${esPern ? 'En verde, las noches de cada fin de semana (o puente). Toca una para verla. Círculo dorado = hoy.' : 'Cada franja es una semana, de viernes a jueves. Toca una para verla. Círculo dorado = hoy.'} Camuflaje = días de maniobras (⛺ el día de salida), del de salida al de vuelta. Usa las flechas para cambiar de mes.</div>
+    <div class="cal-leyenda">${esPern ? 'Toca un fin de semana para verlo.' : 'Toca una semana (de viernes a jueves) para verla.'} Círculo dorado = hoy · camuflaje = maniobras.</div>
+    <button type="button" class="cal-plegar" onclick="calAlternar()">▴ Plegar calendario</button>
   </div>`;
 }
 // Si se cambia el tamaño de la ventana, se vuelve a calcular cuántos meses caben
@@ -5907,7 +6014,7 @@ async function renderAlumno(){
   pintarSelectorSemanas('comidas', 'alumno', 'onAlumnoWeekChange', horaCorte, true);
   document.getElementById('alumno-maniobras').innerHTML = maniobrasMiniHtml(ACTIVE_WEEK, false); // aviso pequeño, justo debajo del selector de semana
   { const pm = document.getElementById('alumno-pernocta-maniobras'); if(pm) pm.innerHTML = ''; }
-  document.getElementById('alumno-notice').innerHTML = noticeHtmlBase(ACTIVE_WEEK, horaCorte) + arrestoAvisoHtml();
+  document.getElementById('alumno-notice').innerHTML = (PREFS.semana==='selector' ? noticeHtmlBase(ACTIVE_WEEK, horaCorte) : '') + arrestoAvisoHtml(); // el plazo ya sale en la fila de la semana
   document.getElementById('alumno-desbloqueo').innerHTML = diasDesbloqueados.length ? `<div class="aviso-sem puente" role="note"><span class="as-ico" aria-hidden="true">🌉</span><span><b>Puente:</b> puedes desmarcar desayuno y comida el ${escHtml(diasDesbloqueadosTxt)}<small>Tu compañía ha abierto el desbloqueo de obligatorias esta semana.</small></span></div>` : '';
 
   const cols = COLS();
@@ -5962,7 +6069,7 @@ async function renderAlumno(){
       <label for="confirm-check">${confirmado
         ? `He revisado esta semana y son las comidas que quiero.<span class="ts">Confirmado el ${confTs}</span>`
         : open ? `⚠️ NO HAS CONFIRMADO TUS COMIDAS DE ESTA SEMANA<span class="ts">Revisa la tabla y marca aquí cuando esté correcta</span>` : `🔒 Plazo cerrado: no confirmaste tus comidas de esta semana`}</label>
-    </div><div id="alumno-prox-dias"></div>`;
+    </div>`;
   pintarConfSemana('conf-semana-c', 'comidas'); // debajo de la tabla: tu fiabilidad y cómo va cada sección
   // Resumen que se enseña antes de confirmar + barra de aviso si ha tocado la tabla y no ha confirmado
   RESUMEN_CONFIRM.comidas = Array.from({length:7},(_,d)=>{
@@ -5973,7 +6080,6 @@ async function renderAlumno(){
   pintarBarraPendiente('comidas', open && haEditado && !confirmado);
 
   // — Justo aquí, pegado a PERNOCTA_SABADO_FUERA recién calculado, para que nunca pueda desincronizarse con la tabla —
-  proxComidasPintar(apuntesMap); // 🍽️ desde hoy, sea cual sea la semana que se está viendo
   const tableScrollEl = document.getElementById('alumno-table-scroll');
   tableScrollEl.classList.toggle('plazo-abierto', open);
   tableScrollEl.classList.toggle('plazo-cerrado', !open);
@@ -6146,13 +6252,15 @@ async function secSemanaDatos(base){
   try{ return await pr; }catch(e){ SECSEM.delete(key); throw e; }
 }
 async function secSemanaDatosPedir(base, per, kC, kP, key){
-  const gente = (CURRENT.seccionPeople && CURRENT.seccionPeople.length) ? CURRENT.seccionPeople : [per], ids = gente.map(x=>x.id);
+  let gente = (CURRENT.seccionPeople && CURRENT.seccionPeople.length) ? CURRENT.seccionPeople : [per];
+  if(gente.some(x=>'auth_user_id' in x)) gente = gente.filter(x=>x.auth_user_id || x.id===per.id); // quien no se ha registrado en la app no puede confirmar: no cuenta
+  const ids = gente.map(x=>x.id);
   const [info, rc, rp] = await Promise.all([ histCargarCortes(per.compania),
     sb.from('confirmaciones').select('persona_id,confirmado_en').in('persona_id', ids).eq('semana_inicio', kC).eq('confirmado', true),
     sb.from('confirmaciones_pernocta').select('persona_id,confirmado_en').in('persona_id', ids).eq('semana_inicio', kP).eq('confirmado', true) ]);
   const ahora = new Date(), cC = histCorteDe(info, kC, 'comidas'), cP = histCorteDe(info, kP, 'pernoctas');
-  const vale = (r, corte) => new Set(((r && r.data) || []).filter(x=>ahora <= corte || !x.confirmado_en || new Date(x.confirmado_en) <= corte).map(x=>x.persona_id)); // semana cerrada: solo lo confirmado a tiempo
-  const a = vale(rc, cC), b = vale(rp, cP), T = ids.length, pc = x => T ? Math.round(100*x/T) : 0;
+  const vale = r => new Set(((r && r.data) || []).map(x=>x.persona_id)); // quién ha confirmado (lo de «a tiempo» es la fiabilidad, aparte)
+  const a = vale(rc), b = vale(rp), T = ids.length, pc = x => T ? Math.round(100*x/T) : 0;
   const comidas = { n: ids.filter(id=>a.has(id)).length, cerrada: ahora > cC }, pernoctas = { n: ids.filter(id=>b.has(id)).length, cerrada: ahora > cP };
   comidas.pct = pc(comidas.n); pernoctas.pct = pc(pernoctas.n);
   const v = { total:T, comidas, pernoctas, pct: Math.round((comidas.pct + pernoctas.pct)/2), cerrada: comidas.cerrada && pernoctas.cerrada, sec: ''+per.compania+per.seccion };
@@ -6165,7 +6273,8 @@ async function secSemanaPintar(base){
   const col = fiabColor(v.pct), cuando = v.cerrada ? 'esa semana' : 'esta semana';
   document.querySelectorAll('.cs-circ-slot').forEach(el=>{ el.innerHTML = `<div class="cs-circ" style="--p:${v.pct};--c:${col};" title="Media de tu sección: comidas ${v.comidas.pct} % (${v.comidas.n}/${v.total}) y pernoctas ${v.pernoctas.pct} % (${v.pernoctas.n}/${v.total})"><div class="cs-circ-in"><b style="color:${col};">${v.pct}%</b><small>Tu sección ${v.sec}</small><small>${cuando}</small><small>🍽️ ${v.comidas.pct}% · 🛏️ ${v.pernoctas.pct}%</small></div></div>`; });
   document.querySelectorAll('.sec-sem-slot').forEach(el=>{ const m = el.dataset.mod==='pernoctas' ? 'pernoctas' : 'comidas', o = v[m], c2 = fiabColor(o.pct);
-    el.innerHTML = `<span class="sec-sem-pill" style="color:${c2};border-color:${c2};">📊 ${o.pct} %</span><span>de tu sección (${v.sec}) ha confirmado ${m==='pernoctas' ? 'las pernoctas' : 'las comidas'}${o.cerrada ? ' a tiempo' : ''} · ${o.n}/${v.total}${v.total-o.n ? ` · faltan <b>${v.total-o.n}</b>` : ''}</span>`; });
+    el.innerHTML = `<span class="sec-sem-pill" style="color:${c2};border-color:${c2};">${m==='pernoctas' ? '🛏️' : '🍽️'} ${o.pct} %</span> <span>ha confirmado ${m==='pernoctas' ? 'las pernoctas' : 'las comidas'} · ${o.n} de ${v.total}${v.total-o.n ? ` · faltan <b>${v.total-o.n}</b>` : ' ✅'}</span>`; });
+  { const t = document.getElementById('caja-secpct-sub'); if(t) t.textContent = `🍽️ ${v.comidas.pct} % · 🛏️ ${v.pernoctas.pct} % han confirmado`; }
 }
 function alFiabHtml(f, m){
   const o = f && (m ? f[m] : null), t = m ? (o && o.total ? { pct:Math.round(100*o.ok/o.total), ok:o.ok, total:o.total } : null) : alFiabTotal(f);
@@ -6318,12 +6427,12 @@ function confBloqueoLuego(){ try{ localStorage.setItem('conf_bloq_'+ACTIVE_WEEK.
 // Jefe de clase: quién de la sección falta por confirmar esa semana, y el registro de quién lo usa
 async function jefeFaltanPintar(){
   const el = document.getElementById('jefe-faltan'); if(!el || !JEFE_DATOS) return;
-  const D = JEFE_DATOS, ids = D.people.map(p=>p.id), kC = D.week.key, kP = PERNOCTA_SEMANAS_INCLUIDAS[kC] || kC;
+  const D = JEFE_DATOS, gente = D.people.some(x=>'auth_user_id' in x) ? D.people.filter(x=>x.auth_user_id || (CURRENT.persona && x.id===CURRENT.persona.id)) : D.people, ids = gente.map(p=>p.id), kC = D.week.key, kP = PERNOCTA_SEMANAS_INCLUIDAS[kC] || kC;
   try{
     const [a, b] = await Promise.all([ sb.from('confirmaciones').select('persona_id,confirmado').in('persona_id', ids).eq('semana_inicio', kC), sb.from('confirmaciones_pernocta').select('persona_id,confirmado').in('persona_id', ids).eq('semana_inicio', kP) ]);
     const okC = new Set((a.data||[]).filter(r=>r.confirmado).map(r=>r.persona_id)), okP = new Set((b.data||[]).filter(r=>r.confirmado).map(r=>r.persona_id));
-    const nom = p => escHtml(p.apellidos+', '+p.nombre), fC = D.people.filter(p=>!okC.has(p.id)), fP = D.people.filter(p=>!okP.has(p.id));
-    el.innerHTML = `<details class="jf-lista" open><summary><span>⏳</span><span>Faltan por confirmar en tu sección (${new Set([...fC, ...fP]).size})</span><span class="jf-flecha">›</span></summary><div class="jf-cuerpo">
+    const nom = p => escHtml(p.apellidos+', '+p.nombre), fC = gente.filter(p=>!okC.has(p.id)), fP = gente.filter(p=>!okP.has(p.id));
+    el.innerHTML = `<details class="jf-lista" open><summary><span>⏳</span><span>Quién falta por confirmar (${new Set([...fC, ...fP]).size})</span><span class="jf-flecha">›</span></summary><div class="jf-cuerpo">
       <div class="jf-sep">🍽️ Comidas (${fC.length})</div>${fC.length ? '<div class="jf-nombres">'+fC.map(p=>'<div>'+nom(p)+'</div>').join('')+'</div>' : '<div class="jf-vacio">✅ Todos.</div>'}
       <div class="jf-sep">🛏️ Pernoctas (${fP.length})</div>${fP.length ? '<div class="jf-nombres">'+fP.map(p=>'<div>'+nom(p)+'</div>').join('')+'</div>' : '<div class="jf-vacio">✅ Todos.</div>'}
     </div></details>`;
@@ -6335,7 +6444,7 @@ function pintarJefeClase(){
   const D = JEFE_DATOS, cols = jefeComidas(), total = D.people.length;
   if(JEFE.comida !== 'todas' && !cols.some(c=>c.type+'|'+c.day===JEFE.comida)) JEFE.comida = 'todas';
   const opciones = cols.map(c=>`<option value="${c.type}|${c.day}" ${JEFE.comida===c.type+'|'+c.day?'selected':''}>${NOMBRE_COMIDA[c.type]} ${DAY_NAMES[c.day%7]} ${fmt(diaPern(D.week,c.day))} — ${jefeApuntados(c).length}/${total}</option>`).join('');
-  el.innerHTML = '<div id="jefe-faltan"></div>' + jefeListadoHtml() + `<div class="jf-pdf-tit">Descargar en PDF</div><div class="semanas-toggle" style="max-width:520px;margin-bottom:10px;">
+  el.innerHTML = jefeListadoHtml() + `<div class="jf-pdf-tit">Descargar en PDF</div><div class="semanas-toggle" style="max-width:520px;margin-bottom:10px;">
       <button type="button" class="${JEFE.ver==='todas'?'active':''}" onclick="jefeVer('todas')">Ver todas las comidas</button>
       <button type="button" class="${JEFE.ver==='voluntarias'?'active':''}" onclick="jefeVer('voluntarias')">Ver las voluntarias</button>
     </div>
@@ -6629,7 +6738,6 @@ function crearTandaMarcas(msEspera, alCerrar){
   return encolar;
 }
 const encolarMarcaComida = crearTandaMarcas(700, async lista=>{ // espera 0,7 s sin clics antes de repintar: marcando seguido no se repinta entre casilla y casilla
-  PROX_CACHE.clear();
   for(const { personaId, semana } of lista) await setConfirm(personaId, false, semana); // cualquier cambio deshace la confirmación previa
   _confSt = null; SECSEM.clear(); if(CURRENT && CURRENT.persona && lista.some(x=>x.personaId===CURRENT.persona.id)) CONF_CAMBIO = true; // ha cambiado algo: la tarjeta se queda fija hasta que confirme
   if(CURRENT && CURRENT.persona && lista.some(x=>x.personaId===CURRENT.persona.id) && currentModule==='comidas') await renderAlumno();
@@ -6639,38 +6747,6 @@ const encolarMarcaPernocta = crearTandaMarcas(700, async lista=>{
   _confSt = null; SECSEM.clear(); if(CURRENT && CURRENT.persona && lista.some(x=>x.personaId===CURRENT.persona.id)) CONF_CAMBIO = true; // ha cambiado algo: la tarjeta se queda fija hasta que confirme
   if(CURRENT && CURRENT.persona && lista.some(x=>x.personaId===CURRENT.persona.id) && currentModule==='pernoctas') await renderAlumnoPernoctas();
 });
-// 🍽️ Tus próximas comidas: los 7 días desde HOY (aunque se esté viendo otra semana). Las de la semana que se ve salen de la tabla; las otras se piden una vez (1 min)
-const PROX_CACHE = new Map();
-async function proxComidasPintar(mapActiva){
-  const el = document.getElementById('alumno-prox-dias'); if(!el || !esAlumnoConPersona()) return;
-  const id = CURRENT.persona.id, hoy = new Date(); hoy.setHours(0,0,0,0);
-  const dias = Array.from({length:7},(_,j)=>{ const d = new Date(hoy); d.setDate(hoy.getDate()+j); return d; });
-  const semDe = d => WEEKS.find(w=>w.days.some(x=>ymd(x)===ymd(d)));
-  const semanas = [...new Set(dias.map(semDe).filter(Boolean))].filter(w=>!SEMANAS_OCULTAS.has(w.key));
-  const activa = ACTIVE_WEEK.key, mapas = {};
-  await Promise.all(semanas.map(async w=>{
-    if(w.key===activa && mapActiva){ mapas[w.key] = mapActiva; return; }
-    const c = PROX_CACHE.get(w.key);
-    if(c && Date.now()-c.t < 60000){ mapas[w.key] = c.map; return; }
-    try{ const m = await fetchApuntesMap([id], w.key); PROX_CACHE.set(w.key, { map:m, t:Date.now() }); mapas[w.key] = m; }catch(e){}
-  }));
-  if(!document.getElementById('alumno-prox-dias')) return;
-  const nombreComida = t => t==='desayuno'?'desayuno':t==='comida'?'comida':'cena';
-  const listar = arr => arr.length<=1 ? (arr.map(nombreComida)[0]||'') : arr.slice(0,-1).map(nombreComida).join(', ')+' y '+nombreComida(arr[arr.length-1]);
-  const prev = ACTIVE_WEEK, celdas = [];
-  try{
-    dias.forEach((d, j)=>{
-      const w = semDe(d); if(!w || !mapas[w.key]) return;
-      ACTIVE_WEEK = w; // getVal y las obligatorias miran la semana de ese día
-      const map = marcasComidasAplicar(Object.assign({}, mapas[w.key]), id, w.key), di = w.days.findIndex(x=>ymd(x)===ymd(d));
-      const tiene = COLS().filter(c=>c.day===di && getVal(id, c, map)).map(c=>c.type);
-      const cuando = j===0 ? 'Hoy' : j===1 ? 'Mañana' : DAY_NAMES_FULL[di].charAt(0).toUpperCase()+DAY_NAMES_FULL[di].slice(1);
-      const ico = ['desayuno','comida','cena'].map(t=>`<span class="${tiene.includes(t) ? 'si' : 'no'}" title="${nombreComida(t)}">${t==='desayuno' ? '☕' : t==='comida' ? '🍽️' : '🌙'}</span>`).join('');
-      celdas.push(`<div class="pd-dia${j===0 ? ' hoy' : j===1 ? ' manana' : ''}${tiene.length ? '' : ' nada'}"><div class="pd-cab"><b>${cuando}</b> <span>${fmt(d)}</span></div><div class="pd-ico">${ico}</div><div class="pd-txt">${tiene.length ? (j===0 ? 'Tienes ' : '')+listar(tiene) : 'Sin comidas'}</div></div>`);
-    });
-  } finally { ACTIVE_WEEK = prev; }
-  el.innerHTML = celdas.length ? `<div class="prox-dias"><div class="pd-tit">🍽️ Tus próximas comidas</div><div class="pd-fila">${celdas.join('')}</div></div>` : '';
-}
 function toggleMine(type, day, obligatorio, checked){
   const personaId = CURRENT.persona.id, sem = ACTIVE_WEEK.key, col = { type, day, obligatorio }, obl = effectiveObligatorio(personaId, col); // se decide AHORA (si luego cambias de semana, no se mezcla)
   const k = 'C|'+personaId+'|'+sem+'|'+type+'|'+day; marcaPend(k, checked);
@@ -7882,7 +7958,7 @@ async function _renderAdminImpl(){
         + cajaSub('cg-confirmar','✅ Confirmar a todos', filaConfirmarTodos) + cajaSub('cg-nocomen','🍽️ Quiénes no comen / no cenan', companyAbsencesSummary(secciones, apuntesMap)) + cajaSub('cg-hist','📜 Historial de cambios', filaHistorial) },
     { id:'excel', icono:'🔍', titulo:'Comprobar Excel', sub:'Compáralo con lo que hay en la app', tituloPanel:'Comprobar un Excel contra la app', cuerpo:filaExcel },
     { id:'compania', icono:'🏢', titulo:'Compañía y alumnos', sub:'Efectivos, código y domingo', tituloPanel:'Compañía y alumnos', // conexiones, cuartel y «quién falta por registrarse»: en la pestaña Personal
-      cuerpo: cajaSub('cc-efectivos','👥 Efectivos y código de invitación', filaEfectivos + filaCodigo) + cajaSub('cc-domingo','🍳 Desayuno del domingo sin marcar', domingoRevisionHtml(secciones, apuntesMap)) + cajaSub('cc-fuera-des','🛏️ Duermen fuera y tienen el desayuno marcado', fueraDesayunoFilaHtml()) },
+      cuerpo: cajaSub('cc-efectivos','👥 Efectivos y código de invitación', filaEfectivos + filaCodigo) + cajaSub('cc-domingo','🍳 Desayuno del domingo sin marcar', domingoRevisionHtml(secciones, apuntesMap)) + cajaSub('cc-fuera-des','🛏️ Duermen fuera y pueden tener errores en comidas', fueraDesayunoFilaHtml()) },
     { id:'ayuda', icono:'🆘', titulo:'Peticiones de ayuda', sub: nAyuda ? `${nAyuda} sin atender` : 'De tu compañía', badge:(nAyuda||''), tituloPanel:'Peticiones de ayuda', alAbrir:'cargarAyudaFurry()', cuerpo:'<div id="admin-ayuda-cont"><p class="small-note">Cargando…</p></div>' },
     { id:'intol', icono:'🍽️', titulo:'Intolerancias', sub:'Peticiones de los alumnos', badge:(intolPendientesCount||''), tituloPanel:'Solicitudes de intolerancias', cuerpo:filaIntol },
   ]) + '<p class="small-note">👥 Altas, bajas, externados, viernes, intolerancias, arrestos, quién falta por registrarse, conexión de los alumnos y contraseña del cuartel: en la pestaña <a href="#" onclick="setModule(\'personal\'); return false;">Personal</a>.</p>';
@@ -7913,7 +7989,8 @@ function adminCajas(grupo, lista){
 // Abre/cierra una caja sin repintar nada; devuelve true si ha quedado abierta
 function abrirCaja(grupo, id){
   const abrir = CAJAS_ABIERTA[grupo]!==id; CAJAS_ABIERTA[grupo] = abrir ? id : null;
-  if(abrir && grupo==='alumno' && id==='jefe'){ jefeRegistrar('abrir'); setTimeout(jefeFaltanPintar, 0); } // registro de quién usa «Jefe de clase»
+  if(abrir && grupo==='alumno' && id==='jefe') jefeRegistrar('abrir'); // registro de quién usa «Jefe de clase»
+  if(abrir && grupo==='alumno' && id==='secpct') setTimeout(jefeFaltanPintar, 0); // quién falta por confirmar en tu sección
   let panel = null;
   document.querySelectorAll(`[data-caja^="${grupo}|"]`).forEach(el=>{
     const es = el.dataset.caja===grupo+'|'+id;
@@ -11147,7 +11224,7 @@ async function renderAlumnoPernoctas(){
   pintarSelectorSemanas('pernoctas', 'alumno', 'onAlumnoWeekChange', horaCorte, true);
   document.getElementById('alumno-pernocta-maniobras').innerHTML = maniobrasMiniHtml(ACTIVE_WEEK, true); // aviso pequeño, justo debajo del selector de semana
   ['alumno-maniobras','alumno-desbloqueo'].forEach(i=>{ const e = document.getElementById(i); if(e) e.innerHTML = ''; });
-  document.getElementById('alumno-notice').innerHTML = noticeHtmlWeekendBase(ACTIVE_WEEK, horaCorte) + arrestoAvisoHtml() + viernesCuotaHtml();
+  document.getElementById('alumno-notice').innerHTML = (PREFS.semana==='selector' ? noticeHtmlWeekendBase(ACTIVE_WEEK, horaCorte) : '') + arrestoAvisoHtml() + viernesCuotaHtml(); // el plazo ya sale en la fila de la semana
   pintarPasesAlumno(); // los pases de horas y permisos del alumno (sin esperar)
 
   await cargarViernesUsadosActual(); // cuántos viernes libres lleva este mes (quien tiene «2 viernes»)
