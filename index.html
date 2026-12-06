@@ -1293,6 +1293,10 @@ table.roster.roster-totales thead th{font-size:.68rem;}
 .lr-borrar{padding:1px 8px !important;flex:0 0 auto;}
 .lr-l2{font-size:.84rem;margin-top:2px;}
 .lr-l3{font-size:.72rem;color:var(--ink-soft);margin-top:2px;}
+.lr-ubic a,.cu-ubic-log a{color:var(--dorado,#D4A72C);font-weight:700;}
+.ubic-fuera{color:#E5484D;} .ubic-dentro{color:var(--olive);}
+.lr-fila.lr-fuera{box-shadow:inset 4px 0 0 #E5484D;padding-left:10px;background:rgba(229,72,77,.07);}
+.cu-ubic-cfg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.82rem;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;}
 /* 📈 Monitor de uso (superadmin): como el Administrador de tareas */
 .mon-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-bottom:10px;}
 .mon-vivo{font-weight:800;font-size:.84rem;color:var(--ink-soft);}
@@ -1531,6 +1535,12 @@ html.navidad .masthead .logout:hover{background:rgba(255,246,230,.28);color:#FFF
 html.navidad .masthead .mh-botones .logout:last-child{background:#FFF6E6;border-color:#FFF6E6;color:#7A141D;font-weight:700;}
 html.navidad .masthead .mh-botones .logout:last-child:hover{background:#F2CFA0;}
 html.navidad .masthead .modo-badge{color:#FFF6E6;}
+@media(max-width:560px){
+  html.navidad .masthead{padding:18px 12px 24px !important;margin-bottom:34px !important;row-gap:2px !important;}
+  html.navidad .masthead .mh-nombre{min-width:0;}
+  html.navidad .masthead .mh-quien,html.navidad .masthead .mh-nombre .sub{overflow:hidden;text-overflow:ellipsis;}
+  html.navidad #screen-cuartel .masthead .mh-nombre .sub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;}
+}
 /* Inicio de sesión: guirnalda arriba y nieve, sin «Feliz Navidad» */
 html.navidad .login-brand{position:relative;padding-top:52px;}
 html.navidad .login-brand::before{content:'';position:absolute;left:0;right:0;top:0;height:40px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='40' viewBox='0 0 200 40'%3E%3Cpath d='M0 9 Q25 19 50 11 T100 11 T150 11 T200 9' fill='none' stroke='%231F6B3B' stroke-width='9' stroke-linecap='round'/%3E%3Cg stroke='%232C8550' stroke-width='2.2' stroke-linecap='round'%3E%3Cline x1='0' y1='8' x2='6' y2='14'/%3E%3Cline x1='10' y1='11' x2='16' y2='16'/%3E%3Cline x1='20' y1='8' x2='26' y2='14'/%3E%3Cline x1='30' y1='11' x2='36' y2='16'/%3E%3Cline x1='40' y1='8' x2='46' y2='14'/%3E%3Cline x1='50' y1='11' x2='56' y2='16'/%3E%3Cline x1='60' y1='8' x2='66' y2='14'/%3E%3Cline x1='70' y1='11' x2='76' y2='16'/%3E%3Cline x1='80' y1='8' x2='86' y2='14'/%3E%3Cline x1='90' y1='11' x2='96' y2='16'/%3E%3Cline x1='100' y1='8' x2='106' y2='14'/%3E%3Cline x1='110' y1='11' x2='116' y2='16'/%3E%3Cline x1='120' y1='8' x2='126' y2='14'/%3E%3Cline x1='130' y1='11' x2='136' y2='16'/%3E%3Cline x1='140' y1='8' x2='146' y2='14'/%3E%3Cline x1='150' y1='11' x2='156' y2='16'/%3E%3Cline x1='160' y1='8' x2='166' y2='14'/%3E%3Cline x1='170' y1='11' x2='176' y2='16'/%3E%3Cline x1='180' y1='8' x2='186' y2='14'/%3E%3Cline x1='190' y1='11' x2='196' y2='16'/%3E%3C/g%3E%3Cpath d='M0 7 Q25 15 50 8 T100 8 T150 8 T200 7' fill='none' stroke='%232C8550' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='25' y1='14' x2='25' y2='22' stroke='%23C9A227' stroke-width='1.2'/%3E%3Crect x='22.5' y='21' width='5' height='3' rx='1' fill='%23E2B65C'/%3E%3Ccircle cx='25' cy='29' r='6.5' fill='%23C8102E'/%3E%3Ccircle cx='22.8' cy='26.8' r='1.8' fill='%23fff' fill-opacity='0.55'/%3E%3Cline x1='75' y1='14' x2='75' y2='22' stroke='%23C9A227' stroke-width='1.2'/%3E%3Crect x='72.5' y='21' width='5' height='3' rx='1' fill='%23E2B65C'/%3E%3Ccircle cx='75' cy='29' r='6.5' fill='%23E2B65C'/%3E%3Ccircle cx='72.8' cy='26.8' r='1.8' fill='%23fff' fill-opacity='0.55'/%3E%3Cline x1='125' y1='14' x2='125' y2='22' stroke='%23C9A227' stroke-width='1.2'/%3E%3Crect x='122.5' y='21' width='5' height='3' rx='1' fill='%23E2B65C'/%3E%3Ccircle cx='125' cy='29' r='6.5' fill='%232F6FB0'/%3E%3Ccircle cx='122.8' cy='26.8' r='1.8' fill='%23fff' fill-opacity='0.55'/%3E%3Cline x1='175' y1='14' x2='175' y2='22' stroke='%23C9A227' stroke-width='1.2'/%3E%3Crect x='172.5' y='21' width='5' height='3' rx='1' fill='%23E2B65C'/%3E%3Ccircle cx='175' cy='29' r='6.5' fill='%23F2EBDD'/%3E%3Ccircle cx='172.8' cy='26.8' r='1.8' fill='%23fff' fill-opacity='0.55'/%3E%3C/svg%3E") repeat-x;background-size:200px 40px;}
@@ -2263,7 +2273,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // texto distinto al anterior) junto a él en el repo. La app comprueba ese
 // archivo cada 2 minutos y, si cambió, recarga la página sola — así nadie
 // se queda usando una versión vieja sin darse cuenta.
-const APP_VERSION = "2026-12-06T17:28:23";
+const APP_VERSION = "2026-12-06T18:01:18";
 document.querySelectorAll('.ver-tag').forEach(e=>{ e.textContent = 'v'+APP_VERSION; }); // la versión se ve pequeña, arriba a la derecha de la cabecera
 // Devuelve true si hay versión nueva (y en ese caso recarga la página).
 let _verTs = 0;
@@ -3199,6 +3209,11 @@ const ACTUALIZACIONES = [
         'Arriba de la app del alumno sale «Mañana tienes servicio» (y el mismo día, «Hoy estás de servicio»), además del aviso al móvil de las 20:00. También sale si un compañero le pide un cambio.' ] },
       { ico:'👤', t:'Personal del alumno', puntos:[
         'En vez de una caja enorme de arrestos hay tres cajas que se despliegan: Arrestos, Pases de hora y permisos, e Intolerancias. Las intolerancias se pueden pedir desde ahí (y desde Comidas, como antes).' ] },
+      { ico:'📍', t:'Ubicación del servicio de cuartel', puntos:[
+        'Al entrar, a la cuenta del servicio de cuartel le sale el aviso del navegador para permitir la ubicación (es voluntario: si no, entra igual y queda apuntado). Se apunta en cada movimiento del registro y mientras tiene la app abierta, para comprobar que se usa desde el cuartel. Solo lo ve el superadmin («📍 Ver en el mapa»). No afecta a mandos, alumnos ni Furrys.',
+        'Aviso de FUERA DEL CUARTEL: fija el punto del cuartel y un radio (Registro del cuartel → 📍 Ubicaciones). Si alguien usa la cuenta lejos, sale en rojo y te llega un aviso al móvil. Hace falta el parche SQL 133.' ] },
+      { ico:'🎄', t:'Modo Navidad', puntos:[
+        'En el móvil, la guirnalda ya no tapa el título ni el nombre de la cabecera (se notaba sobre todo en el servicio de cuartel).' ] },
       { ico:'🐞', t:'Errores arreglados', puntos:[
         'El panel ya no se rompe si la sesión ha caducado o se corta la red al cargar la compañía, y el cuartel no da error si descarga antes de que terminen de cargar los datos. Los errores nuevos se guardan con el sitio exacto donde pasan.' ] }
     ] },
@@ -3688,7 +3703,8 @@ function abrirPrivacidad(){
       <details open><summary>¿Qué datos se guardan?</summary><p>Tu nombre y apellidos, compañía y sección, tu email, y lo que marcas en la app: comidas, pernoctas y servicios. Si los escribes, también tu dirección y tu teléfono (el teléfono se guarda cifrado).</p></details>
       <details><summary>¿Para qué se usan?</summary><p>Solo para organizar las comidas, las pernoctas y los servicios de tu compañía. No se venden ni se ceden a nadie.</p></details>
       <details><summary>¿Quién los ve?</summary><p>Tu Furry y el superadmin ven los datos de tu compañía. El servicio de cuartel solo ve lo necesario de la semana, y tu teléfono solo cuando pulsa «Contactar»; cada vez que lo hace queda apuntado.</p></details>
-      <details><summary>¿Cuánto tiempo se guardan?</summary><p>Tus marcas y servicios, mientras formes parte de la compañía. Los registros técnicos se borran solos: los del servicio de cuartel (IP y dispositivo) a los 12 meses, los errores a los 30 días y el uso de la app a los 12 meses.</p></details>
+      <details><summary>¿Se guarda mi ubicación?</summary><p>A los alumnos y a los Furrys, nunca. Solo a la cuenta del <b>servicio de cuartel</b>, y solo si da permiso (es voluntario): la ubicación del momento en que usa la app y de cada cosa que hace, nunca con la app cerrada. Sirve para comprobar que esa cuenta se usa desde el cuartel. Solo la ve el superadmin.</p></details>
+      <details><summary>¿Cuánto tiempo se guardan?</summary><p>Tus marcas y servicios, mientras formes parte de la compañía. Los registros técnicos se borran solos: los del servicio de cuartel (IP, dispositivo y ubicación) a los 12 meses, los errores a los 30 días y el uso de la app a los 12 meses.</p></details>
       <details><summary>¿Qué derechos tengo?</summary><p>Puedes pedir a tu Furry que corrija o borre tus datos. Además, puedes borrar tu cuenta de acceso y tus datos de contacto tú mismo con el botón de abajo. Tu nombre seguirá en la lista de tu compañía (la gestiona tu Furry), pero sin tu email ni tu cuenta.</p></details>
     </div></div>
     <div class="nov-pie">${puedeBorrar ? '<button type="button" class="small-btn danger" style="margin-bottom:8px;" onclick="borrarMiCuenta()">🗑 Borrar mi cuenta y mis datos de contacto</button><br>' : ''}<button type="button" onclick="cerrarNovedades()">Cerrar</button></div></div>`;
@@ -4326,6 +4342,7 @@ function startPresenceHeartbeat(){
 }
 // Al cerrar sesión se paran los temporizadores y se vacían los datos en memoria (así no se acumulan ni los ve la siguiente persona que entre en este dispositivo)
 function limpiarEstadoSesion(){
+  try{ cuUbicParar(); }catch(e){}
   if(window._presenceInterval){ clearInterval(window._presenceInterval); window._presenceInterval = null; }
   if(window._cuartelPing){ clearInterval(window._cuartelPing); window._cuartelPing = null; }
   Object.keys(HIST_DATOS).forEach(k=>delete HIST_DATOS[k]);
@@ -5162,6 +5179,7 @@ async function iniciarSesionCuartel(nombre){
     if(!window._cuartelListener){ window._cuartelListener = true; document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') cuartelPing(); }); }
   }
   await setCuartelModulo('comidas');
+  setTimeout(()=>{ cuUbicIniciar().catch(()=>{}); }, 600); // 📍 ubicación voluntaria (solo el servicio de cuartel)
 }
 async function cuartelPing(){
   if(!CURRENT || CURRENT.mode!=='cuartel' || !CUARTEL.nombre || CURRENT.vistaPrevia) return;
@@ -5268,7 +5286,54 @@ const CUARTEL_SERV = { filas:[], lunes:null, dia:0 };
 const CU_DIAS = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'], CU_DIAS_LARGO = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
 const CU_ORDEN_TIPO = { cuartelero:1, imaginaria_cuartelero:2, imaginaria:3, imaginaria_imaginaria:4, guardia_seguridad:5, imaginaria_gs:6, piquete:7, imaginaria_piquete:8, otro:9 };
 const cuFechaDia = i => { const l = CUARTEL_SERV.lunes; return new Date(l.getFullYear(), l.getMonth(), l.getDate()+i); };
-const cuNombreRpc = () => (CURRENT && CURRENT.vistaPrevia && CUARTEL.nombre && CUARTEL.nombre!=='Vista previa (superadmin)') ? { p_nombre: CUARTEL.nombre } : {}; // solo la vista previa del superadmin; una cuenta de cuartel real siempre se apunta con el nombre de su sesión
+const cuNombreRpc = () => { try{ cuUbicTrasAccion(); }catch(e){} // 📍 cada acción del cuartel se apunta con la ubicación de ese momento (parche 133)
+  return (CURRENT && CURRENT.vistaPrevia && CUARTEL.nombre && CUARTEL.nombre!=='Vista previa (superadmin)') ? { p_nombre: CUARTEL.nombre } : {}; }; // solo la vista previa del superadmin; una cuenta de cuartel real siempre se apunta con el nombre de su sesión
+/* ---- 📍 Ubicación VOLUNTARIA del servicio de cuartel (parche SQL 133). Solo la cuenta del servicio de cuartel (no mandos, ni alumnos, ni Furrys).
+   Para comprobar que la cuenta se usa desde el cuartel y no desde fuera con la contraseña copiada. Si no da permiso, entra igual (queda apuntado).
+   Se manda la ubicación del momento de cada acción (se pega a ese movimiento del registro) y, mientras tiene la app abierta y a la vista, cada 3 minutos.
+   Con la app cerrada o en segundo plano no se manda nada. Solo la ve el superadmin. ---- */
+const CU_UBIC = { activo:false, sin:null, timer:null, pendiente:null };
+const cuUbicAplica = () => !!(CURRENT && CURRENT.mode==='cuartel' && !CURRENT.mandos && !CURRENT.vistaPrevia && CUARTEL.nombre);
+async function cuUbicPermiso(){ try{ if(navigator.permissions && navigator.permissions.query){ return (await navigator.permissions.query({ name:'geolocation' })).state; } }catch(e){} return 'prompt'; }
+async function cuUbicIniciar(){
+  if(!cuUbicAplica()) return;
+  if(!navigator.geolocation){ cuUbicEnviar(null, 'no_disponible', 'entrada'); return; }
+  if(await cuUbicPermiso()==='denied'){ cuUbicEnviar(null, 'denegada', 'entrada'); return; } // ya lo tiene bloqueado: no se le molesta
+  // Sin mensaje previo: al pedir la ubicación sale directamente el aviso del navegador («¿Permitir ubicación?»). Si dice que no, entra igual.
+  CU_UBIC.activo = true; CU_UBIC.sin = null;
+  cuUbicAhora('entrada');
+  if(!CU_UBIC.timer) CU_UBIC.timer = setInterval(()=>{ if(document.visibilityState==='visible') cuUbicAhora('en_app'); }, 180000);
+}
+function cuUbicAhora(motivo){
+  if(!cuUbicAplica() || !CU_UBIC.activo || !navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(
+    pos=>cuUbicEnviar(pos.coords, 'ok', motivo),
+    err=>{ if(err && err.code===1){ CU_UBIC.activo = false; cuUbicEnviar(null, 'denegada', motivo); } else cuUbicEnviar(null, 'no_disponible', motivo); },
+    { enableHighAccuracy:true, timeout:15000, maximumAge:20000 });
+}
+// Tras una acción: se espera un poco para que el movimiento ya esté guardado y la ubicación se le pegue
+function cuUbicTrasAccion(){
+  if(!cuUbicAplica()) return;
+  clearTimeout(CU_UBIC.pendiente);
+  CU_UBIC.pendiente = setTimeout(()=>{ if(CU_UBIC.activo) cuUbicAhora('accion'); else if(CU_UBIC.sin) cuUbicEnviar(null, CU_UBIC.sin, 'accion'); }, 2500);
+}
+async function cuUbicEnviar(c, estado, motivo){
+  if(!cuUbicAplica()) return;
+  if(estado!=='ok') CU_UBIC.sin = estado; // así sus siguientes acciones también quedan apuntadas «sin ubicación» (y por qué)
+  try{ await sb.rpc('cuartel_ubicar', { p_device_id:idDispositivo(), p_lat: c ? c.latitude : null, p_lon: c ? c.longitude : null, p_precision: (c && c.accuracy!=null) ? Math.round(c.accuracy) : null, p_estado:estado, p_motivo:motivo }); }catch(e){}
+}
+function cuUbicParar(){ if(CU_UBIC.timer){ clearInterval(CU_UBIC.timer); CU_UBIC.timer = null; } clearTimeout(CU_UBIC.pendiente); CU_UBIC.activo = false; CU_UBIC.sin = null; }
+// Texto de la ubicación para el registro del superadmin
+const kmTxt = m => m>=1000 ? (m/1000).toFixed(1).replace('.', ',')+' km' : Math.round(m)+' m';
+function ubicTxt(estado, lat, lon, prec, fuera, dist){
+  if(estado==='ok' && lat!=null && lon!=null){ const la = Number(lat), lo = Number(lon);
+    const donde = fuera===true ? ` · <b class="ubic-fuera">⚠️ FUERA DEL CUARTEL${dist!=null ? ' (a '+kmTxt(dist)+')' : ''}</b>` : fuera===false ? ' · <span class="ubic-dentro">✅ En el cuartel</span>' : '';
+    return `📍 <a href="https://www.google.com/maps?q=${la},${lo}" target="_blank" rel="noopener">Ver en el mapa</a>${prec!=null ? ' (±'+Math.round(prec)+' m)' : ''}${donde}`; }
+  if(estado==='rechazada') return '📍 No quiso compartir la ubicación';
+  if(estado==='denegada') return '📍 Ubicación bloqueada en su móvil';
+  if(estado==='no_disponible') return '📍 Ubicación no disponible';
+  return '';
+}
 const cuErrorParche = (e, n) => /function|schema cache|does not exist/i.test(e && e.message || '') ? `Falta ejecutar el parche SQL ${n||67}.` : (e && e.message || 'error');
 /* ---- «Avisar a Pablo»: el mensaje llega como aviso dentro de la app (lo ve solo el superadmin, en la caja «Mensajes de usuarios») ---- */
 function abrirMensajeCreador(){
@@ -8466,10 +8531,10 @@ function pintarCuartelEventosSuper(){
       : e.tipo==='contactar' ? '📞 Contacta a ' + (persona ? `<span class="lr-quien">${persona}</span>` : '(persona borrada)')
       : (ICONO[e.tipo]||escHtml(e.tipo)) + (persona && !busca ? ` → <span class="lr-quien">${persona}</span>` : '');
     const desde = e.tipo==='contactar' && e.detalle ? ' · desde '+escHtml(e.detalle) : (e.tipo!=='pdf' && e.detalle ? ' · '+escHtml(e.detalle) + (busca && persona ? ' (' + persona + ')' : '') : '');
-    return `<div class="history-row lr-fila lr-${escHtml(e.tipo)}">
+    return `<div class="history-row lr-fila lr-${escHtml(e.tipo)}${e.ubic_fuera ? ' lr-fuera' : ''}">
       <div class="lr-l1">${nuevo(e) ? '<span class="lr-nuevo" title="Movimiento nuevo">●</span>' : ''}<b>${que}</b><button class="small-btn danger lr-borrar" title="Borrar este registro" onclick="borrarEventoCuartel(${e.id})">🗑</button></div>
       <div class="lr-l2">${e.tipo==='contactar' ? 'Lo pide: ' : ''}${e.nombre ? nombreConIcono(e.nombre) : '(sin nombre)'} · ${e.compania}ª Cía${desde}</div>
-      <div class="lr-l3">${escHtml(new Date(e.creado_en).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}))} · IP ${escHtml(e.ip||'no disponible')}${e.dispositivo ? ' · '+escHtml(e.dispositivo) : ''}</div></div>`; };
+      <div class="lr-l3">${escHtml(new Date(e.creado_en).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}))} · IP ${escHtml(e.ip||'no disponible')}${e.dispositivo ? ' · '+escHtml(e.dispositivo) : ''}</div>${ubicTxt(e.ubic_estado, e.lat, e.lon, e.ubic_precision) ? `<div class="lr-l3 lr-ubic">${ubicTxt(e.ubic_estado, e.lat, e.lon, e.ubic_precision, e.ubic_fuera, e.ubic_dist_m)}</div>` : ''}</div>`; };
   cont.innerHTML = `<div class="cuartel-bar" style="margin-top:0;">
       <div class="field"><label>Registro de</label><select onchange="onCuartelLogCompania(this.value)"><option value="">Todas las compañías (en total)</option>${companiasOptionsHtml(CUARTEL_LOG.compania)}</select></div>
       <div class="field"><label>Empleo</label><select onchange="onCuartelLogEmpleo(this.value)"><option value="">Todos los empleos</option>${Object.keys(logGrupos()).map(e=>`<option value="${e}" ${CUARTEL_LOG.empleo===e?'selected':''}>${logGrupos()[e].nombre}</option>`).join('')}</select></div>
@@ -8477,9 +8542,68 @@ function pintarCuartelEventosSuper(){
       <button class="small-btn" onclick="cargarCuartelEventosSuper()">↻ Actualizar</button>
       <button class="small-btn danger" onclick="borrarEventosFiltrados()">🗑 Borrar lo filtrado…</button>
     </div>
+    ${logEsMandos() ? '' : cuUbicLogHtml()}
     <div class="semanas-toggle" style="max-width:460px;margin-bottom:10px;">${[['todos','Todo'],['entrada','Entradas'],['contactar','Contactos'],['pdf','Descargas'],['app','App']].map(([v,n])=>`<button type="button" class="${CUARTEL_LOG.tipo===v?'active':''}" onclick="CUARTEL_LOG.tipo='${v}'; pintarCuartelEventosSuper()">${n}</button>`).join('')}</div>
     <p class="small-note" style="margin-top:0;">Se muestran los últimos 300 movimientos ${CUARTEL_LOG.compania ? 'de la '+CUARTEL_LOG.compania+'ª Compañía' : 'de todas las compañías'}${CUARTEL_LOG.empleo ? ', solo de '+logGrupos()[CUARTEL_LOG.empleo].nombre : ''}.</p>
     ${filas.length ? filas.map(fila).join('') : '<p class="small-note">No hay movimientos de este tipo.</p>'}`;
+}
+/* ---- 📍 Ubicaciones del servicio de cuartel mientras usa la app (superadmin, parche 133) ---- */
+const CU_UBIC_LOG = { ver:false, filas:null, error:null, cfg:null, soloFuera:false };
+async function cuUbicLogCargar(){
+  CU_UBIC_LOG.ver = true; CU_UBIC_LOG.filas = null; CU_UBIC_LOG.error = null; pintarCuartelEventosSuper();
+  let q = sb.from('cuartel_ubicaciones').select('*');
+  if(CUARTEL_LOG.compania) q = q.eq('compania', CUARTEL_LOG.compania);
+  const [r, rc] = await Promise.all([ q.order('creado_en', { ascending:false }).limit(300), sb.from('personal_config').select('cuartel_lat,cuartel_lon,cuartel_radio_m').eq('id', 1).maybeSingle() ]);
+  CU_UBIC_LOG.error = r.error ? cuErrorParche(r.error, 133) : null; CU_UBIC_LOG.filas = r.error ? [] : (r.data||[]);
+  CU_UBIC_LOG.cfg = rc.error ? null : (rc.data || null);
+  pintarCuartelEventosSuper();
+}
+// El punto del cuartel y el radio: para avisar de «FUERA DEL CUARTEL»
+function cuUbicCfgEditar(){
+  const c = CU_UBIC_LOG.cfg || {};
+  abrirModalGlobal(`<h3>🏛️ Punto del cuartel</h3>
+    <p class="modal-nota" style="margin-top:0;">Si una ubicación del servicio de cuartel queda más lejos que el radio, sale marcada <b>⚠️ FUERA DEL CUARTEL</b> y te llega un aviso al móvil (como mucho uno por dispositivo y hora). Se descuenta la imprecisión del móvil para no dar falsas alarmas.</p>
+    <div class="field"><label for="cu-cfg-pos">Coordenadas o enlace de Google Maps</label><input type="text" id="cu-cfg-pos" value="${c.cuartel_lat!=null ? escHtml(c.cuartel_lat+', '+c.cuartel_lon) : ''}" placeholder="Ej. 41.6833, -0.8667  (o pega el enlace del mapa)"></div>
+    <button type="button" class="small-btn" style="margin:-4px 0 12px;" onclick="cuUbicCfgMiPos()">📍 Usar mi ubicación actual</button>
+    <div class="field"><label for="cu-cfg-radio">Radio (metros)</label><input type="number" id="cu-cfg-radio" min="100" max="20000" step="50" value="${escHtml(String(c.cuartel_radio_m || 1500))}" inputmode="numeric"></div>
+    <p class="modal-nota">En Google Maps: mantén pulsado el centro del cuartel y copia las coordenadas que salen arriba.</p>
+    <div class="modal-botones"><button type="button" class="small-btn" onclick="cerrarModalGlobal()">Cancelar</button><button type="button" class="primary-btn" onclick="cuUbicCfgGuardar()">Guardar</button></div>`);
+}
+function cuUbicCfgMiPos(){
+  if(!navigator.geolocation){ showToast('Este dispositivo no da la ubicación.'); return; }
+  showToast('Buscando tu ubicación…');
+  navigator.geolocation.getCurrentPosition(p=>{ const i = document.getElementById('cu-cfg-pos'); if(i) i.value = p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6); showToast('Ubicación puesta (±'+Math.round(p.coords.accuracy)+' m).'); },
+    ()=>showToast('No se pudo obtener tu ubicación.'), { enableHighAccuracy:true, timeout:15000, maximumAge:0 });
+}
+async function cuUbicCfgGuardar(){
+  const t = ((document.getElementById('cu-cfg-pos')||{}).value||'').trim(), radio = parseInt((document.getElementById('cu-cfg-radio')||{}).value, 10);
+  const m = /(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)/.exec(t.replace(/%2C/gi, ','));
+  let lat = null, lon = null;
+  if(t){ if(!m){ showToast('No entiendo esas coordenadas. Escríbelas así: 41.6833, -0.8667'); return; } lat = parseFloat(m[1]); lon = parseFloat(m[2]);
+    if(!(lat>=-90 && lat<=90 && lon>=-180 && lon<=180)){ showToast('Esas coordenadas no son válidas.'); return; } }
+  if(!(radio>=100 && radio<=20000)){ showToast('El radio tiene que estar entre 100 y 20 000 metros.'); return; }
+  const { data, error } = await sb.from('personal_config').update({ cuartel_lat:lat, cuartel_lon:lon, cuartel_radio_m:radio }).eq('id', 1).select('cuartel_lat,cuartel_lon,cuartel_radio_m');
+  if(error || !data || !data.length){ showToast(error ? (/cuartel_lat|column/i.test(error.message||'') ? 'Falta ejecutar el parche SQL 133.' : 'No se pudo guardar: '+error.message) : 'Solo el superadmin puede cambiarlo.'); return; }
+  CU_UBIC_LOG.cfg = data[0]; cerrarModalGlobal();
+  showToast(lat!=null ? '🏛️ Punto del cuartel guardado. Desde ahora se avisa de las ubicaciones de fuera.' : 'Punto del cuartel quitado: ya no se avisa de «fuera».');
+  pintarCuartelEventosSuper();
+}
+function cuUbicLogHtml(){
+  if(!CU_UBIC_LOG.ver) return `<button type="button" class="small-btn" style="margin:0 0 10px;" onclick="cuUbicLogCargar()">📍 Ubicaciones mientras usan la app</button>`;
+  const MOT = { entrada:'🪖 Al entrar', accion:'👆 Al hacer algo', en_app:'📲 Con la app abierta' };
+  const todas = CU_UBIC_LOG.filas, nFuera = (todas||[]).filter(u=>u.fuera).length;
+  const l = todas && CU_UBIC_LOG.soloFuera ? todas.filter(u=>u.fuera) : todas;
+  const c = CU_UBIC_LOG.cfg;
+  const cfgHtml = `<div class="cu-ubic-cfg">🏛️ Punto del cuartel: ${c && c.cuartel_lat!=null ? `<a href="https://www.google.com/maps?q=${Number(c.cuartel_lat)},${Number(c.cuartel_lon)}" target="_blank" rel="noopener">ver en el mapa</a> · radio ${escHtml(String(c.cuartel_radio_m||1500))} m` : '<b>sin fijar</b> (hasta que lo fijes no se avisa de «fuera del cuartel»)'} <button type="button" class="small-btn" onclick="cuUbicCfgEditar()">✏️ ${c && c.cuartel_lat!=null ? 'Cambiar' : 'Fijar'}</button></div>`;
+  const filtro = `<div class="semanas-toggle" style="max-width:360px;margin:6px 0 8px;"><button type="button" class="${CU_UBIC_LOG.soloFuera?'':'active'}" onclick="CU_UBIC_LOG.soloFuera=false; pintarCuartelEventosSuper()">Todas</button><button type="button" class="${CU_UBIC_LOG.soloFuera?'active':''}" onclick="CU_UBIC_LOG.soloFuera=true; pintarCuartelEventosSuper()">⚠️ Fuera (${nFuera})</button></div>`;
+  const cuerpo = CU_UBIC_LOG.error ? `<p class="small-note" style="color:var(--danger);">No se pudo cargar: ${escHtml(CU_UBIC_LOG.error)}</p>`
+    : !l ? '<p class="small-note">Cargando…</p>'
+    : !l.length ? `<p class="small-note">${CU_UBIC_LOG.soloFuera ? 'Ninguna ubicación fuera del cuartel. 👍' : 'Todavía no hay ninguna ubicación apuntada.'}</p>`
+    : l.map(u=>`<div class="history-row lr-fila${u.fuera ? ' lr-fuera' : ''}"><div class="lr-l2"><b>${u.nombre ? nombreConIcono(u.nombre) : '(sin nombre)'}</b> · ${u.compania}ª Cía · ${MOT[u.motivo]||escHtml(u.motivo)}</div>
+        <div class="lr-l3">${escHtml(new Date(u.creado_en).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))} · ${ubicTxt(u.estado, u.lat, u.lon, u.precision_m, u.fuera, u.dist_m)}${u.ip ? ' · IP '+escHtml(u.ip) : ''}</div></div>`).join('');
+  return `<div class="pr-card cu-ubic-log" style="margin:0 0 12px;"><div style="display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;"><b>📍 Ubicaciones del servicio de cuartel</b><span><button type="button" class="small-btn" onclick="cuUbicLogCargar()">↻</button> <button type="button" class="small-btn" onclick="CU_UBIC_LOG.ver=false; pintarCuartelEventosSuper()">Cerrar ✕</button></span></div>
+    <p class="small-note" style="margin:4px 0 8px;">Al entrar, en cada acción y cada pocos minutos con la app abierta (solo si dieron permiso; es voluntario). Las últimas 300${CUARTEL_LOG.compania ? ' de la '+CUARTEL_LOG.compania+'ª' : ''}.</p>
+    ${cfgHtml}${filtro}<div style="max-height:360px;overflow:auto;">${cuerpo}</div></div>`;
 }
 /* ---- Registro del Furry (solo superadmin, parche SQL 101): Excel y PDF que exporta cada Furry y sus cambios importantes ---- */
 const FURRY_LOG = { filas:null, error:null, compania:null, tipo:'todos', q:'', ver:100, nuevosDesde:null };
