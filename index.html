@@ -696,6 +696,26 @@ body.blq-editando .toast{bottom:auto;top:12px;pointer-events:none;} /* que el av
 .badge-estado.pendiente{background:rgba(184,134,11,.15);color:var(--brass);}
 .badge-estado.aprobado{background:rgba(78,92,60,.15);color:var(--olive);}
 .badge-estado.rechazado{background:rgba(160,63,44,.12);color:var(--danger);}
+.badge-estado.espera_sustituto{background:rgba(184,134,11,.15);color:var(--brass);}
+.badge-estado.rechazado_sustituto{background:rgba(160,63,44,.12);color:var(--danger);}
+.servicio-card.cambio-pide{border-color:var(--olive);box-shadow:inset 4px 0 0 var(--olive);}
+.servicio-card.cambio-fiab{box-shadow:inset 4px 0 0 var(--danger);}
+.cambio-est{font-weight:700;}
+.cambio-est.espera{color:var(--brass);} .cambio-est.ok{color:var(--olive);} .cambio-est.fiab{color:var(--danger);}
+/* 🪖 Avisos de arriba del alumno: víspera y día del servicio, y cambios que te piden */
+#alumno-arriba:empty{display:none;}
+.vispera{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:10px 12px;border:1.5px solid var(--brass);border-radius:12px;background:rgba(184,134,11,.12);}
+.vispera.hoy{border-color:var(--danger);background:rgba(160,63,44,.12);}
+.vispera.pide{border-color:var(--olive);background:rgba(78,92,60,.14);}
+.vispera .vp-ico{font-size:1.45rem;line-height:1;flex:0 0 auto;}
+.vispera .vp-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
+.vispera .vp-tx small{font-size:.8rem;color:var(--ink-soft);}
+.vispera .small-btn{flex:0 0 auto;margin:0;}
+/* 👤 Personal del alumno: tres cajas que se despliegan */
+.cajas-grid.pr-cajas{margin:4px 0 12px;grid-template-columns:repeat(3,minmax(0,1fr));}
+@media(max-width:560px){ .cajas-grid.pr-cajas{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;} .pr-cajas .caja{padding:10px 8px;min-height:84px;} .pr-cajas .caja-tit{font-size:.8rem;line-height:1.15;} .pr-cajas .caja-sub{display:none;} }
+[data-caja^="alpers|"].caja-panel .pr-card{border:0;padding:0;margin:0;background:none;box-shadow:none;}
+[data-caja^="alpers|"].caja-panel .pr-card > .section-title:first-child{display:none;}
 .pernocta-badge{font-size:.7rem;padding:2px 8px;font-weight:700;}
 .pernocta-badge.agm{background:rgba(78,92,60,.15);color:var(--olive);}
 .pernocta-badge.fuera{background:rgba(160,63,44,.12);color:var(--danger);}
@@ -1813,6 +1833,7 @@ aplicarTema();
       <button class="module-btn" id="alumno-mod-servicios-btn" onclick="setModule('servicios')"><span class="mb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4 19.6 5.3v5.9c0 4.8-3.2 8.6-7.6 10.4-4.4-1.8-7.6-5.6-7.6-10.4V5.3z" fill="currentColor" opacity=".28"/><path d="M12 2.4 19.6 5.3v5.9c0 4.8-3.2 8.6-7.6 10.4-4.4-1.8-7.6-5.6-7.6-10.4V5.3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m12 7.3 1.45 2.95 3.25.47-2.35 2.3.55 3.24L12 14.73l-2.9 1.53.55-3.24-2.35-2.3 3.25-.47z" fill="currentColor"/></svg></span><span class="mb-t">Servicios</span></button>
       <button class="module-btn" id="alumno-mod-personal-btn" onclick="setModule('personal')"><span class="mb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.6" y="5.2" width="18.8" height="14.8" rx="2.8" fill="currentColor" opacity=".28"/><rect x="2.6" y="5.2" width="18.8" height="14.8" rx="2.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.6 5.2V3h4.8v2.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8.6" cy="11.3" r="2.2" fill="currentColor"/><path d="M5.4 16.8c.6-1.8 1.8-2.7 3.2-2.7s2.6.9 3.2 2.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.4 10.6h4M14.4 14.3h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="mb-t">Personal</span><span id="alumno-pr-badge" class="mod-badge hidden"></span></button>
     </div>
+    <div id="alumno-arriba"></div>
     <div class="blq" data-blq="semana"><div id="alumno-week-select"></div>
     <div class="avisos-sem"><div id="alumno-maniobras"></div><div id="alumno-pernocta-maniobras"></div><div id="alumno-desbloqueo"></div></div></div>
     <div class="blq" data-blq="plazo"><div id="alumno-notice"></div></div>
@@ -1892,8 +1913,14 @@ aplicarTema();
 
     <div id="alumno-personal-mod" class="hidden blq-mod">
       <div class="blq" data-blq="pr-perfil"><div id="alumno-pr-perfil"></div></div>
-      <div class="blq" data-blq="pr-arrestos"><div id="alumno-pr-arrestos"></div></div>
-      <div class="blq" data-blq="pr-pases"><div id="alumno-pr-pases"></div></div>
+      <div class="blq" data-blq="pr-cajas"><div class="cajas-grid pr-cajas" id="alumno-pr-cajas">
+        <button type="button" class="caja" data-caja="alpers|arrestos" onclick="abrirCaja('alpers','arrestos')"><span class="caja-ico">🚨</span><span class="caja-tit">Arrestos</span><span class="caja-sub" id="alpers-sub-arrestos">Solicitar y ver los tuyos</span></button>
+        <button type="button" class="caja" data-caja="alpers|pases" onclick="abrirCaja('alpers','pases')"><span class="caja-ico">📝</span><span class="caja-tit">Pases de hora y permisos</span><span class="caja-sub" id="alpers-sub-pases">Pedir y ver los tuyos</span></button>
+        <button type="button" class="caja" data-caja="alpers|intol" onclick="abrirCaja('alpers','intol')"><span class="caja-ico">🥗</span><span class="caja-tit">Intolerancias</span><span class="caja-sub">Pide que te apunten una</span></button>
+      </div>
+      <div class="caja-panel hidden" data-caja="alpers|arrestos"><div class="caja-panel-cab"><b>🚨 Arrestos</b><button type="button" class="small-btn" onclick="abrirCaja('alpers','arrestos')">Cerrar ✕</button></div><div id="alumno-pr-arrestos"></div></div>
+      <div class="caja-panel hidden" data-caja="alpers|pases"><div class="caja-panel-cab"><b>📝 Pases de hora y permisos</b><button type="button" class="small-btn" onclick="abrirCaja('alpers','pases')">Cerrar ✕</button></div><div id="alumno-pr-pases"></div></div>
+      <div class="caja-panel hidden" data-caja="alpers|intol"><div class="caja-panel-cab"><b>🥗 Intolerancias</b><button type="button" class="small-btn" onclick="abrirCaja('alpers','intol')">Cerrar ✕</button></div><div id="alumno-pr-intol"></div></div></div>
       <div class="blq" data-blq="pr-servicios"><div id="alumno-pr-servicios"></div></div>
     </div>
   </div>
@@ -2236,7 +2263,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // texto distinto al anterior) junto a él en el repo. La app comprueba ese
 // archivo cada 2 minutos y, si cambió, recarga la página sola — así nadie
 // se queda usando una versión vieja sin darse cuenta.
-const APP_VERSION = "2026-12-06T17:00:45";
+const APP_VERSION = "2026-12-06T17:28:23";
 document.querySelectorAll('.ver-tag').forEach(e=>{ e.textContent = 'v'+APP_VERSION; }); // la versión se ve pequeña, arriba a la derecha de la cabecera
 // Devuelve true si hay versión nueva (y en ese caso recarga la página).
 let _verTs = 0;
@@ -2835,8 +2862,7 @@ const BLQ_DEF = {
   ],
   personal:[
     { id:'pr-perfil',    nom:'👤 Mi perfil' },
-    { id:'pr-arrestos',  nom:'🚨 Arrestos' },
-    { id:'pr-pases',     nom:'📝 Pases de hora y permisos' },
+    { id:'pr-cajas',     nom:'🗂️ Arrestos, pases e intolerancias' },
     { id:'pr-servicios', nom:'📋 Mis servicios' }
   ],
   // Pantalla del Furry (modo admin): sus bloques llevan «a-» delante y se guardan aparte (DISENO.layout['admin-…'])
@@ -3162,6 +3188,20 @@ function novedadesAdminItems(){
    En ⚙️ → «Ver actualizaciones» se puede elegir cuál ver. Los alumnos ven lo suyo; los Furrys y el superadmin, lo suyo y (plegado) lo de los alumnos.
    especial:true la marca con una estrella. Al entrar, se enseña SOLO la última, una vez por cuenta. ---- */
 const ACTUALIZACIONES = [
+  { id:'2026-12-06-servicios', fecha:'2026-12-06T22:00', titulo:'Cambios de servicio con aceptación, aviso de la víspera y Personal en cajas', especial:false,
+    alumno: null, // solo para Furrys y superadmin
+    furry: ()=>[
+      { ico:'🔁', t:'Cambios de servicio', abierto:true, puntos:[
+        'Ahora el compañero elegido tiene que ACEPTAR el cambio (o decir que no puede). Solo cuando lo acepta te llega para aprobarlo; mientras tanto lo ves en la bandeja como «Esperando a que lo acepte» y puedes rechazarlo.',
+        'Quien tiene la fiabilidad baja ya no se queda bloqueado: se le avisa y puede «Solicitar de todas formas». Te llega marcado con ⚠️ y su porcentaje, y decides tú.',
+        'Avisos al móvil: al compañero cuando se lo piden, a quien lo pidió cuando el compañero responde, y a ti cuando hay uno para aprobar. Hace falta el parche SQL 132.' ] },
+      { ico:'🪖', t:'Aviso de la víspera', puntos:[
+        'Arriba de la app del alumno sale «Mañana tienes servicio» (y el mismo día, «Hoy estás de servicio»), además del aviso al móvil de las 20:00. También sale si un compañero le pide un cambio.' ] },
+      { ico:'👤', t:'Personal del alumno', puntos:[
+        'En vez de una caja enorme de arrestos hay tres cajas que se despliegan: Arrestos, Pases de hora y permisos, e Intolerancias. Las intolerancias se pueden pedir desde ahí (y desde Comidas, como antes).' ] },
+      { ico:'🐞', t:'Errores arreglados', puntos:[
+        'El panel ya no se rompe si la sesión ha caducado o se corta la red al cargar la compañía, y el cuartel no da error si descarga antes de que terminen de cargar los datos. Los errores nuevos se guardan con el sitio exacto donde pasan.' ] }
+    ] },
   { id:'2026-12-06-cambios', fecha:'2026-12-06T18:00', titulo:'Lavado de cara, más rapidez y superadmin en ventanas', especial:false,
     alumno: null, // solo para Furrys y superadmin
     furry: ()=>[
@@ -3627,9 +3667,13 @@ function pintarUsoApp(){
 let _errAvisado = false, _errUlt = '';
 function reportarError(donde, e){
   const msg = String((e && (e.message || (e.reason && e.reason.message))) || e || 'error').slice(0, 400);
-  if(/ResizeObserver|^Script error|Load failed|Failed to fetch|NetworkError|AbortError|cancel|Lock .*(released|stole)|another request|extension:|webkit-masked-url/i.test(msg) || navigator.onLine===false) return; // ruido que no es un fallo de la app
+  if(/JWT expired|invalid JWT|refresh_token/i.test(msg)){ try{ sb.auth.refreshSession().then(()=>{}, ()=>{}); }catch(x){} return; } // la sesión había caducado (móvil dormido): se renueva sola
+  if(/ResizeObserver|^Script error|Load failed|Failed to fetch|NetworkError|AbortError|cancel|Lock .*(released|stole)|another request|extension:|webkit-masked-url|identifiable element/i.test(msg) || navigator.onLine===false) return; // ruido que no es un fallo de la app («identifiable element» es del traductor del navegador)
   if(msg === _errUlt) return; _errUlt = msg;
-  try{ if(typeof CURRENT!=='undefined' && CURRENT) sb.rpc('registrar_error_cliente', { p_mensaje:msg, p_donde:donde, p_version:APP_VERSION, p_rol:(modoActual()||'') }).then(()=>{}, ()=>{}); }catch(x){}
+  // Dónde ha fallado (función y línea), para poder arreglarlo: antes solo se guardaba el mensaje
+  let lugar = donde;
+  try{ const st = String((e && (e.stack || (e.reason && e.reason.stack))) || ''); const fr = st.split('\n').map(x=>x.trim()).find(x=>/:\d+:\d+/.test(x)); if(fr) lugar = (donde + ' · ' + fr.replace(/https?:\/\/[^\s)]*\//g, '')).slice(0, 160); }catch(x){}
+  try{ if(typeof CURRENT!=='undefined' && CURRENT) sb.rpc('registrar_error_cliente', { p_mensaje:msg, p_donde:lugar, p_version:APP_VERSION, p_rol:(modoActual()||'') }).then(()=>{}, ()=>{}); }catch(x){}
   if(donde==='js' && !_errAvisado){ _errAvisado = true; showToast('⚠️ Algo no ha ido bien. Si ves algo raro, recarga la página.'); setTimeout(()=>{ _errAvisado = false; }, 15000); }
 }
 window.addEventListener('error', ev=>{ if(ev.target && ev.target!==window) return; reportarError('js', ev.error || ev.message); });
@@ -5437,6 +5481,7 @@ async function cuartelExpConfirmar(){
   const alc = cuartelExpAlcance(), dia = parseInt((document.getElementById('exp-dia')||{}).value||'0',10), tipo = (document.getElementById('exp-tipo')||{}).value||'comida';
   const esCom = CUARTEL.modulo==='comidas', pdf = CUARTEL_EXP_FORMATO==='pdf';
   cerrarModalGlobal();
+  if(!CUARTEL.data || (esCom ? !Array.isArray(CUARTEL.data.cols) : CUARTEL.data.nDias==null)){ showToast('Todavía se están cargando los datos. Espera un momento y vuelve a intentarlo.'); return; }
   if(!pdf && typeof XLSX==='undefined'){ showToast('No se pudo cargar la librería de Excel. Recarga la página.'); return; }
   const cuando = alc==='semana' ? 'semana entera' : `${alc==='comida' ? tipoNombre(tipo).toLowerCase()+' ' : (esCom ? 'día ' : 'noche ')}${DAY_NAMES_FULL[dia%7]} ${fmt(diaPern(ACTIVE_WEEK,dia))}`;
   if(!(await cuartelLogDescarga(`${pdf?'PDF':'Excel'} de ${esCom?'Comidas':'Pernoctas'} · ${cuando}`))) return;
@@ -6108,13 +6153,33 @@ function alPersPerfilHtml(){
     ${fila('Viernes libres', escHtml(vf))}
     ${p.promocion_interna ? fila('Promoción interna', 'Sí') : ''}
     ${fila('Intolerancias', escHtml(String(p.intolerancias||'').trim() || 'Ninguna'))}
-  </dl><p class="small-note" style="margin-bottom:0;">Si algo no es correcto, díselo a tu Furry. Las intolerancias se piden en Comidas → Intolerancias.</p></div>`;
+  </dl><p class="small-note" style="margin-bottom:0;">Si algo no es correcto, díselo a tu Furry. Las intolerancias se piden aquí abajo, en 🥗 Intolerancias.</p></div>`;
+}
+// Caja «Intolerancias» de Personal: las que tienes apuntadas y pedir una nueva (lo mismo que en Comidas → Intolerancias)
+function alPersIntolHtml(){
+  const act = String((CURRENT.persona && CURRENT.persona.intolerancias) || '').trim();
+  return `<p class="small-note" style="margin-top:0;">Apuntadas en tu ficha: <b>${escHtml(act || 'ninguna')}</b>.</p>
+    <p class="small-note">¿Tienes una intolerancia que no está apuntada? Escríbela y pídesela al Furry de tu compañía: la revisa él y la añade a tu ficha.</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 6px;">
+      <input type="text" id="intol-solicitud-texto-pr" maxlength="200" placeholder="Ej. Alergia a los frutos secos" style="flex:1;min-width:150px;padding:9px 10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:inherit;font-size:.9rem;">
+      <button class="small-btn" onclick="enviarSolicitudIntolerancia('intol-solicitud-texto-pr')">Enviar solicitud</button>
+    </div>
+    <div class="alumno-intol-sol"></div>`;
+}
+// Subtítulo de cada caja de Personal: lo más importante de un vistazo
+function alPersSubtitulos(){
+  const hoy = ymd(new Date()), l = ARRESTOS.get(CURRENT.persona.id) || [];
+  const curso = l.find(a=>arrAut(a) && a.desde<=hoy && hoy<=a.hasta), pend = l.filter(arrPend).length;
+  pePonerHtmlAl('alpers-sub-arrestos', curso ? '🚨 Arrestado hasta el '+escHtml(fechaCortaTxt(curso.hasta)) : pend ? `⏳ ${pend} pendiente${pend===1?'':'s'} de autorizar` : 'Solicitar y ver los tuyos');
+  const ahora = cupAhora(), act = (AL_PERS.pases||[]).filter(x=>x.estado!=='rechazado' && x.estado!=='cancelado' && paseTiempo(x, ahora).k==='curso').length;
+  pePonerHtmlAl('alpers-sub-pases', act ? `🟢 ${act} en activo` : 'Pedir y ver los tuyos');
 }
 async function renderAlumnoPersonal(){
   if(!(CURRENT && CURRENT.persona)) return;
   ['alumno-week-select','alumno-notice','alumno-desbloqueo'].forEach(id=>pePonerHtmlAl(id, ''));
   const cargando = '<div class="pr-card"><p class="small-note" style="margin:0;">Cargando…</p></div>';
   ['alumno-pr-arrestos','alumno-pr-pases','alumno-pr-servicios'].forEach(id=>{ const e = document.getElementById(id); if(e && !e.innerHTML.trim()) e.innerHTML = cargando; });
+  pePonerHtmlAl('alumno-pr-intol', alPersIntolHtml()); renderMisSolicitudesIntolerancia(CURRENT.persona.id).catch(()=>{});
   pePonerHtmlAl('alumno-pr-perfil', alPersPerfilHtml() + '<div id="alumno-pr-fiab"></div>');
   alFiabCargar(true).then(f=>{ const x = document.getElementById('alumno-pr-fiab'); if(x) x.innerHTML = `<div class="fiab-par">${alFiabHtml(f, null) || ''}${alSecFiabHtml()}</div>`; }); // 📊 la suya y la de su sección
   try{ const r = cargarServPers(CURRENT.persona.compania); if(r && r.then) r.catch(()=>{}); }catch(e){}
@@ -6123,6 +6188,7 @@ async function renderAlumnoPersonal(){
   pePonerHtmlAl('alumno-pr-arrestos', alPersArrestosHtml());
   pePonerHtmlAl('alumno-pr-pases', alPersPasesHtml());
   pePonerHtmlAl('alumno-pr-servicios', alPersServHtml());
+  try{ alPersSubtitulos(); }catch(e){}
 }
 /* ---- Alumno (y Furry en su modo alumno): apuntarse un arresto y pedir viernes libres. Solo se apunta o se pide: quitarlo o cambiarlo es cosa del Furry ---- */
 const fechaCortaTxt = k => fmtFecha(k).replace(',', '');
@@ -6292,10 +6358,39 @@ async function enterAlumno(persona, adminCompania, isSuperadmin){
   document.getElementById('alumno-mod-servicios-btn').classList.toggle('hidden', !CURRENT.serviciosVisibles);
   showScreen('screen-alumno');
   mostrarNovedadesAlumno(); // aviso de novedades (una sola vez) nada más abrir el menú alumno; no se espera
+  visperaPintar(true); // 🪖 «Mañana tienes servicio» / «Hoy estás de servicio» y los cambios que te piden (no se espera)
   setActiveWeek(semanaEnCursoIndex()); // la semana en la que está (de viernes a jueves)
   await setModule('comidas');
 }
 function switchToAdmin(){ return enterAdmin(CURRENT.adminCompania, CURRENT.persona, CURRENT.isSuperadmin); }
+/* ---- 🪖 Aviso arriba del alumno, en todas sus pestañas: la víspera de un servicio («Mañana tienes servicio»), el mismo día, y si un compañero
+   te pide que le hagas uno (parche 132). Solo si el Furry deja ver los servicios a los alumnos. Se mira al entrar y al volver a la app (como mucho cada 10 min). ---- */
+let VISPERA_T = 0;
+async function visperaPintar(forzar){
+  const box = document.getElementById('alumno-arriba'); if(!box) return;
+  if(!esAlumnoConPersona() || !CURRENT.serviciosVisibles){ box.innerHTML = ''; return; }
+  if(!forzar && Date.now() - VISPERA_T < 600000) return;
+  VISPERA_T = Date.now();
+  const per = CURRENT.persona, hoy = ymd(new Date()), man = sumarDias(hoy, 1);
+  try{
+    const [rS, rC] = await Promise.all([
+      sb.from('servicios').select('id,fecha,tipo,turno,codigo,estimado').eq('persona_id', per.id).in('fecha', [hoy, man]).order('fecha').order('turno').then(r=>r, e=>({ data:null, error:e })),
+      sb.from('cambios_servicio').select('id, solicitante:personas!cambios_servicio_solicitante_id_fkey(nombre,apellidos)').eq('sustituto_id', per.id).eq('estado','espera_sustituto').then(r=>r, e=>({ data:null, error:e }))
+    ]);
+    if(!esAlumnoConPersona() || CURRENT.persona.id!==per.id) return;
+    const sv = rS.error ? [] : (rS.data||[]), pid = rC.error ? [] : (rC.data||[]), h = [];
+    const lista = f => sv.filter(x=>x.fecha===f).map(x=>escHtml(servicioLabel(x)) + (x.estimado ? ' <i>(estimado)</i>' : '')).join(' · ');
+    const ver = t => `<button type="button" class="small-btn" onclick="setModule('servicios')">${t}</button>`;
+    if(sv.some(x=>x.fecha===hoy)) h.push(`<div class="vispera hoy" role="status"><span class="vp-ico">🪖</span><span class="vp-tx"><b>Hoy estás de servicio</b><small>${lista(hoy)}</small></span>${ver('Ver')}</div>`);
+    if(sv.some(x=>x.fecha===man)) h.push(`<div class="vispera" role="status"><span class="vp-ico">🪖</span><span class="vp-tx"><b>Mañana tienes servicio</b><small>${lista(man)} · ${escHtml(fmtFecha(man))}</small></span>${ver('Ver')}</div>`);
+    if(pid.length){
+      const quien = pid.length===1 ? ((pid[0].solicitante ? escHtml(pid[0].solicitante.apellidos+', '+pid[0].solicitante.nombre) : 'Un compañero') + ' te pide que le hagas un servicio') : `${pid.length} compañeros te piden que les hagas un servicio`;
+      h.push(`<div class="vispera pide" role="status"><span class="vp-ico">🔁</span><span class="vp-tx"><b>${quien}</b><small>Acéptalo o dile que no puedes.</small></span>${ver('Responder')}</div>`);
+    }
+    box.innerHTML = h.join('');
+  }catch(e){}
+}
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') visperaPintar(); });
 async function onAlumnoWeekChange(v){ setActiveWeek(parseInt(v,10)); await (currentModule==='pernoctas' ? renderAlumnoPernoctas() : renderAlumno()); }
 
 /* ---- Rendimiento de Comidas (alumno) ----
@@ -6965,16 +7060,17 @@ function descargarJefeClase(){
   showToast('Descargando el PDF…');
 }
 async function renderMisSolicitudesIntolerancia(personaId, pedida){ // pedida: la consulta ya lanzada por renderAlumno (si no, se pide ahora y se olvida lo guardado)
-  const el = document.getElementById('alumno-intol-solicitudes');
-  if(!el) return;
+  const els = [document.getElementById('alumno-intol-solicitudes'), ...document.querySelectorAll('.alumno-intol-sol')].filter(Boolean); // Comidas y Personal
+  if(!els.length) return;
   if(!pedida) RA_CACHE.intol = null;
   const { data } = await (pedida || intolAlumnoPedir(personaId));
-  if(!data || data.length===0){ el.innerHTML = ''; return; }
+  if(!data || data.length===0){ els.forEach(el=>{ el.innerHTML = ''; }); return; }
   const ESTADO_LABEL = { pendiente:'⏳ Pendiente de revisar', aprobada:'✅ Añadida', rechazada:'✖️ Rechazada' };
-  el.innerHTML = data.map(s=>`<div style="font-size:.78rem;color:var(--ink-soft);margin-top:4px;">"${escHtml(s.texto)}" — ${ESTADO_LABEL[s.estado]||s.estado}</div>`).join('');
+  const html = data.map(s=>`<div style="font-size:.78rem;color:var(--ink-soft);margin-top:4px;">"${escHtml(s.texto)}" — ${ESTADO_LABEL[s.estado]||escHtml(s.estado)}</div>`).join('');
+  els.forEach(el=>{ el.innerHTML = html; });
 }
-async function enviarSolicitudIntolerancia(){
-  const input = document.getElementById('intol-solicitud-texto');
+async function enviarSolicitudIntolerancia(inputId){ // inputId: la de Personal; sin nada, la de Comidas
+  const input = document.getElementById(inputId || 'intol-solicitud-texto'); if(!input) return;
   const texto = input.value.trim();
   if(!texto){ showToast('Escribe qué intolerancia quieres que te añadan.'); return; }
   const { error } = await sb.from('intolerancia_solicitudes').insert({ persona_id: CURRENT.persona.id, texto });
@@ -8550,10 +8646,11 @@ async function _renderAdminImpl(){
     D = { companiaInfo, secciones, codigoRow, nAyuda, intolPendientesCount, apuntesMap, confirmMap };
     snapGuardar('comidas', D, key);
   }
-  const { companiaInfo, secciones, codigoRow, nAyuda, intolPendientesCount, apuntesMap, confirmMap } = D;
+  const { secciones, codigoRow, nAyuda, intolPendientesCount, apuntesMap, confirmMap } = D;
+  const companiaInfo = D.companiaInfo || CURRENT.companiaInfo || { numero:c, hora_corte:'10:00:00', nombre_admin:'' }; // si no llegó, no se rompe el panel (error «nombre_admin» de null)
   CURRENT.companiaInfo = companiaInfo;
   document.getElementById('admin-subtitle').textContent = `${c}ª Compañía` + (CURRENT.linkedPersona ? ` · ${CURRENT.linkedPersona.seccion}ª Sección (${c}${CURRENT.linkedPersona.seccion})` : '');
-  document.getElementById('admin-who').textContent = CURRENT.linkedPersona ? (CURRENT.linkedPersona.nombre+' '+CURRENT.linkedPersona.apellidos) : companiaInfo.nombre_admin;
+  document.getElementById('admin-who').textContent = CURRENT.linkedPersona ? (CURRENT.linkedPersona.nombre+' '+CURRENT.linkedPersona.apellidos) : (companiaInfo.nombre_admin || '');
   document.getElementById('admin-switch').innerHTML = ''; // los botones de cambio de modo ahora están dentro de ⚙️
   pintarSelectorSemanas('comidas', 'admin', 'onAdminWeekChange', companiaInfo.hora_corte, false);
   document.getElementById('admin-notice').innerHTML = (PREFS.semana==='selector' ? botonEditarPlazo(noticeHtmlBase(ACTIVE_WEEK, companiaInfo.hora_corte), 'comidas') : plazoMiniHtml('comidas')) + maniobrasBannerHtml(ACTIVE_WEEK, false);
@@ -8958,13 +9055,13 @@ async function aprobarIntolSolicitud(id){
   const nueva = actual ? `${actual}, ${sol.texto.trim()}` : sol.texto.trim();
   const { error: e2 } = await sb.from('personas').update({ intolerancias: nueva }).eq('id', sol.persona_id);
   if(e2){ showToast('No se pudo guardar la intolerancia: '+e2.message); return; }
-  const { error: e3 } = await sb.from('intolerancia_solicitudes').update({ estado:'aprobada', resuelto_en: new Date().toISOString(), resuelto_por: CURRENT.linkedPersona ? (CURRENT.linkedPersona.nombre+' '+CURRENT.linkedPersona.apellidos) : CURRENT.companiaInfo.nombre_admin }).eq('id', id);
+  const { error: e3 } = await sb.from('intolerancia_solicitudes').update({ estado:'aprobada', resuelto_en: new Date().toISOString(), resuelto_por: nombreFurryActual() }).eq('id', id);
   if(e3){ showToast('Guardada en su ficha, pero no se pudo marcar la solicitud como resuelta: '+e3.message); }
   showToast('Intolerancia añadida a su ficha.');
   await renderAdmin();
 }
 async function rechazarIntolSolicitud(id){
-  const { error } = await sb.from('intolerancia_solicitudes').update({ estado:'rechazada', resuelto_en: new Date().toISOString(), resuelto_por: CURRENT.linkedPersona ? (CURRENT.linkedPersona.nombre+' '+CURRENT.linkedPersona.apellidos) : CURRENT.companiaInfo.nombre_admin }).eq('id', id);
+  const { error } = await sb.from('intolerancia_solicitudes').update({ estado:'rechazada', resuelto_en: new Date().toISOString(), resuelto_por: nombreFurryActual() }).eq('id', id);
   if(error){ showToast('No se pudo rechazar: '+error.message); return; }
   showToast('Solicitud rechazada.');
   await renderAdmin();
@@ -9047,6 +9144,7 @@ async function subirImagenAviso(file){
   const { data } = sb.storage.from('avisos-img').getPublicUrl(path);
   return data.publicUrl;
 }
+function nombreFurryActual(){ return CURRENT.linkedPersona ? (CURRENT.linkedPersona.nombre+' '+CURRENT.linkedPersona.apellidos) : ((CURRENT.companiaInfo && CURRENT.companiaInfo.nombre_admin) || 'Furry'); }
 async function sendAviso(){
   const t = document.getElementById('aviso-target-type').value;
   const mensaje = document.getElementById('aviso-mensaje').value.trim();
@@ -9054,7 +9152,7 @@ async function sendAviso(){
   const dias = parseInt(document.getElementById('aviso-duracion').value, 10);
   const expiraEn = dias>0 ? new Date(Date.now()+dias*86400000).toISOString() : null;
   const esAnonimo = document.getElementById('aviso-anonimo').checked;
-  const nombreAdmin = CURRENT.linkedPersona ? (CURRENT.linkedPersona.nombre+' '+CURRENT.linkedPersona.apellidos) : CURRENT.companiaInfo.nombre_admin;
+  const nombreAdmin = nombreFurryActual();
 
   const imgFile = document.getElementById('aviso-imagen').files[0];
   let imagenUrl = null;
@@ -12818,7 +12916,8 @@ async function _renderAdminPernoctasImpl(){
     D = { companiaInfo, secciones, pernMap, confirmMapPern };
     snapGuardar('pernoctas', D, key);
   }
-  const { companiaInfo, secciones, pernMap, confirmMapPern } = D;
+  const { secciones, pernMap, confirmMapPern } = D;
+  const companiaInfo = D.companiaInfo || CURRENT.companiaInfo || { numero:c, hora_corte:'10:00:00', nombre_admin:'' };
   CURRENT.companiaInfo = companiaInfo;
   pintarSelectorSemanas('pernoctas', 'admin', 'onAdminWeekChange', companiaInfo.hora_corte, false);
   document.getElementById('admin-notice').innerHTML = (PREFS.semana==='selector' ? botonEditarPlazo(noticeHtmlWeekendBase(ACTIVE_WEEK, companiaInfo.hora_corte), 'pernoctas') : plazoMiniHtml('pernoctas')) + maniobrasBannerHtml(ACTIVE_WEEK, true);
@@ -13015,6 +13114,9 @@ async function renderAlumnoServicios(){
   const pCambios = sb.from('cambios_servicio')
     .select('*, servicios(fecha,tipo,turno,codigo), sustituto:personas!cambios_servicio_sustituto_id_fkey(nombre,apellidos)')
     .eq('solicitante_id', persona.id).order('creado_en',{ascending:false}).then(r=>r, e=>({ data:null, error:e }));
+  const pPideme = sb.from('cambios_servicio') // los cambios que te piden A TI y esperan tu respuesta (parche 132)
+    .select('*, servicios(fecha,tipo,turno,codigo), solicitante:personas!cambios_servicio_solicitante_id_fkey(nombre,apellidos)')
+    .eq('sustituto_id', persona.id).eq('estado','espera_sustituto').order('creado_en').then(r=>r, e=>({ data:null, error:e }));
   const pDeudasT = sb.from('deudas_servicio')
     .select('*, deudor:personas!deudas_servicio_deudor_id_fkey(nombre,apellidos), acreedor:personas!deudas_servicio_acreedor_id_fkey(nombre,apellidos)')
     .or(`deudor_id.eq.${persona.id},acreedor_id.eq.${persona.id}`).order('fecha_origen', { ascending:false }).limit(60).then(r=>r, e=>({ data:null, error:e }));
@@ -13062,13 +13164,25 @@ async function renderAlumnoServicios(){
   if(pasados.length) html += `<details style="margin-top:8px;"><summary style="cursor:pointer;font-weight:700;font-size:.85rem;">Mis últimos servicios hechos (${pasados.length})</summary>${pasados.map(s=>tarjeta(s,false)).join('')}</details>`;
   lista.innerHTML = html;
 
-  const { data: cambios } = await pCambios;
-  document.getElementById('alumno-cambios-lista').innerHTML = (cambios&&cambios.length) ? cambios.map(c=>`
+  const [{ data: cambios }, { data: pideme }] = await Promise.all([pCambios, pPideme]);
+  const nomCb = p => p ? escHtml(p.apellidos+', '+p.nombre) : '';
+  const servCb = c => `${c.servicios?escHtml(servicioLabel(c.servicios)):'(servicio ya no está en el cuadrante)'} ${c.servicios?'— '+fmtFecha(c.servicios.fecha):''}`;
+  const EST_CAMBIO = { espera_sustituto:'⏳ Esperando a que lo acepte', pendiente:'⏳ Pendiente del Furry', aprobado:'✅ Aprobado', rechazado:'✖ Rechazado por el Furry', rechazado_sustituto:'✖ No puede hacerlo' };
+  const piden = (pideme||[]).map(c=>`<div class="servicio-card cambio-pide" id="cambio-card-${c.id}">
+      <div class="titulo">🔁 ${nomCb(c.solicitante) || 'Un compañero'} te pide que le hagas un servicio</div>
+      <div class="meta"><b>${servCb(c)}</b></div>
+      <div class="meta">Motivo: ${escHtml(c.motivo||'')}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"><button class="small-btn active" onclick="responderCambio(${c.id}, true)">✅ Acepto</button><button class="small-btn danger" onclick="responderCambio(${c.id}, false)">✖ No puedo</button></div>
+      <div class="meta" style="margin-top:6px;">Si aceptas, después lo tiene que aprobar el Furry. Si lo aprueba, el servicio pasa a ser tuyo y te deberá uno.</div>
+    </div>`).join('');
+  document.getElementById('alumno-cambios-lista').innerHTML = (piden ? `<div class="arr-grupo">Te piden a ti (${pideme.length})</div>${piden}<div class="arr-grupo">Las que has pedido tú</div>` : '')
+    + ((cambios&&cambios.length) ? cambios.map(c=>`
     <div class="servicio-card" id="cambio-card-${c.id}">
-      <div class="titulo">${c.servicios?escHtml(servicioLabel(c.servicios)):'(servicio ya no está en el cuadrante)'} ${c.servicios?'— '+fmtFecha(c.servicios.fecha):''}</div>
-      <div class="meta">Sustituto: ${c.sustituto?escHtml(c.sustituto.apellidos+', '+c.sustituto.nombre):''} · <span class="badge-estado ${c.estado}">${c.estado}</span></div>
+      <div class="titulo">${servCb(c)}</div>
+      <div class="meta">Sustituto: ${nomCb(c.sustituto)} · <span class="badge-estado ${escHtml(c.estado)}">${EST_CAMBIO[c.estado] || escHtml(c.estado)}</span>${c.fiab_baja ? ' <span class="badge-estado rechazado">⚠️ fiabilidad baja</span>' : ''}</div>
+      ${c.sustituto_motivo ? `<div class="meta">${nomCb(c.sustituto)}: «${escHtml(c.sustituto_motivo)}»</div>` : ''}
       ${c.motivo_resolucion ? `<div class="meta">Motivo del Furry: ${escHtml(c.motivo_resolucion)}</div>` : ''}
-    </div>`).join('') : '<div class="small-note">Sin solicitudes.</div>';
+    </div>`).join('') : '<div class="small-note">Sin solicitudes.</div>');
   cargarDudasAlumno();
 
   const { data: deudasT } = await pDeudasT;
@@ -13111,33 +13225,55 @@ async function cargarDudasAlumno(){
       ${d.respuesta ? `<div class="meta" style="color:var(--olive);font-weight:700;">💬 Tu Furry: ${escHtml(d.respuesta)}</div>` : '<div class="meta">Sin respuesta todavía.</div>'}
     </div>`).join('') : '<div class="small-note">No has hecho ninguna pregunta.</div>';
 }
-async function fiabBloqueaCambio(){ // true = no puede pedir cambios (fiabilidad por debajo del umbral)
-  const t = alFiabTotal(await alFiabCargar());
-  if(t && t.pct < FIAB_UMBRAL){ avisarApp(`No puedes pedir cambios de servicio: tu fiabilidad de confirmaciones es del ${t.pct} % (mínimo ${FIAB_UMBRAL} %). Confirma a tiempo tus comidas y tus pernoctas para recuperarla.`); return true; }
-  return false;
+/* Cambio de servicio (parche SQL 132): 1) lo pides y eliges quién te lo hace · 2) ese compañero lo ACEPTA (o dice que no puede) · 3) tu Furry lo aprueba o lo rechaza.
+   Con la fiabilidad por debajo del mínimo ya no se bloquea: se avisa y se puede «Solicitar de todas formas» (el Furry lo ve marcado y decide). */
+async function fiabCambioBaja(){ // el % si está por debajo del mínimo; null si llega (o si no se puede saber)
+  try{ const t = alFiabTotal(await alFiabCargar()); return (t && t.pct < FIAB_UMBRAL) ? t.pct : null; }catch(e){ return null; }
 }
+const fiabCambioTexto = pct => `⚠️ Tu fiabilidad de confirmaciones es del ${pct} % y el mínimo para pedir cambios de servicio es del ${FIAB_UMBRAL} %.\n\nPuedes solicitarlo de todas formas: tu Furry verá que tienes la fiabilidad baja y decidirá. Para recuperarla, confirma a tiempo tus comidas y tus pernoctas.`;
 async function abrirSolicitudCambio(servicioId){
-  const div = document.getElementById('cambio-form-'+servicioId);
-  if(div && div.classList.contains('hidden') && await fiabBloqueaCambio()) return;
+  const div = document.getElementById('cambio-form-'+servicioId); if(!div) return;
   if(!div.classList.contains('hidden')){ div.classList.add('hidden'); return; }
+  const baja = await fiabCambioBaja();
+  if(baja!=null && !await confirmarApp(fiabCambioTexto(baja), { si:'Solicitar de todas formas' })) return;
+  div.dataset.fiab = baja!=null ? String(baja) : '';
   const { data: roster } = await sb.from('personas').select('id,nombre,apellidos').eq('compania', CURRENT.persona.compania).order('apellidos');
   const opciones = (roster||[]).filter(p=>p.id!==CURRENT.persona.id).map(p=>`<option value="${p.id}">${escHtml(p.apellidos)}, ${escHtml(p.nombre)}</option>`).join('');
-  div.innerHTML = `
+  div.innerHTML = `${baja!=null ? `<div class="notice closed" style="margin:0 0 8px;"><span>⚠️ Fiabilidad baja (${baja} %; mínimo ${FIAB_UMBRAL} %): tu Furry lo verá al decidir.</span></div>` : ''}
     <div style="font-size:.82rem;font-weight:700;margin-bottom:4px;">¿Quién te hará el servicio?</div>
     <select id="sustituto-${servicioId}" style="width:100%;padding:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:inherit;font-size:.85rem;margin-bottom:6px;">${opciones}</select>
     <textarea id="motivo-${servicioId}" placeholder="Motivo (obligatorio)" style="width:100%;min-height:50px;padding:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:inherit;font-size:.85rem;margin-bottom:6px;"></textarea>
-    <button class="small-btn" onclick="enviarSolicitudCambio(${servicioId})">Enviar solicitud</button>`;
+    <p class="small-note" style="margin:0 0 6px;">Primero lo tiene que <b>aceptar</b> el compañero que elijas; después lo aprueba tu Furry.</p>
+    <button class="small-btn" onclick="enviarSolicitudCambio(${servicioId})">${baja!=null ? 'Solicitar de todas formas' : 'Enviar solicitud'}</button>`;
   div.classList.remove('hidden');
 }
 async function enviarSolicitudCambio(servicioId){
-  const sustituto = document.getElementById('sustituto-'+servicioId).value;
-  const motivo = document.getElementById('motivo-'+servicioId).value.trim();
+  const sel = document.getElementById('sustituto-'+servicioId), div = document.getElementById('cambio-form-'+servicioId);
+  const sustituto = sel ? sel.value : '';
+  const motivo = ((document.getElementById('motivo-'+servicioId)||{}).value||'').trim();
+  if(!sustituto){ showToast('Elige quién te hará el servicio.'); return; }
   if(!motivo){ showToast('El motivo es obligatorio.'); return; }
-  if(await fiabBloqueaCambio()) return;
-  const { error } = await sb.from('cambios_servicio').insert({ servicio_id: servicioId, compania: CURRENT.persona.compania, solicitante_id: CURRENT.persona.id, sustituto_id: sustituto, motivo });
-  if(error){ showToast('No se pudo enviar: '+error.message); return; }
-  showToast('Solicitud enviada. El Furry tiene que aprobarla.');
+  const baja = await fiabCambioBaja();
+  if(baja!=null && !(div && div.dataset.fiab) && !await confirmarApp(fiabCambioTexto(baja), { si:'Solicitar de todas formas' })) return;
+  const fila = { servicio_id: servicioId, compania: CURRENT.persona.compania, solicitante_id: CURRENT.persona.id, sustituto_id: sustituto, motivo };
+  // El estado NO se manda: lo pone la base de datos («espera_sustituto» con el parche 132; «pendiente» sin él, como antes)
+  const r = await sb.from('cambios_servicio').insert(baja!=null ? Object.assign({ fiab_baja:true, fiab_pct:baja }, fila) : fila).select('id,estado');
+  if(r.error && baja!=null && /fiab_/i.test(r.error.message||'')){ showToast('Con la fiabilidad baja todavía no se puede pedir: falta ejecutar el parche SQL 132.'); return; }
+  if(r.error){ showToast('No se pudo enviar: '+r.error.message); return; }
+  const est = r.data && r.data[0] && r.data[0].estado;
+  showToast(est==='espera_sustituto' ? 'Solicitud enviada. Primero la tiene que aceptar tu compañero y después tu Furry.' : 'Solicitud enviada. El Furry tiene que aprobarla.');
   await renderAlumnoServicios();
+}
+// El compañero responde: acepta (pasa al Furry) o no puede (se acaba ahí)
+async function responderCambio(id, acepta){
+  let motivo = null;
+  if(acepta){ if(!await confirmarApp('¿Aceptas hacer este servicio?\n\nDespués lo tiene que aprobar el Furry. Si lo aprueba, el servicio pasa a ser tuyo y tu compañero te deberá uno.', { si:'Acepto' })) return; }
+  else { motivo = await preguntarApp('¿Por qué no puedes? (opcional: lo verá tu compañero)', '', { si:'No puedo', peligro:true }); if(motivo===null) return; }
+  const { data, error } = await sb.rpc('responder_cambio_servicio', { p_cambio_id:id, p_acepta:!!acepta, p_motivo:(motivo||'').trim() || null });
+  if(error){ showToast('No se pudo: ' + (/responder_cambio_servicio|could not find|schema cache/i.test(error.message||'') ? 'falta ejecutar el parche SQL 132.' : error.message)); return; }
+  showToast(data==='pendiente' ? '👍 Aceptado. Ahora lo tiene que aprobar el Furry.' : data==='rechazado_sustituto' ? 'Hecho: tu compañero verá que no puedes.' : 'Esa solicitud ya estaba respondida o la ha resuelto el Furry.');
+  visperaPintar(true);
+  if(currentModule==='servicios') await renderAlumnoServicios();
 }
 
 /* ---- Servicios personalizados (parche SQL 107): el Furry escribe el nombre, elige el color y las siglas salen solas.
@@ -15453,7 +15589,7 @@ async function renderAdminServicios(){
     seguro(sb.from('estimaciones').select('*').eq('compania', c).in('estado', ['pendiente','aceptada']).order('creado_en',{ascending:false})),
     seguro(sb.from('cambios_servicio')
       .select('*, servicios(fecha,tipo,turno,codigo), solicitante:personas!cambios_servicio_solicitante_id_fkey(nombre,apellidos), sustituto:personas!cambios_servicio_sustituto_id_fkey(nombre,apellidos)')
-      .eq('compania', c).eq('estado','pendiente').order('creado_en')),
+      .eq('compania', c).in('estado', ['pendiente','espera_sustituto']).order('creado_en')),
     fetchPuenteCfg(c), // cómo se trata cada puente (antes se pedía después, en otra vuelta)
     pServPers
   ]);
@@ -15547,17 +15683,20 @@ async function renderAdminServicios(){
 
   const pendientes = resCamb.data; // ya pedidas arriba, junto con lo demás
   window._servCambiosPend = pendientes || [];
-  document.getElementById('admin-cambios-pendientes').innerHTML = (pendientes&&pendientes.length) ? pendientes.map(p=>`
-    <div class="servicio-card">
+  const nomCf = x => x ? escHtml(x.apellidos)+', '+escHtml(x.nombre) : '(persona borrada)';
+  document.getElementById('admin-cambios-pendientes').innerHTML = (pendientes&&pendientes.length) ? pendientes.map(p=>{ const espera = p.estado==='espera_sustituto'; return `
+    <div class="servicio-card${p.fiab_baja ? ' cambio-fiab' : ''}${espera ? ' cambio-espera' : ''}">
       <div class="titulo">${p.servicios?escHtml(servicioLabel(p.servicios)):'(servicio eliminado)'} ${p.servicios?'— '+fmtFecha(p.servicios.fecha):''}</div>
-      <div class="meta">${escHtml(p.solicitante.apellidos)}, ${escHtml(p.solicitante.nombre)} → ${escHtml(p.sustituto.apellidos)}, ${escHtml(p.sustituto.nombre)}</div>
+      <div class="meta">${nomCf(p.solicitante)} → ${nomCf(p.sustituto)}</div>
+      ${espera ? `<div class="meta cambio-est espera">⏳ Esperando a que ${nomCf(p.sustituto)} lo acepte</div>` : (p.sustituto_respuesta_en ? `<div class="meta cambio-est ok">👍 ${nomCf(p.sustituto)} lo ha aceptado</div>` : '')}
+      ${p.fiab_baja ? `<div class="meta cambio-est fiab">⚠️ ${nomCf(p.solicitante)} tiene la fiabilidad baja (${p.fiab_pct!=null ? escHtml(String(p.fiab_pct))+' %' : '?'}; mínimo ${FIAB_UMBRAL} %) y lo pide de todas formas. Decides tú.</div>` : ''}
       <div class="meta">Motivo: ${escHtml(p.motivo)}</div>
       <div style="display:flex;gap:8px;margin-top:8px;">
-        <button class="small-btn" onclick="aprobarCambio(${p.id})">✅ Aprobar</button>
+        ${espera ? '' : `<button class="small-btn" onclick="aprobarCambio(${p.id})">✅ Aprobar</button>`}
         <button class="small-btn danger" onclick="rechazarCambio(${p.id})">❌ Rechazar</button>
       </div>
-    </div>`).join('') : '<div class="small-note">Sin solicitudes pendientes.</div>';
-  bandejaActualizar('cambios', pendientes || []);
+    </div>`; }).join('') : '<div class="small-note">Sin solicitudes pendientes.</div>';
+  bandejaActualizar('cambios', (pendientes || []).filter(p=>p.estado==='pendiente')); // el numerito: solo las que ya puedes aprobar
   cargarDudasAdmin();
 
   const pendD = window._servDeudasPend || [], saldD = todasDeudas.filter(d=>d.saldada);
