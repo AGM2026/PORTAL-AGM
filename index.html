@@ -1170,6 +1170,8 @@ table.roster.roster-totales thead th{font-size:.68rem;}
   .masthead .mh-nombre .sub{font-size:.72rem;margin-top:1px;}
   .masthead .mh-acts{align-self:center !important;flex-wrap:nowrap !important;}
   #screen-alumno .masthead .mh-botones .logout:not(.cfg-btn),#screen-admin .masthead .mh-botones .logout:not(.cfg-btn){display:none;}
+  /* Superadmin: la etiqueta «MODO SUPERADMIN» y «Salir» no caben en el móvil (se montaban encima del nombre). Salir está en ⚙️ */
+  #screen-superadmin #super-modo,#screen-superadmin .masthead .mh-botones .logout:last-child{display:none !important;}
   .masthead .cfg-btn{width:42px;height:42px;padding:0 !important;border-radius:14px;font-size:1.1rem !important;display:inline-flex;align-items:center;justify-content:center;}
 }
 /* 📅 Semana plegada en una fila */
@@ -1258,6 +1260,58 @@ table.roster.roster-totales thead th{font-size:.68rem;}
 .module-btn .mb-ico svg{display:block;}
 [id$="-mod-comidas-btn"]{--ico:#8FC16E;} [id$="-mod-pernoctas-btn"]{--ico:#7FA8D6;} [id$="-mod-servicios-btn"]{--ico:#E0B84A;}
 [id$="-mod-personal-btn"]{--ico:#C39BE0;} [id$="-mod-arrestados-btn"]{--ico:#E57373;}
+#super-mod-app-btn{--ico:#6FC3B8;} #super-mod-registros-btn{--ico:#E0B84A;} #super-mod-tiempo-btn{--ico:#7FA8D6;}
+.mb-corto{display:none;}
+@media(max-width:760px){ .mb-largo{display:none;} .mb-corto{display:inline;} }
+/* 🔎 Registro del cuartel y de mandos: qué y a quién primero */
+.lr-fila{display:block;padding:9px 2px;}
+.lr-l1{display:flex;align-items:flex-start;gap:6px;line-height:1.3;}
+.lr-l1 b{flex:1;min-width:0;}
+.lr-quien{color:var(--dorado,#D4A72C);}
+.lr-contactar .lr-l1 b{color:var(--ink);}
+.lr-nuevo{color:#d93025;font-weight:900;}
+.lr-borrar{padding:1px 8px !important;flex:0 0 auto;}
+.lr-l2{font-size:.84rem;margin-top:2px;}
+.lr-l3{font-size:.72rem;color:var(--ink-soft);margin-top:2px;}
+/* 📈 Monitor de uso (superadmin): como el Administrador de tareas */
+.mon-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-bottom:10px;}
+.mon-vivo{font-weight:800;font-size:.84rem;color:var(--ink-soft);}
+.mon-punto{display:inline-block;width:9px;height:9px;border-radius:50%;background:#7A7F72;margin-right:7px;vertical-align:0;}
+.mon-vivo.on{color:#6FCF73;}
+.mon-vivo.on .mon-punto{background:#5BD06A;animation:monlat 1.8s infinite;}
+@keyframes monlat{0%{box-shadow:0 0 0 0 rgba(91,208,106,.6);}70%{box-shadow:0 0 0 8px rgba(91,208,106,0);}100%{box-shadow:0 0 0 0 rgba(91,208,106,0);}}
+.mon-margen{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px;background:var(--paper-alt);}
+.mon-margen .mm-t{font-weight:700;}
+.mon-barra{height:9px;border-radius:999px;background:color-mix(in srgb,var(--ink-soft) 20%,transparent);overflow:hidden;margin-top:8px;}
+.mon-barra > i{display:block;height:100%;border-radius:999px;background:var(--mc,#5BD06A);transition:width .5s ease;}
+.mon-layout{display:grid;grid-template-columns:minmax(210px,270px) minmax(0,1fr);gap:12px;align-items:start;}
+.mon-lista{display:flex;flex-direction:column;gap:7px;}
+.mon-tar{display:grid;grid-template-columns:minmax(0,1fr) 66px;align-items:center;gap:2px 8px;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-left:4px solid var(--mc);border-radius:12px;padding:8px 10px;cursor:pointer;}
+.mon-tar.on{background:color-mix(in srgb,var(--mc) 15%,var(--card));border-color:var(--mc);}
+.mon-tar .mt-t{grid-column:1/-1;font-size:.74rem;color:var(--ink-soft);font-weight:700;line-height:1.2;}
+.mon-tar .mt-v{font-size:1.3rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15;}
+.mon-tar .mt-v small{font-size:.7rem;color:var(--ink-soft);font-weight:600;}
+.mon-tar svg{width:66px;height:26px;display:block;}
+.mon-graf{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px 12px;min-width:0;}
+.mon-graf canvas{width:100%;height:230px;display:block;}
+.mon-graf .mg-t{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:800;margin-bottom:6px;}
+.mon-graf .mg-t small{color:var(--ink-soft);font-weight:600;font-size:.76rem;}
+.mon-limites{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:12px;}
+.mon-lim{border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:var(--card);}
+.mon-lim .ml-t{font-size:.76rem;font-weight:700;color:var(--ink-soft);}
+.mon-lim .ml-v{font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px;}
+.mon-mini{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.8rem;color:var(--ink-soft);margin-top:8px;}
+.mon-mini b{color:var(--ink);}
+.mon-hist canvas{height:190px;}
+.mon-ley{display:flex;gap:14px;flex-wrap:wrap;font-size:.76rem;color:var(--ink-soft);margin-top:6px;}
+.mon-ley i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;}
+.mon-expl ul{margin:6px 0;padding-left:20px;} .mon-expl li{margin:4px 0;} .mon-expl p{margin:6px 0;}
+@media(max-width:760px){
+  .mon-layout{grid-template-columns:1fr;}
+  .mon-lista{display:grid;grid-template-columns:1fr 1fr;}
+  .mon-tar{grid-template-columns:1fr;} .mon-tar svg{width:100%;}
+  .mon-graf canvas{height:200px;}
+}
 .module-btn .mb-ico{color:var(--ico,currentColor);}
 .module-btn.active .mb-ico{color:inherit;}
 .module-btn{position:relative;}
@@ -1325,6 +1379,17 @@ table.roster.roster-totales thead th{font-size:.68rem;}
 .fiab-modo{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:0 0 10px;font-size:.8rem;font-weight:700;color:var(--ink-soft);}
 .fiab-modo .semanas-toggle{max-width:260px;margin:0;}
 .conf-mini{display:inline-block;margin-left:4px;padding:1px 7px;border:1.5px solid;border-radius:999px;font-size:.72rem;font-weight:800;white-space:nowrap;font-family:inherit;}
+/* En la celda «Sección» de las tablas de totales: debajo del número, todas con el mismo ancho y la misma separación */
+.roster .name-cell .sec-nom{display:block;line-height:1.25;}
+.roster .name-cell .conf-mini{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;max-width:10.5em;min-width:0;box-sizing:border-box;margin:6px 0 0;padding:2px 6px;font-variant-numeric:tabular-nums;overflow:hidden;}
+@media(max-width:760px){ .roster .name-cell .conf-mini{font-size:.66rem;padding:2px 4px;gap:2px;letter-spacing:-.01em;} .roster .name-cell .conf-mini .cm-ico{display:none;} }
+.pernocta-badge.casa{font-size:1.05rem;line-height:1;padding-left:8px;padding-right:8px;}
+/* ✏️ Lápiz de editar: arriba a la izquierda de la tabla de cada sección */
+.sec-cab{display:flex;align-items:center;gap:8px;}
+.sec-lapiz{flex:0 0 auto;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;border:1.5px solid var(--dorado,#D4A72C);background:color-mix(in srgb,var(--dorado,#D4A72C) 14%,transparent);color:var(--dorado,#D4A72C);cursor:pointer;padding:0;}
+.sec-lapiz svg{width:17px;height:17px;}
+.sec-lapiz:hover{background:color-mix(in srgb,var(--dorado,#D4A72C) 26%,transparent);}
+.sec-lapiz.on{background:#3D8B37;border-color:#3D8B37;color:#fff;}
 .pe-cia-fiab{margin-left:0;font-size:1rem;}
 .fiab-podio{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;gap:6px;max-width:460px;margin:8px auto 10px;text-align:center;}
 .fp-col .fp-nom{font-size:.72rem;line-height:1.25;min-height:2.5em;display:flex;align-items:flex-end;justify-content:center;}
@@ -1778,7 +1843,7 @@ aplicarTema();
         <div id="alumno-jefe-contenido"></div>
       </div>
       <div class="caja-panel hidden" data-caja="alumno|secpct">
-        <div class="caja-panel-cab"><b>📊 Tu sección esta semana</b><button type="button" class="small-btn" onclick="abrirCaja('alumno','secpct')">Cerrar ✕</button></div>
+        <div class="caja-panel-cab"><b id="secpct-tit">📊 Tu sección esta semana</b><button type="button" class="small-btn" onclick="abrirCaja('alumno','secpct')">Cerrar ✕</button></div>
         <div class="sec-sem-slot sec-sem-caja" data-mod="comidas"></div>
         <div class="sec-sem-slot sec-sem-caja" data-mod="pernoctas"></div>
         <div id="jefe-faltan"></div>
@@ -2110,6 +2175,7 @@ aplicarTema();
       <div class="mh-acts"><div class="modo-badge" id="super-modo"><span class="modo-chip super">👑 MODO SUPERADMIN</span></div><div class="mh-botones"><button class="logout cfg-btn" onclick="toggleConfig()" title="Configuración" aria-label="Configuración">⚙️</button><button class="logout" onclick="volverDeSuperadmin()">◀ Volver</button><button class="logout" onclick="doLogout()">Salir</button></div></div>
       <div id="super-config" class="config-panel hidden"></div>
     </div>
+    <div class="module-switch" id="super-ventanas"><button class="module-btn" id="super-mod-personal-btn" onclick="setSuperVentana('personal')"><span class="mb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.6" fill="currentColor" opacity=".28"/><path d="M2.5 20v-1.3a4.7 4.7 0 0 1 4.7-4.7h3.6a4.7 4.7 0 0 1 4.7 4.7V20z" fill="currentColor" opacity=".28"/><circle cx="9" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 20v-1.3a4.7 4.7 0 0 1 4.7-4.7h3.6a4.7 4.7 0 0 1 4.7 4.7V20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.2 4.6a3.6 3.6 0 0 1 0 6.9M18.6 14.3a4.7 4.7 0 0 1 2.9 4.4V20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="mb-t">Personal</span></button><button class="module-btn" id="super-mod-app-btn" onclick="setSuperVentana('app')"><span class="mb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="12.5" width="4" height="7.5" rx="1.2" fill="currentColor" opacity=".28"/><rect x="10" y="8.5" width="4" height="11.5" rx="1.2" fill="currentColor" opacity=".28"/><rect x="16" y="4.5" width="4" height="15.5" rx="1.2" fill="currentColor" opacity=".28"/><path d="M2.5 21h19M4 20v-7.5h4V20M10 20V8.5h4V20M16 20V4.5h4V20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="mb-t">APP</span></button><button class="module-btn" id="super-mod-registros-btn" onclick="setSuperVentana('registros')"><span class="mb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4" width="15" height="17.5" rx="2.2" fill="currentColor" opacity=".28"/><rect x="4.5" y="4" width="15" height="17.5" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 2.6h6v3H9zM8.3 10.5h7.4M8.3 14h7.4M8.3 17.5h4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="mb-t">Registros</span></button><button class="module-btn" id="super-mod-tiempo-btn" onclick="setSuperVentana('tiempo')" title="Gestión del tiempo"><span class="mb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.4" fill="currentColor" opacity=".28"/><rect x="3" y="5" width="18" height="16" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 10h18M8 2.8v4.2M16 2.8v4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7.5 13.6h2M11 13.6h2M14.5 13.6h2M7.5 17.2h2M11 17.2h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="mb-t"><span class="mb-largo">Gestión del tiempo</span><span class="mb-corto">Tiempo</span></span></button></div>
     <div id="superadmin-body"></div>
   </div>
 
@@ -2170,7 +2236,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // texto distinto al anterior) junto a él en el repo. La app comprueba ese
 // archivo cada 2 minutos y, si cambió, recarga la página sola — así nadie
 // se queda usando una versión vieja sin darse cuenta.
-const APP_VERSION = "2026-12-06T15:51:57";
+const APP_VERSION = "2026-12-06T17:00:45";
 document.querySelectorAll('.ver-tag').forEach(e=>{ e.textContent = 'v'+APP_VERSION; }); // la versión se ve pequeña, arriba a la derecha de la cabecera
 // Devuelve true si hay versión nueva (y en ese caso recarga la página).
 let _verTs = 0;
@@ -2264,7 +2330,16 @@ async function toggleServiciosVisible(checked){
 }
 let weekIndex = 0;
 let ACTIVE_WEEK = WEEKS[0];
-function setActiveWeek(idx){ weekIndex = idx; ACTIVE_WEEK = WEEKS[idx]; guardarEstado(); }
+function setActiveWeek(idx){ if(WEEKS[idx] && WEEKS[idx]!==ACTIVE_WEEK) cerrarCajasSemana(); weekIndex = idx; ACTIVE_WEEK = WEEKS[idx]; guardarEstado(); }
+// Las cajas abiertas enseñan datos de UNA semana: al cambiar de semana se cierran todas (menos las del superadmin, que no van por semanas)
+function cerrarCajasSemana(){
+  try{
+    Object.keys(CAJAS_ABIERTA).forEach(g=>{ if(g!=='super') CAJAS_ABIERTA[g] = null; });
+    document.querySelectorAll('.caja.on[data-caja]').forEach(el=>{ if(!el.dataset.caja.startsWith('super|')) el.classList.remove('on'); });
+    document.querySelectorAll('.caja-panel[data-caja]:not(.hidden)').forEach(el=>{ if(!el.dataset.caja.startsWith('super|')) el.classList.add('hidden'); });
+    try{ blqPosPaneles(); }catch(_){}
+  }catch(e){}
+}
 let CORTES_ESPECIALES = {}; // semana_inicio -> { ambos, comidas, pernoctas } (timestamp ISO de cada corte especial)
 async function fetchCortesEspeciales(compania){
   let { data, error } = await sb.from('cortes_especiales').select('semana_inicio,corte_en,modulo').eq('compania', compania);
@@ -3087,6 +3162,35 @@ function novedadesAdminItems(){
    En ⚙️ → «Ver actualizaciones» se puede elegir cuál ver. Los alumnos ven lo suyo; los Furrys y el superadmin, lo suyo y (plegado) lo de los alumnos.
    especial:true la marca con una estrella. Al entrar, se enseña SOLO la última, una vez por cuenta. ---- */
 const ACTUALIZACIONES = [
+  { id:'2026-12-06-cambios', fecha:'2026-12-06T18:00', titulo:'Lavado de cara, más rapidez y superadmin en ventanas', especial:false,
+    alumno: null, // solo para Furrys y superadmin
+    furry: ()=>[
+      { ico:'🎨', t:'Lavado de cara', abierto:true, puntos:[
+        'Nuevo emblema de la AGM en la cabecera, el icono de la app y los correos, a más calidad.',
+        'Casillas de la tabla de comidas más grandes y fáciles de tocar, iconos nuevos en las cajas y cabecera del móvil en una sola línea.',
+        'El cambio del cierre de la semana está ahora debajo de la tarjeta de la semana («Cambiar el cierre»), y los ajustes rápidos (⚙️) tienen todos el mismo tamaño, con la versión y «Cerrar sesión» al pie.' ] },
+      { ico:'🛏️', t:'Pernoctas', puntos:[
+        'Al lado de cada día sale su fecha (p. ej. «Vie 4/12»).',
+        'Cada uno ve dónde dijo que dormía aunque el plazo esté cerrado.' ] },
+      { ico:'🏖️', t:'Semanas de vacaciones', puntos:[
+        'El antiguo «Ocultar esta semana a los alumnos» pasa a ser «Semana de vacaciones»: los alumnos la siguen viendo, pero no cuenta para la fiabilidad.' ] },
+      { ico:'⚡', t:'Más rápida', puntos:[
+        'Comidas, Pernoctas, Servicios y tu panel piden menos cosas a la base de datos y cargan antes.' ] },
+      { ico:'👑', t:'Superadmin', puntos:[
+        'El panel de superadmin se ordena en cuatro ventanas, como las pestañas: Personal, APP, Registros y Gestión del tiempo.',
+        'Nueva caja «Uso en directo» (en APP): personas conectadas, conexiones a la base de datos, consultas por segundo, RAM y procesador del servidor, y lo cerca que está cada límite (líneas de puntos en las gráficas), en directo y del último día, semana o mes. Hace falta el parche SQL 130 y la función «metricas-servidor».' ] },
+      { ico:'✏️', t:'Editar secciones con el lápiz', puntos:[
+        'Ya no hay caja «Editar»: toca el número de la sección (p. ej. «111») y, en su tabla, el lápiz ✏️ de arriba a la izquierda. Para terminar, toca ✓. Igual en Comidas y en Pernoctas.',
+        'Los porcentajes de confirmados de cada sección y del total salen todos alineados y dentro de su casilla.',
+        'Solo se despliega una sección a la vez: al tocar otra, se cierra la anterior.' ] },
+      { ico:'🏠', t:'Pernoctas: casa en vez de X', puntos:[
+        'En la app, quien duerme fuera sale con una casa 🏠 en vez de una X (en el Excel sigue saliendo X).' ] },
+      { ico:'📞', t:'Registro del cuartel y de mandos (superadmin)', puntos:[
+        'Cada movimiento empieza por lo importante: qué se hizo y A QUIÉN (p. ej. «📞 Contacta a Apellidos, Nombre (Sec. 111)»), debajo quién lo pidió y desde dónde, y en pequeño la fecha, la IP y el dispositivo. Nuevo buscador.',
+        'Los avisos al móvil dicen a quién se ha contactado, y avisan también de las descargas (PDF y Excel) y de los pases y permisos que apunta o finaliza el cuartel. Hace falta el parche SQL 131.' ] },
+      { ico:'📊', t:'Tu sección (jefe de clase)', puntos:[
+        'Al cambiar de semana se cierran las cajas abiertas, y la lista de «Quién falta por confirmar» va siempre con la misma semana que los porcentajes.' ] }
+    ] },
   { id:'2026-11-19-personal', fecha:'2026-11-19T18:00', titulo:'Pestaña Personal y arrestos con autorización', especial:true,
     alumno: ()=>[
       { ico:'👤', t:'Nueva pestaña Personal', abierto:true, puntos:[
@@ -6546,6 +6650,9 @@ async function secSemanaPintar(base){
   document.querySelectorAll('.sec-sem-slot').forEach(el=>{ const m = el.dataset.mod==='pernoctas' ? 'pernoctas' : 'comidas', o = v[m], c2 = fiabColor(o.pct);
     el.innerHTML = `<span class="sec-sem-pill" style="color:${c2};border-color:${c2};">${m==='pernoctas' ? '🛏️' : '🍽️'} ${o.pct} %</span> <span>ha confirmado ${m==='pernoctas' ? 'las pernoctas' : 'las comidas'} · ${o.n} de ${v.total}${v.total-o.n ? ` · faltan <b>${v.total-o.n}</b>` : ' ✅'}</span>`; });
   { const t = document.getElementById('caja-secpct-sub'); if(t) t.textContent = `🍽️ ${v.comidas.pct} % · 🛏️ ${v.pernoctas.pct} % han confirmado`; }
+  { const w = WEEKS.find(x=>x.key===(base || ACTIVE_WEEK.key)), t = document.getElementById('secpct-tit');
+    if(t && w) t.textContent = `📊 Tu sección · semana del viernes ${fmt(w.days[0])}`; }
+  { const pan = document.querySelector('.caja-panel[data-caja="alumno|secpct"]'); if(pan && !pan.classList.contains('hidden')) jefeFaltanPintar(); } // la lista de quién falta, de la misma semana
 }
 function alFiabHtml(f, m){
   const o = f && (m ? f[m] : null), t = m ? (o && o.total ? { pct:Math.round(100*o.ok/o.total), ok:o.ok, total:o.total } : null) : alFiabTotal(f);
@@ -6701,11 +6808,13 @@ function confBloqueoLuego(){ try{ localStorage.setItem('conf_bloq_'+ACTIVE_WEEK.
 // Jefe de clase: quién de la sección falta por confirmar esa semana, y el registro de quién lo usa
 async function jefeFaltanPintar(){
   const el = document.getElementById('jefe-faltan'); if(!el || !JEFE_DATOS) return;
-  const D = JEFE_DATOS, gente = D.people.some(x=>'auth_user_id' in x) ? D.people.filter(x=>x.auth_user_id || (CURRENT.persona && x.id===CURRENT.persona.id)) : D.people, ids = gente.map(p=>p.id), kC = D.week.key, kP = PERNOCTA_SEMANAS_INCLUIDAS[kC] || kC;
+  // La semana que se está viendo (la misma que los % de arriba), no la de la última vez que se pintó la tabla de comidas
+  const D = JEFE_DATOS, gente = D.people.some(x=>'auth_user_id' in x) ? D.people.filter(x=>x.auth_user_id || (CURRENT.persona && x.id===CURRENT.persona.id)) : D.people, ids = gente.map(p=>p.id), kC = ACTIVE_WEEK.key, kP = PERNOCTA_SEMANAS_INCLUIDAS[kC] || kC;
   try{
     const [a, b] = await Promise.all([ sb.from('confirmaciones').select('persona_id,confirmado').in('persona_id', ids).eq('semana_inicio', kC), sb.from('confirmaciones_pernocta').select('persona_id,confirmado').in('persona_id', ids).eq('semana_inicio', kP) ]);
     const okC = new Set((a.data||[]).filter(r=>r.confirmado).map(r=>r.persona_id)), okP = new Set((b.data||[]).filter(r=>r.confirmado).map(r=>r.persona_id));
     const nom = p => escHtml(p.apellidos+', '+p.nombre), fC = gente.filter(p=>!okC.has(p.id)), fP = gente.filter(p=>!okP.has(p.id));
+    if(kC !== ACTIVE_WEEK.key) return; // mientras se pedía, se ha cambiado de semana
     el.innerHTML = `<details class="jf-lista" open><summary><span>⏳</span><span>Quién falta por confirmar (${new Set([...fC, ...fP]).size})</span><span class="jf-flecha">›</span></summary><div class="jf-cuerpo">
       <div class="jf-sep">🍽️ Comidas (${fC.length})</div>${fC.length ? '<div class="jf-nombres">'+fC.map(p=>'<div>'+nom(p)+'</div>').join('')+'</div>' : '<div class="jf-vacio">✅ Todos.</div>'}
       <div class="jf-sep">🛏️ Pernoctas (${fP.length})</div>${fP.length ? '<div class="jf-nombres">'+fP.map(p=>'<div>'+nom(p)+'</div>').join('')+'</div>' : '<div class="jf-vacio">✅ Todos.</div>'}
@@ -7627,47 +7736,333 @@ async function renderSuperadmin(){
         <div style="margin:8px 0;"><button class="small-btn" onclick="abrirVerComoCuartel()">👁 Ver como servicio de cuartel…</button></div>
         ${cuartelHtml}
       </div>`;
-  if(PUENTE_EDIT) CAJAS_ABIERTA.super = 'puentes';
-  else if(CAJAS_ABIERTA.super===undefined && nSol>0) CAJAS_ABIERTA.super = 'solicitudes';
-  document.getElementById('superadmin-body').innerHTML = `
-    <div id="super-esquema"></div>
-    <div class="admin-panel">
+  const cajas = [
+    // 👥 Personal
+    { v:'personal', id:'solicitudes', icono:'👤', titulo:'Solicitudes de Furry', sub: nSol ? 'Pendientes de aprobar' : 'Ninguna pendiente', badge:(nSol||''), tituloPanel:'Solicitudes de Furry', cuerpo:filaSolicitudes },
+    { v:'personal', id:'personal', icono:'👥', titulo:'Gestión del personal', sub:'Externados y viernes libres', alAbrir:'cargarGestionPersonal()', cuerpo:gestionPersonalHtml() },
+    { v:'personal', id:'arrestados', icono:'🚨', titulo:'Arrestados (mandos y cuartel)', sub: PERSONAL_CFG.arrPestana ? 'En pestaña propia' : 'Dentro de Personal', tituloPanel:'Dónde ven los arrestados los mandos y el cuartel', alAbrir:'arrPestanaSuperCargar()', cuerpo:arrPestanaSuperHtml() },
+    { v:'personal', id:'cuartel', icono:'🪖', titulo:'Servicio de cuartel', sub:'Cuentas, conexiones y accesos', tituloPanel:'Servicio de cuartel (cuentas, conexiones y accesos)', cuerpo:filaCuartel },
+    { v:'personal', id:'mensajes', icono:'💬', titulo:'Mensajes de usuarios', sub: nMsg ? `${nMsg} sin leer` : 'Ninguno nuevo', badge:(nMsg||''), tituloPanel:'Mensajes que te envían desde la app', alAbrir:'cargarMensajesSuper()', cuerpo:'<div id="super-mensajes-cont"><p class="small-note">Cargando…</p></div>' },
+    // 📊 APP (estadísticas y estado de la app)
+    { v:'app', id:'monitor', icono:'📈', titulo:'Uso en directo', sub:'Conexiones, carga y límites', tituloPanel:'Uso de la app en directo', alAbrir:'monitorIniciar()', cuerpo:'<div id="mon-cont"></div>' },
+    { v:'app', id:'conectados', icono:'🟢', titulo:'Personas conectadas', sub:'Ahora y en 24 horas', tituloPanel:'Personas conectadas', alAbrir:'cargarConectadosSuper()', cuerpo:'<div id="super-conectados-cont"><p class="small-note">Cargando…</p></div>' },
+    { v:'app', id:'salud', icono:'🩺', titulo:'Salud de la app', sub:'Errores, parches y notificaciones', tituloPanel:'Salud de la app', alAbrir:'cargarSaludSuper()', cuerpo:'<div id="super-salud-cont"><p class="small-note">Cargando…</p></div>' },
+    { v:'app', id:'ayuda', icono:'🆘', titulo:'Peticiones de ayuda', sub: nAyudaS ? `${nAyudaS} sin atender` : 'De todas las compañías', badge:(nAyudaS||''), tituloPanel:'Peticiones de ayuda', alAbrir:'cargarAyudaFurry()', cuerpo:'<div id="super-ayuda-cont"><p class="small-note">Cargando…</p></div>' },
+    { v:'app', id:'sugerencias', icono:'💡', titulo:'Sugerencias', sub: nSug ? `${nSug} sin leer` : 'Ideas de los usuarios', badge:(nSug||''), tituloPanel:'Sugerencias para la app', alAbrir:'cargarSugerenciasSuper()', cuerpo:'<div id="super-sugerencias-cont"><p class="small-note">Cargando…</p></div>' },
+    { v:'app', id:'navidad', icono:'🎄', titulo:'Modo Navidad', sub: NAVIDAD_GLOBAL ? 'Activado' : 'Desactivado', tituloPanel:'Modo Navidad para todo el portal', alAbrir:'navidadCargar(true)', cuerpo:navidadSuperHtml() },
+    // 🗂️ Registros
+    { v:'registros', id:'cuartel-log', icono:'🔎', titulo:'Registro del cuartel', sub: nLog ? `${nLog} movimiento${nLog===1?'':'s'} nuevo${nLog===1?'':'s'}` : 'Quién entra, a quién contacta y qué descarga', badge:(nLog||''), tituloPanel:'Registro del servicio de cuartel (solo lo ves tú)', alAbrir:"cargarCuartelEventosSuper(true,'cuartel')", cuerpo:'<div id="super-cuartel-log-cont"><p class="small-note">Cargando…</p></div>' },
+    { v:'registros', id:'mandos-log', icono:'🎖️', titulo:'Registro de mandos', sub: nMandosLog ? `${nMandosLog} movimiento${nMandosLog===1?'':'s'} nuevo${nMandosLog===1?'':'s'}` : 'Capitán y comandantes: quién entra y qué hace', badge:(nMandosLog||''), tituloPanel:'Registro de mandos (solo lo ves tú)', alAbrir:"cargarCuartelEventosSuper(true,'mandos')",
+      cuerpo:`<div class="panel-row" style="flex-direction:column;align-items:stretch;"><div class="switch-label">Una cuenta de mandos por compañía<span class="sub2">Usuario mandos + número de compañía (p. ej. mandos11). Ven lo mismo que el servicio de cuartel y, en Servicios, pueden elegir la semana y ver el cuadrante. Sin límite de dispositivos. Solo tú puedes cambiar su contraseña.</span></div>${mandosHtml}</div>
+        <details class="caja-det" open><summary>🔎 Registro de movimientos</summary><div class="caja-sub-body"><div id="super-mandos-log-cont"><p class="small-note">Cargando…</p></div></div></details>` },
+    { v:'registros', id:'furry-log', icono:'🧾', titulo:'Registro del Furry', sub: nFurryLog ? `${nFurryLog} movimiento${nFurryLog===1?'':'s'} nuevo${nFurryLog===1?'':'s'}` : 'Excel, PDF y cambios importantes', badge:(nFurryLog||''), tituloPanel:'Registro del Furry (solo lo ves tú)', alAbrir:'cargarFurryEventosSuper(true)', cuerpo:'<div id="super-furry-log-cont"><p class="small-note">Cargando…</p></div>' },
+    { v:'registros', id:'historial', icono:'📜', titulo:'Historial de cambios', sub:'Comidas por compañía y sección', tituloPanel:'Historial de cambios', alAbrir:'cargarHistorialSuper()', cuerpo:'<div id="super-historial-cont"><p class="small-note">Cargando…</p></div>' },
+    { v:'registros', id:'passlog', icono:'🔑', titulo:'Cambios de contraseña', sub:'Quién y cuándo', tituloPanel:'Cambios de contraseña', alAbrir:'cargarLogPassword()', cuerpo:filaPassLog },
+    // 📅 Gestión del tiempo
+    { v:'tiempo', id:'puentes', icono:'🌉', titulo:'Puentes y festivos', sub:'Creador de puentes', cuerpo:puentesSuperHtml(puentes, errPuentes) },
+    { v:'tiempo', id:'maniobras', icono:'⛺', titulo:'Maniobras', sub:'De toda la academia', tituloPanel:'Maniobras de la academia', cuerpo:maniobrasPanelHtml('academia', maniAcad, errManiAcad) },
+    { v:'tiempo', id:'gs', icono:'🛡️', titulo:'Guardias de seguridad', sub:'Calendario de GS', tituloPanel:'Guardias de seguridad (calendario)', cuerpo:gsHtml },
+  ];
+  const arriba = `<div class="admin-panel">
       <div class="panel-row" style="flex-direction:column;align-items:stretch;">
         <div class="switch-label">📊 Registrados en la app<span class="sub2">Por compañía y en total. Esto solo lo ve el superadmin</span></div>
         ${totalesHtml}
       </div>
-    </div>` +
-    `<div class="admin-panel">${filaIrCompania}</div>` +
-    adminCajas('super', [
-      { id:'arrestados', icono:'🚨', titulo:'Arrestados (mandos y cuartel)', sub: PERSONAL_CFG.arrPestana ? 'En pestaña propia' : 'Dentro de Personal', tituloPanel:'Dónde ven los arrestados los mandos y el cuartel', alAbrir:'arrPestanaSuperCargar()', cuerpo:arrPestanaSuperHtml() },
-      { id:'navidad', icono:'🎄', titulo:'Modo Navidad', sub: NAVIDAD_GLOBAL ? 'Activado' : 'Desactivado', tituloPanel:'Modo Navidad para todo el portal', alAbrir:'navidadCargar(true)', cuerpo:navidadSuperHtml() },
-      { id:'solicitudes', icono:'👤', titulo:'Solicitudes de Furry', sub: nSol ? 'Pendientes de aprobar' : 'Ninguna pendiente', badge:(nSol||''), tituloPanel:'Solicitudes de Furry', cuerpo:filaSolicitudes },
-      { id:'puentes', icono:'🌉', titulo:'Puentes y festivos', sub:'Creador de puentes', cuerpo:puentesSuperHtml(puentes, errPuentes) },
-      { id:'maniobras', icono:'⛺', titulo:'Maniobras', sub:'De toda la academia', tituloPanel:'Maniobras de la academia', cuerpo:maniobrasPanelHtml('academia', maniAcad, errManiAcad) },
-      { id:'personal', icono:'👥', titulo:'Gestión del personal', sub:'Externados y viernes libres', alAbrir:'cargarGestionPersonal()', cuerpo:gestionPersonalHtml() },
-      { id:'gs', icono:'🛡️', titulo:'Guardias de seguridad', sub:'Calendario de GS', tituloPanel:'Guardias de seguridad (calendario)', cuerpo:gsHtml },
-      { id:'cuartel', icono:'🪖', titulo:'Servicio de cuartel', sub:'Cuentas, conexiones y accesos', tituloPanel:'Servicio de cuartel (cuentas, conexiones y accesos)', cuerpo:filaCuartel },
-      { id:'mensajes', icono:'💬', titulo:'Mensajes de usuarios', sub: nMsg ? `${nMsg} sin leer` : 'Ninguno nuevo', badge:(nMsg||''), tituloPanel:'Mensajes que te envían desde la app', alAbrir:'cargarMensajesSuper()', cuerpo:'<div id="super-mensajes-cont"><p class="small-note">Cargando…</p></div>' },
-      { id:'ayuda', icono:'🆘', titulo:'Peticiones de ayuda', sub: nAyudaS ? `${nAyudaS} sin atender` : 'De todas las compañías', badge:(nAyudaS||''), tituloPanel:'Peticiones de ayuda', alAbrir:'cargarAyudaFurry()', cuerpo:'<div id="super-ayuda-cont"><p class="small-note">Cargando…</p></div>' },
-      { id:'sugerencias', icono:'💡', titulo:'Sugerencias', sub: nSug ? `${nSug} sin leer` : 'Ideas de los usuarios', badge:(nSug||''), tituloPanel:'Sugerencias para la app', alAbrir:'cargarSugerenciasSuper()', cuerpo:'<div id="super-sugerencias-cont"><p class="small-note">Cargando…</p></div>' },
-      { id:'cuartel-log', icono:'🔎', titulo:'Registro del cuartel', sub: nLog ? `${nLog} movimiento${nLog===1?'':'s'} nuevo${nLog===1?'':'s'}` : 'Quién entra, a quién contacta y qué descarga', badge:(nLog||''), tituloPanel:'Registro del servicio de cuartel (solo lo ves tú)', alAbrir:"cargarCuartelEventosSuper(true,'cuartel')", cuerpo:'<div id="super-cuartel-log-cont"><p class="small-note">Cargando…</p></div>' },
-      { id:'mandos-log', icono:'🎖️', titulo:'Registro de mandos', sub: nMandosLog ? `${nMandosLog} movimiento${nMandosLog===1?'':'s'} nuevo${nMandosLog===1?'':'s'}` : 'Capitán y comandantes: quién entra y qué hace', badge:(nMandosLog||''), tituloPanel:'Registro de mandos (solo lo ves tú)', alAbrir:"cargarCuartelEventosSuper(true,'mandos')",
-        cuerpo:`<div class="panel-row" style="flex-direction:column;align-items:stretch;"><div class="switch-label">Una cuenta de mandos por compañía<span class="sub2">Usuario mandos + número de compañía (p. ej. mandos11). Ven lo mismo que el servicio de cuartel y, en Servicios, pueden elegir la semana y ver el cuadrante. Sin límite de dispositivos. Solo tú puedes cambiar su contraseña.</span></div>${mandosHtml}</div>
-          <details class="caja-det" open><summary>🔎 Registro de movimientos</summary><div class="caja-sub-body"><div id="super-mandos-log-cont"><p class="small-note">Cargando…</p></div></div></details>` },
-      { id:'furry-log', icono:'🧾', titulo:'Registro del Furry', sub: nFurryLog ? `${nFurryLog} movimiento${nFurryLog===1?'':'s'} nuevo${nFurryLog===1?'':'s'}` : 'Excel, PDF y cambios importantes', badge:(nFurryLog||''), tituloPanel:'Registro del Furry (solo lo ves tú)', alAbrir:'cargarFurryEventosSuper(true)', cuerpo:'<div id="super-furry-log-cont"><p class="small-note">Cargando…</p></div>' },
-      { id:'registros', icono:'🗂️', titulo:'Registros', sub:'Conectados, historial, contraseñas y salud', tituloPanel:'Registros y salud de la app',
-        cuerpo: `<details class="caja-det" ontoggle="if(this.open) cargarConectadosSuper()"><summary>🟢 Personas conectadas</summary><div class="caja-sub-body"><div id="super-conectados-cont"><p class="small-note">Cargando…</p></div></div></details>`
-          + `<details class="caja-det" ontoggle="if(this.open) cargarHistorialSuper()"><summary>📜 Historial de cambios</summary><div class="caja-sub-body"><div id="super-historial-cont"><p class="small-note">Cargando…</p></div></div></details>`
-          + `<details class="caja-det" ontoggle="if(this.open) cargarLogPassword()"><summary>🔑 Cambios de contraseña</summary><div class="caja-sub-body">${filaPassLog}</div></details>`
-          + `<details class="caja-det" ontoggle="if(this.open) cargarSaludSuper()"><summary>🩺 Salud de la app</summary><div class="caja-sub-body"><div id="super-salud-cont"><p class="small-note">Cargando…</p></div></div></details>` },
-    ]);
+    </div><div class="admin-panel">${filaIrCompania}</div>`;
+  SUPER_ULT = { cajas, arriba };
+  if(PUENTE_EDIT){ SUPER_VENT = 'tiempo'; CAJAS_ABIERTA.super = 'puentes'; }
+  else if(CAJAS_ABIERTA.super===undefined && nSol>0){ SUPER_VENT = 'personal'; CAJAS_ABIERTA.super = 'solicitudes'; }
+  pintarSuperVentana();
+}
+/* ---- Ventanas del superadmin (como las pestañas de los demás): Personal · APP · Registros · Gestión del tiempo ----
+   Cambiar de ventana NO vuelve a pedir nada: se repinta con lo que ya se cargó. Se recuerda la última ventana y la caja abierta en cada una. */
+const SUPER_VENTANAS = ['personal','app','registros','tiempo'];
+let SUPER_VENT = (()=>{ try{ const v = localStorage.getItem('agm-super-ventana'); return SUPER_VENTANAS.includes(v) ? v : 'personal'; }catch(e){ return 'personal'; } })();
+let SUPER_ULT = null;
+const SUPER_CAJA_VENT = {}; // ventana -> caja que se dejó abierta
+// Qué vuelve a cargar cada caja si estaba abierta al repintar (la app no deja ejecutar texto como código)
+const SUPER_CARGAR = { personal:()=>cargarGestionPersonal(), arrestados:()=>arrPestanaSuperCargar(), monitor:()=>monitorIniciar(), conectados:()=>cargarConectadosSuper(), salud:()=>cargarSaludSuper(),
+  mensajes:()=>cargarMensajesSuper(), ayuda:()=>cargarAyudaFurry(), sugerencias:()=>cargarSugerenciasSuper(), navidad:()=>navidadCargar(true), historial:()=>cargarHistorialSuper(), passlog:()=>cargarLogPassword() };
+function setSuperVentana(v){
+  if(!SUPER_VENTANAS.includes(v)) return;
+  if(v===SUPER_VENT){ window.scrollTo({ top:0, behavior:'smooth' }); return; }
+  SUPER_CAJA_VENT[SUPER_VENT] = CAJAS_ABIERTA.super || null;
+  SUPER_VENT = v; try{ localStorage.setItem('agm-super-ventana', v); }catch(e){}
+  CAJAS_ABIERTA.super = SUPER_CAJA_VENT[v] || null;
+  pintarSuperVentana(); window.scrollTo({ top:0 });
+}
+function pintarSuperVentana(){
+  const body = document.getElementById('superadmin-body'); if(!body || !SUPER_ULT) return;
+  const v = SUPER_VENT, lista = SUPER_ULT.cajas.filter(c=>c.v===v);
+  if(CAJAS_ABIERTA.super && !lista.some(c=>c.id===CAJAS_ABIERTA.super)) CAJAS_ABIERTA.super = null;
+  SUPER_VENTANAS.forEach(k=>{ // botón activo y numerito con lo pendiente de cada ventana
+    const btn = document.getElementById('super-mod-'+k+'-btn'); if(!btn) return;
+    btn.classList.toggle('active', k===v);
+    const n = SUPER_ULT.cajas.filter(c=>c.v===k).reduce((a,c)=>a+(parseInt(c.badge,10)||0),0);
+    let bd = btn.querySelector('.mod-badge');
+    if(n && k!==v){ if(!bd){ bd = document.createElement('span'); bd.className = 'mod-badge'; btn.appendChild(bd); } bd.textContent = n>99 ? '99+' : n; }
+    else if(bd) bd.remove();
+  });
+  body.innerHTML = '<div id="super-esquema"></div>' + (v==='personal' ? SUPER_ULT.arriba : '') + adminCajas('super', lista);
   avisoEsquemaSuper();
-  const abierta = CAJAS_ABIERTA.super;
-  if(abierta==='cuartel-log') cargarCuartelEventosSuper(false, 'cuartel');
-  else if(abierta==='mandos-log') cargarCuartelEventosSuper(false, 'mandos');
-  else if(abierta==='furry-log') cargarFurryEventosSuper();
-  else if(abierta==='mensajes') cargarMensajesSuper();
-  else if(abierta==='personal') cargarGestionPersonal();
+  const ab = lista.find(c=>c.id===CAJAS_ABIERTA.super);
+  if(ab && ab.alAbrir){ // la caja que estaba abierta vuelve a cargar lo suyo (sin marcar como visto lo nuevo de los registros)
+    if(ab.id==='cuartel-log') cargarCuartelEventosSuper(false, 'cuartel');
+    else if(ab.id==='mandos-log') cargarCuartelEventosSuper(false, 'mandos');
+    else if(ab.id==='furry-log') cargarFurryEventosSuper();
+    else { const f = SUPER_CARGAR[ab.id]; if(f) try{ f(); }catch(e){} }
+  }
+}
+
+/* ================= 📈 USO EN DIRECTO (superadmin · parche SQL 130) =================
+   Como el Administrador de tareas de Windows: medidores a la izquierda y la gráfica grande del que elijas a la derecha.
+   Solo pide datos mientras la caja está abierta y la pantalla a la vista: una consulta pequeña cada 5 segundos. */
+const PLAN_LIMITES = { bd_bytes:500*1024*1024, tiempo_real:200, activos_30d:50000 }; // límites del plan GRATUITO de Supabase (si se cambia de plan, cambiar aquí)
+const MON_CADA_MS = 5000, MON_MAX = 120; // 120 muestras × 5 s = los últimos 10 minutos
+const MON = { muestras:[], timer:null, pausa:false, graf:'conectados', sinParche:false, error:null, hist:null, histHoras:24, histTs:0, histErr:null, ocupado:false,
+  srv:null, srvRaw:null, srvTs:0, srvErr:null, qpsRecord:null };
+const ROJO = '#E57373', NARANJA = '#E0B84A';
+const maxConex = f => f.max_conexiones ? f.max_conexiones - (f.reservadas||0) : null;
+// lim: líneas de puntos de cada gráfica (el límite, y el aviso del 85 % donde tiene sentido)
+const MON_MET = [
+  { k:'conectados', t:'Personas con la app abierta', ico:'👥', color:'#8FC16E', v:f=>f.conectados, sub:f=>f.conectados_24h!=null ? `${f.conectados_24h} en 24 h` : '',
+    lim:f=>f.registrados ? [{ v:f.registrados, txt:`todos los registrados (${f.registrados})`, color:'#8FC16E' }] : [] },
+  { k:'conexiones', t:'Conexiones a la base de datos', ico:'🔌', color:'#7FA8D6', v:f=>f.conexiones_bd, sub:f=>maxConex(f) ? `de ${maxConex(f)}` : '',
+    lim:f=>maxConex(f) ? [{ v:maxConex(f), txt:`máximo ${maxConex(f)}: si se llega, las peticiones fallan`, color:ROJO }, { v:Math.round(maxConex(f)*.85), txt:'85 %: cerca del límite', color:NARANJA }] : [] },
+  { k:'qps', t:'Consultas por segundo', ico:'⚡', color:'#E0B84A', v:f=>f.qps, sub:()=> MON.qpsRecord ? `récord ${monNum(MON.qpsRecord.v)}` : '',
+    lim:()=>MON.qpsRecord ? [{ v:MON.qpsRecord.v, txt:`récord: ${monNum(MON.qpsRecord.v)}/s (media de 5 min, ${MON.qpsRecord.cuando})`, color:NARANJA }] : [] },
+  { k:'activas', t:'Trabajando en este momento', ico:'⚙️', color:'#C39BE0', v:f=>f.conexiones_activas, sub:f=>f.esperando ? `${f.esperando} esperando` : (f.conexiones_api ? `de ${f.conexiones_api}` : ''),
+    lim:f=>f.conexiones_api ? [{ v:f.conexiones_api, txt:`${f.conexiones_api} conexiones de la app: si se llenan, las peticiones esperan`, color:ROJO }] : [] },
+  { k:'cpu', srv:true, t:'Procesador (CPU) del servidor', ico:'🖥️', color:'#6FC3B8', v:f=>f.cpu, unidad:' %', sub:f=>f.cpus ? `${f.cpus} núcleo${f.cpus>1?'s':''}` : '',
+    lim:()=>[{ v:100, txt:'100 %: al tope (todo va lento)', color:ROJO }, { v:80, txt:'80 %: va justo', color:NARANJA }] },
+  { k:'ram', srv:true, t:'Memoria RAM del servidor', ico:'🧠', color:'#E89A5C', v:f=>f.ram_mb, unidad:' MB', sub:f=>f.ram_total_mb ? `MB de ${monNum(f.ram_total_mb)}` : 'MB',
+    lim:f=>f.ram_total_mb ? [{ v:f.ram_total_mb, txt:`RAM total: ${monNum(f.ram_total_mb)} MB`, color:ROJO }, { v:f.ram_total_mb*.85, txt:'85 %: cerca del límite', color:NARANJA }] : [] },
+];
+// RAM, procesador y disco: los da la función del servidor «metricas-servidor» (con la clave secreta, que no está en la app). Como mucho una vez por minuto.
+async function monSrv(){
+  MON.srvTs = Date.now();
+  try{
+    const { data, error } = await sb.functions.invoke('metricas-servidor');
+    if(error || !data || data.error || data.mem_total==null){
+      let msg = (data && data.error) || '';
+      if(!msg && error){ const st = error.context && error.context.status; msg = st===404 ? 'falta instalar la función «metricas-servidor» en Supabase' : (error.message || String(error)); try{ const b = error.context && await error.context.json(); if(b && b.error) msg = b.error; }catch(_){} }
+      MON.srvErr = msg || 'sin datos'; return;
+    }
+    const prev = MON.srvRaw; MON.srvRaw = data;
+    let cpu = null;
+    if(prev && data.cpu_total!=null && prev.cpu_total!=null && data.cpu_total > prev.cpu_total) cpu = 100*(1 - (data.cpu_idle - prev.cpu_idle)/(data.cpu_total - prev.cpu_total));
+    else if(data.load1!=null && data.cpus) cpu = 100*data.load1/data.cpus; // primera vez: aproximado con la carga del último minuto
+    MON.srv = { cpu: cpu==null ? null : Math.max(0, Math.min(100, cpu)), cpus:data.cpus, ram_mb:(data.mem_total - data.mem_disponible)/1048576, ram_total_mb:data.mem_total/1048576,
+      disco_usado: data.disco_total!=null && data.disco_libre!=null ? data.disco_total - data.disco_libre : null, disco_total:data.disco_total,
+      swap_mb: data.swap_total ? (data.swap_total - (data.swap_libre||0))/1048576 : null };
+    MON.srvErr = null;
+  }catch(e){ MON.srvErr = (e && e.message) || String(e); }
+}
+const monNum = n => (n==null || isNaN(n)) ? '—' : (Math.abs(n) >= 100 ? Math.round(n) : Math.round(n*10)/10).toLocaleString('es-ES');
+const monMB = b => b==null ? '—' : (b/1048576 >= 100 ? Math.round(b/1048576) : Math.round(b/104857.6)/10).toLocaleString('es-ES') + ' MB';
+const monColor = p => p >= 85 ? '#E57373' : p >= 60 ? '#E0B84A' : '#5BD06A';
+function monitorIniciar(){
+  monEsqueleto(); monPintar(); monPintarHist();
+  if(!MON.timer) MON.timer = setInterval(monTick, MON_CADA_MS);
+  monTick(true);
+  if(!window._monResize){ window._monResize = true; let t; window.addEventListener('resize', ()=>{ clearTimeout(t); t = setTimeout(()=>{ if(MON.timer){ monPintar(); monPintarHist(); } }, 150); }); }
+}
+function monitorParar(){ if(MON.timer){ clearInterval(MON.timer); MON.timer = null; } }
+async function monTick(forzar){
+  const c = document.getElementById('mon-cont');
+  if(!c || c.closest('.hidden')){ monitorParar(); return; } // caja cerrada, otra ventana o fuera del superadmin: se deja de pedir
+  if(document.visibilityState==='hidden' || (MON.pausa && forzar!==true) || MON.ocupado) return;
+  MON.ocupado = true;
+  try{
+    let f = null;
+    const { data, error } = await sb.rpc('super_monitor');
+    if(!error && data && typeof data==='object' && !Array.isArray(data)){ f = data; MON.sinParche = false; MON.error = null; }
+    else if(error && !/super_monitor|schema cache|Could not find/i.test(error.message||'')) MON.error = error.message;
+    else MON.sinParche = true;
+    if(!f && MON.sinParche){ // sin el parche 130: al menos las personas conectadas
+      const hace = ms => new Date(Date.now()-ms).toISOString();
+      const [a, b] = await Promise.all([
+        sb.from('personas').select('id', { count:'exact', head:true }).gte('ultima_conexion', hace(PRESENCIA_VENTANA_MS)),
+        sb.from('personas').select('id', { count:'exact', head:true }).gte('ultima_conexion', hace(24*3600*1000)) ]);
+      f = { conectados: a.count||0, conectados_24h: b.count||0 }; MON.error = null;
+    }
+    if(Date.now() - MON.srvTs > 60000) await monSrv();
+    if(f){
+      const t = Date.now(), prev = MON.muestras[MON.muestras.length-1];
+      f.t = t;
+      if(MON.srv) Object.assign(f, { cpu:MON.srv.cpu, cpus:MON.srv.cpus, ram_mb:MON.srv.ram_mb, ram_total_mb:MON.srv.ram_total_mb, disco_usado:MON.srv.disco_usado, disco_total:MON.srv.disco_total, swap_mb:MON.srv.swap_mb });
+      f.qps = (prev && prev.transacciones!=null && f.transacciones!=null && +f.transacciones >= +prev.transacciones && t > prev.t) ? (f.transacciones - prev.transacciones) / ((t - prev.t)/1000) : null;
+      MON.muestras.push(f); if(MON.muestras.length > MON_MAX) MON.muestras.shift();
+    }
+  }catch(e){ MON.error = (e && e.message) || String(e); }
+  MON.ocupado = false;
+  monPintar();
+  if(Date.now() - MON.histTs > 300000) monCargarHist(); // el historial, cada 5 minutos
+}
+function monPausa(){ MON.pausa = !MON.pausa; monPintar(); if(!MON.pausa) monTick(true); }
+function monElegir(k){ MON.graf = k; monPintar(); }
+function monExplicacion(){
+  return `<div class="mon-expl">
+    <p><b>Cada persona con la app abierta NO ocupa una conexión fija.</b> La app pide los datos y suelta la conexión al momento; todas las peticiones se reparten entre unas pocas conexiones (unas 10, las del servidor de la app). Por eso puede haber cientos de personas a la vez con solo 20–25 conexiones abiertas.</p>
+    <p>Lo que de verdad pondría la app en apuros (plan gratuito de Supabase), de más a menos probable:</p>
+    <ul>
+      <li><b>Muchas peticiones a la vez</b> (todo el mundo confirmando en el último minuto del plazo): se ve en «Consultas por segundo» y en «Trabajando en este momento». Si «Trabajando» se queda muchos segundos alto o salen conexiones «esperando», la app va lenta.</li>
+      <li><b>Conexiones a la base de datos</b>: el máximo es el que sale en su medidor (60 menos 3 reservadas). Si se llega, las peticiones nuevas fallan.</li>
+      <li><b>Tiempo real</b> (la tabla de Servicios que se actualiza sola): hasta ${PLAN_LIMITES.tiempo_real} a la vez.</li>
+      <li><b>Tamaño de la base de datos</b>: ${monMB(PLAN_LIMITES.bd_bytes)}. Si se pasa, la base de datos queda en solo lectura.</li>
+      <li><b>Cuentas activas al mes</b>: ${PLAN_LIMITES.activos_30d.toLocaleString('es-ES')}.</li>
+      <li><b>RAM y procesador del servidor</b>: el plan gratuito tiene el servidor más pequeño. Si la RAM pasa del 85 % o el procesador se queda mucho rato por encima del 80 %, todo va más lento.</li>
+      <li><b>Datos descargados al mes</b>: 5 GB. Esto no se puede ver desde aquí: está en el panel de Supabase → Usage.</li>
+    </ul>
+    <p>La barra «Margen» de arriba enseña el límite que está más cerca de llenarse. Verde: todo bien · naranja (60 %): vigilar · rojo (85 %): cerca del límite. En las gráficas, las <b>líneas de puntos</b> marcan esos límites.</p></div>`;
+}
+function monEsqueleto(){
+  const c = document.getElementById('mon-cont'); if(!c || c.dataset.mon) return;
+  c.dataset.mon = '1';
+  c.innerHTML = `<div class="mon-cab"><div><span class="mon-vivo" id="mon-vivo"><span class="mon-punto"></span><span id="mon-vivo-t">Conectando…</span></span> <span class="sub2" id="mon-hora"></span></div>
+      <button type="button" class="small-btn" id="mon-pausa" onclick="monPausa()">⏸ Pausar</button></div>
+    <div id="mon-aviso"></div>
+    <div class="mon-margen" id="mon-margen"></div>
+    <div class="mon-layout"><div class="mon-lista" id="mon-lista"></div>
+      <div class="mon-graf"><div class="mg-t"><span id="mon-graf-t"></span><small id="mon-graf-s"></small></div><canvas id="mon-canvas"></canvas><div class="mon-mini" id="mon-mini"></div></div></div>
+    <div class="mon-limites" id="mon-limites"></div>
+    <div class="mon-graf mon-hist" style="margin-top:12px;"><div class="mg-t"><span>🕘 Historial de uso</span>
+        <div class="semanas-toggle" style="margin:0;max-width:300px;">${[[24,'24 h'],[168,'7 días'],[720,'30 días']].map(([h,t])=>`<button type="button" data-h="${h}" onclick="monHistHoras(${h})">${t}</button>`).join('')}</div></div>
+      <canvas id="mon-hist-canvas"></canvas>
+      <div class="mon-ley"><span><i style="background:#8FC16E"></i>Personas con la app abierta</span><span><i style="background:#7FA8D6"></i>Conexiones a la base de datos</span></div>
+      <div class="mon-mini" id="mon-hist-res"></div></div>
+    <details class="caja-det" style="margin-top:12px;"><summary>❓ ¿Cuándo se saturaría la app?</summary><div class="caja-sub-body">${monExplicacion()}</div></details>`;
+}
+function monLimites(f){
+  const L = [];
+  if(f.ram_total_mb) L.push({ t:'🧠 Memoria RAM del servidor', pct:100*f.ram_mb/f.ram_total_mb, txt:`${monNum(f.ram_mb)} MB de ${monNum(f.ram_total_mb)} MB` });
+  if(f.cpu!=null) L.push({ t:'🖥️ Procesador (CPU)', pct:f.cpu, txt:`${monNum(f.cpu)} % en uso` });
+  if(f.disco_total) L.push({ t:'💽 Disco del servidor', pct:100*f.disco_usado/f.disco_total, txt:`${monMB(f.disco_usado)} de ${monMB(f.disco_total)}` });
+  if(f.max_conexiones==null) return L;
+  const maxC = f.max_conexiones - (f.reservadas||0);
+  L.push({ t:'🔌 Conexiones a la base de datos', pct:100*f.conexiones_bd/maxC, txt:`${f.conexiones_bd} de ${maxC}` });
+  if(f.tiempo_real!=null) L.push({ t:'📡 Tiempo real (Servicios en directo)', pct:100*f.tiempo_real/PLAN_LIMITES.tiempo_real, txt:`${f.tiempo_real} de ${PLAN_LIMITES.tiempo_real}` });
+  if(f.bd_bytes!=null) L.push({ t:'💾 Tamaño de la base de datos', pct:100*f.bd_bytes/PLAN_LIMITES.bd_bytes, txt:`${monMB(f.bd_bytes)} de ${monMB(PLAN_LIMITES.bd_bytes)}` });
+  if(f.activos_30d!=null) L.push({ t:'👤 Cuentas activas este mes', pct:100*f.activos_30d/PLAN_LIMITES.activos_30d, txt:`${monNum(f.activos_30d)} de ${PLAN_LIMITES.activos_30d.toLocaleString('es-ES')}` });
+  return L;
+}
+function monChispa(m){
+  const vals = MON.muestras.slice(-30).map(f=>m.v(f)).filter(v=>v!=null && !isNaN(v));
+  if(vals.length < 2) return '<svg viewBox="0 0 66 26"></svg>';
+  const mx = Math.max(...vals, 1), w = 66, h = 26;
+  const pts = vals.map((v,i)=>`${(i*(w/(vals.length-1))).toFixed(1)},${(h-2-(v/mx)*(h-4)).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${m.color}" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function monPintar(){
+  const c = document.getElementById('mon-cont'); if(!c) return; monEsqueleto();
+  const $ = id => document.getElementById(id), ult = MON.muestras[MON.muestras.length-1] || null;
+  $('mon-vivo').classList.toggle('on', !MON.pausa && !!ult && !MON.error);
+  $('mon-vivo-t').textContent = MON.pausa ? 'En pausa' : (ult ? 'En directo · cada 5 s' : 'Conectando…');
+  $('mon-hora').textContent = ult ? '· ' + new Date(ult.t).toLocaleTimeString('es-ES') : '';
+  $('mon-pausa').textContent = MON.pausa ? '▶ Seguir' : '⏸ Pausar';
+  $('mon-aviso').innerHTML = (MON.sinParche ? '<div class="notice" style="display:block;border-color:var(--brass);margin-bottom:10px;">🧩 Falta aplicar el <b>parche SQL 130</b> (comidas-agm-schema-patch130-monitor-uso.sql). Mientras tanto solo se ven las personas conectadas.</div>' : '')
+    + (MON.error ? `<div class="notice" style="display:block;margin-bottom:10px;">⚠️ No se pudo leer: ${escHtml(MON.error)}</div>` : '')
+    + (MON.srvErr && !MON.srv ? `<p class="small-note" style="margin:0 0 10px;">🧠 RAM y procesador: no disponibles (${escHtml(MON.srvErr)}).</p>` : '');
+  // Margen: el límite que está más cerca de llenarse
+  const lims = ult ? monLimites(ult) : [];
+  const peor = lims.slice().sort((a,b)=>b.pct-a.pct)[0];
+  $('mon-margen').innerHTML = peor
+    ? `<div class="mm-t">${peor.pct>=85 ? '🔴 Cerca del límite' : peor.pct>=60 ? '🟠 Vigilar' : '🟢 Todo bien'} · Margen: lo más cargado está al <b>${monNum(peor.pct)} %</b> <span class="sub2">(${peor.t})</span></div><div class="mon-barra"><i style="width:${Math.max(1,Math.min(100,peor.pct)).toFixed(1)}%;--mc:${monColor(peor.pct)}"></i></div>`
+    : `<div class="mm-t">${ult ? `👥 <b>${monNum(ult.conectados)}</b> personas con la app abierta ahora` : 'Cargando…'}</div>`;
+  // Medidores (a la izquierda)
+  const mets = MON_MET.filter(m=>(!MON.sinParche || m.k==='conectados' || m.srv) && (!m.srv || MON.srv));
+  if(!mets.some(m=>m.k===MON.graf)) MON.graf = mets[0].k;
+  $('mon-lista').innerHTML = mets.map(m=>{ const v = ult ? m.v(ult) : null, sub = ult ? m.sub(ult) : '';
+    return `<button type="button" class="mon-tar${MON.graf===m.k?' on':''}" style="--mc:${m.color}" onclick="monElegir('${m.k}')"><span class="mt-t">${m.ico} ${m.t}</span><span class="mt-v">${monNum(v)}${m.unidad && m.unidad.trim()==='%' ? ' %' : ''}${sub ? ` <small>${escHtml(sub)}</small>` : ''}</span>${monChispa(m)}</button>`; }).join('');
+  // Gráfica grande del medidor elegido: los últimos 10 minutos
+  const m = MON_MET.find(x=>x.k===MON.graf), pts = MON.muestras.map(f=>({ t:f.t, v:m.v(f) })), vals = pts.map(p=>p.v).filter(v=>v!=null && !isNaN(v));
+  const limG = ult && m.lim ? m.lim(ult).filter(l=>l.v!=null && l.v>0) : [];
+  $('mon-graf-t').textContent = `${m.ico} ${m.t}`;
+  $('mon-graf-s').textContent = vals.length ? `ahora ${monNum(vals[vals.length-1])} · pico ${monNum(Math.max(...vals))} · media ${monNum(vals.reduce((a,b)=>a+b,0)/vals.length)}` : 'esperando datos…';
+  const t1 = ult ? ult.t : Date.now(), t0 = t1 - (MON_MAX-1)*MON_CADA_MS;
+  monDibujar($('mon-canvas'), [{ puntos:pts, color:m.color, relleno:true }], { tmin:t0, tmax:t1, ymin: Math.max(5, ...limG.map(l=>l.v)), limites: limG, hueco: 3*MON_CADA_MS,
+    marcasX:[{ t:t0, txt:'hace 10 min' }, { t:t0+(t1-t0)/2, txt:'hace 5 min' }, { t:t1, txt:'ahora' }] });
+  const cache = ult && ult.cache_aciertos!=null ? 100*ult.cache_aciertos/Math.max(1, (+ult.cache_aciertos)+(+ult.cache_fallos||0)) : null;
+  $('mon-mini').innerHTML = ult && !MON.sinParche ? [
+      ['🪖 Cuartel y mandos conectados', monNum(ult.cuartel)], ['⏳ Consulta más larga', monNum(ult.consulta_larga_s)+' s'], ['🔒 Esperando', monNum(ult.esperando)],
+      ['🐞 Errores en la última hora', monNum(ult.errores_1h)], ['🎯 Lecturas desde memoria', cache!=null ? monNum(cache)+' %' : '—'], ['👥 En la última hora', monNum(ult.conectados_1h)]
+    ].concat(ult.swap_mb!=null ? [['💾 Memoria de intercambio (swap)', monNum(ult.swap_mb)+' MB']] : []).map(([t,v])=>`<span>${t}: <b>${v}</b></span>`).join('') : '';
+  $('mon-limites').innerHTML = lims.map(l=>`<div class="mon-lim"><div class="ml-t">${l.t}</div><div class="ml-v">${l.txt} <span class="sub2">· ${monNum(l.pct)} %</span></div><div class="mon-barra"><i style="width:${Math.max(1,Math.min(100,l.pct)).toFixed(1)}%;--mc:${monColor(l.pct)}"></i></div></div>`).join('');
+}
+async function monCargarHist(){
+  MON.histTs = Date.now();
+  if(MON.sinParche){ monPintarHist(); return; }
+  const { data, error } = await sb.rpc('super_uso_historial', { p_horas: MON.histHoras });
+  MON.hist = error ? null : (Array.isArray(data) ? data : []); MON.histErr = error ? error.message : null;
+  if(error && /super_uso_historial|schema cache|Could not find/i.test(error.message||'')){ MON.histErr = null; MON.sinParche = true; }
+  monPintarHist();
+}
+function monHistHoras(h){ MON.histHoras = h; monCargarHist(); }
+function monMarcasX(t0, t1){
+  const horas = (t1-t0)/3600000, out = [];
+  for(let i=0;i<=4;i++){ const t = t0 + (t1-t0)*i/4, d = new Date(t);
+    out.push({ t, txt: i===4 ? 'ahora' : horas<=24 ? d.toLocaleTimeString('es-ES',{ hour:'2-digit', minute:'2-digit' }) : d.toLocaleDateString('es-ES',{ day:'numeric', month:'numeric' }) }); }
+  return out;
+}
+function monPintarHist(){
+  const cv = document.getElementById('mon-hist-canvas'), res = document.getElementById('mon-hist-res'); if(!cv || !res) return;
+  document.querySelectorAll('.mon-hist [data-h]').forEach(b=>b.classList.toggle('active', +b.dataset.h===MON.histHoras));
+  const filas = MON.hist || [], t1 = Date.now(), t0 = t1 - MON.histHoras*3600000;
+  const P = k => filas.map(r=>({ t:new Date(r.ts).getTime(), v:r[k] }));
+  const ultM = MON.muestras[MON.muestras.length-1] || {}, limH = [];
+  if(maxConex(ultM)) limH.push({ v:maxConex(ultM), txt:`máximo de conexiones (${maxConex(ultM)})`, color:ROJO });
+  if(ultM.registrados) limH.push({ v:ultM.registrados, txt:`todos los registrados (${ultM.registrados})`, color:'#8FC16E' });
+  monDibujar(cv, [{ puntos:P('conectados'), color:'#8FC16E', relleno:true }, { puntos:P('conexiones_bd'), color:'#7FA8D6' }], { tmin:t0, tmax:t1, ymin:Math.max(5, ...limH.map(l=>l.v)), limites:limH, hueco:16*60000, marcasX:monMarcasX(t0, t1) });
+  if(MON.sinParche){ res.innerHTML = 'El historial empieza a guardarse solo (una muestra cada 5 minutos) en cuanto se aplique el parche SQL 130.'; return; }
+  if(MON.histErr){ res.innerHTML = 'No se pudo cargar el historial: '+escHtml(MON.histErr); return; }
+  if(!MON.hist){ res.innerHTML = 'Cargando…'; return; }
+  if(!filas.length){ res.innerHTML = 'Todavía no hay muestras: se guarda una cada 5 minutos.'; return; }
+  const pico = k => filas.reduce((a,r)=>(+r[k] > +a[k] ? r : a), filas[0]);
+  const pc = pico('conectados'), pb = pico('conexiones_bd');
+  let qMax = null, qT = null;
+  for(let i=1;i<filas.length;i++){ const dt = (new Date(filas[i].ts) - new Date(filas[i-1].ts))/1000, dx = filas[i].transacciones - filas[i-1].transacciones;
+    if(dt > 0 && dt < 1200 && dx >= 0){ const q = dx/dt; if(qMax==null || q > qMax){ qMax = q; qT = filas[i].ts; } } }
+  const cuando = ts => new Date(ts).toLocaleString('es-ES', { weekday:'short', day:'numeric', month:'numeric', hour:'2-digit', minute:'2-digit' });
+  if(qMax!=null) MON.qpsRecord = { v:qMax, cuando:cuando(qT) };
+  res.innerHTML = `<span>👥 Pico de personas: <b>${pc.conectados}</b> (${cuando(pc.ts)})</span><span>🔌 Pico de conexiones: <b>${pb.conexiones_bd}</b> (${cuando(pb.ts)})</span>`
+    + (qMax!=null ? `<span>⚡ Pico de consultas: <b>${monNum(qMax)}/s</b> de media en 5 min (${cuando(qT)})</span>` : '') + `<span>${filas.length} muestras</span>`;
+}
+// Gráfica de líneas en un <canvas> (sin librerías): rejilla, eje, relleno degradado y línea discontinua del máximo
+function monRedondeo(v){ if(v <= 5) return 5; const p = Math.pow(10, Math.floor(Math.log10(v))); for(const m of [1,1.2,1.5,2,2.5,3,4,5,6,8,10]){ if(m*p >= v) return m*p; } return 10*p; }
+function monDibujar(cv, series, o){
+  if(!cv) return;
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 600, h = cv.clientHeight || 200;
+  cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
+  const g = cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,w,h);
+  const cs = getComputedStyle(document.body), tinta = (cs.getPropertyValue('--ink-soft')||'').trim() || '#9AA08F', linea = (cs.getPropertyValue('--line')||'').trim() || '#3A3D32';
+  let ymax = o.ymin || 1; series.forEach(s=>s.puntos.forEach(p=>{ if(p.v!=null && +p.v > ymax) ymax = +p.v; })); ymax = monRedondeo(ymax);
+  const iz = 34, de = 6, ar = 10, ab = 20, W = w-iz-de, H = h-ar-ab;
+  const X = t => iz + (o.tmax > o.tmin ? (t-o.tmin)/(o.tmax-o.tmin) : 1)*W, Y = v => ar + H - (v/ymax)*H;
+  g.font = '10px system-ui,-apple-system,"Segoe UI",sans-serif'; g.lineWidth = 1;
+  for(let i=0;i<=4;i++){ const y = Math.round(Y(ymax*i/4)) + .5;
+    g.strokeStyle = linea; g.globalAlpha = i ? .5 : 1; g.beginPath(); g.moveTo(iz, y); g.lineTo(iz+W, y); g.stroke(); g.globalAlpha = 1;
+    g.fillStyle = tinta; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(monNum(ymax*i/4), iz-6, y); }
+  g.textBaseline = 'top'; (o.marcasX||[]).forEach((m,i,arr)=>{ g.textAlign = i===0 ? 'left' : i===arr.length-1 ? 'right' : 'center'; g.fillStyle = tinta; g.fillText(m.txt, X(m.t), ar+H+5); });
+  const usadas = []; // líneas de puntitos de los límites, con su texto (si dos textos se pisan, el segundo se pone debajo de su línea)
+  (o.limites||[]).slice().sort((a,b)=>b.v-a.v).forEach(l=>{ if(l.v==null || l.v > ymax) return;
+    const y = Math.round(Y(l.v)) + .5; g.save(); g.setLineDash([1.5,4]); g.lineCap = 'round'; g.lineWidth = 2; g.strokeStyle = l.color || '#E57373'; g.beginPath(); g.moveTo(iz, y); g.lineTo(iz+W, y); g.stroke(); g.restore();
+    let yt = y - 3, base = 'bottom'; if(usadas.some(u=>Math.abs(u - yt) < 12) || yt < 12){ yt = y + 3; base = 'top'; }
+    usadas.push(yt); g.font = '600 10px system-ui,-apple-system,"Segoe UI",sans-serif'; g.fillStyle = l.color || '#E57373'; g.textAlign = 'right'; g.textBaseline = base; g.fillText(l.txt, iz+W-2, yt);
+    g.font = '10px system-ui,-apple-system,"Segoe UI",sans-serif'; });
+  const hueco = o.hueco || Infinity;
+  series.forEach(s=>{
+    const tramos = []; let act = [];
+    s.puntos.forEach(p=>{ if(p.v==null || isNaN(p.v) || p.t < o.tmin){ if(act.length) tramos.push(act); act = []; return; }
+      if(act.length && p.t - act[act.length-1].t > hueco){ tramos.push(act); act = []; } act.push({ t:p.t, v:+p.v }); });
+    if(act.length) tramos.push(act);
+    tramos.forEach(tr=>{
+      g.beginPath(); tr.forEach((p,i)=>{ const x = X(p.t), y = Y(p.v); i ? g.lineTo(x, y) : g.moveTo(x, y); });
+      if(tr.length===1){ g.fillStyle = s.color; g.beginPath(); g.arc(X(tr[0].t), Y(tr[0].v), 2.5, 0, Math.PI*2); g.fill(); return; }
+      g.strokeStyle = s.color; g.lineWidth = 2; g.lineJoin = 'round'; g.stroke();
+      if(s.relleno){ g.lineTo(X(tr[tr.length-1].t), ar+H); g.lineTo(X(tr[0].t), ar+H); g.closePath();
+        const gr = g.createLinearGradient(0, ar, 0, ar+H); gr.addColorStop(0, s.color+'59'); gr.addColorStop(1, s.color+'08'); g.fillStyle = gr; g.fill(); }
+    });
+  });
 }
 /* ---- Gestión del personal (solo superadmin): externado y «viernes fuera» de cada persona, comidas que SÍ son obligatorias
    para los externados totales y qué viernes son los «2 viernes» (parche SQL 94) ---- */
@@ -7963,13 +8358,26 @@ async function cargarCuartelEventosSuper(abriendo, cuenta){
 function pintarCuartelEventosSuper(){
   const cont = logCont(); if(!cont) return;
   if(CUARTEL_LOG.error){ cont.innerHTML = `<p class="small-note" style="color:var(--danger);">No se pudo cargar: ${escHtml(CUARTEL_LOG.error)}</p><button class="small-btn" onclick="cargarCuartelEventosSuper()">↻ Reintentar</button>`; return; }
-  const filas = (CUARTEL_LOG.filas||[]).filter(e=>CUARTEL_LOG.tipo==='todos' || e.tipo===CUARTEL_LOG.tipo);
+  const qq = (CUARTEL_LOG.q||'').trim().toLowerCase();
+  const filas = (CUARTEL_LOG.filas||[]).filter(e=>(CUARTEL_LOG.tipo==='todos' || e.tipo===CUARTEL_LOG.tipo)
+    && (!qq || [e.nombre, e.detalle, e.persona_id ? CUARTEL_LOG.nombres[e.persona_id] : ''].join(' ').toLowerCase().includes(qq)));
   const ICONO = { entrada: logEsMandos() ? '🎖️ Entrada' : '🪖 Entrada', contactar:'📞 Contactar', pdf:'📥 Descarga', app:'📲 App' }; // «Descarga»: PDF o Excel; en el detalle sale de dónde (p. ej. «PDF de Servicios · …», «Excel de Pernoctas · …»)
   const nuevo = e => !!(CUARTEL_LOG.nuevosDesde && new Date(e.creado_en) > new Date(CUARTEL_LOG.nuevosDesde));
-  const fila = e => `<div class="history-row">${nuevo(e) ? '<span style="color:#d93025;font-weight:900;margin-right:4px;" title="Movimiento nuevo">●</span>' : ''}<span class="ts">${escHtml(new Date(e.creado_en).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}))}</span> · <b>${e.tipo==='pdf' && e.detalle ? '📥 '+escHtml(/^(PDF|Excel) /.test(e.detalle) ? e.detalle : 'PDF de Servicios · '+e.detalle) : (ICONO[e.tipo]||escHtml(e.tipo))}</b> · ${e.compania}ª Cía · ${e.nombre ? nombreConIcono(e.nombre) : '(sin nombre)'} · IP ${escHtml(e.ip||'no disponible')} · ${escHtml(e.dispositivo||'')}${e.persona_id ? ' · a quién: <b>'+escHtml(CUARTEL_LOG.nombres[e.persona_id]||'(persona borrada)')+'</b>' : ''}${e.detalle && e.tipo!=='pdf' ? ' · '+escHtml(e.detalle) : ''} <button class="small-btn danger" style="padding:1px 8px;margin-left:6px;" title="Borrar este registro" onclick="borrarEventoCuartel(${e.id})">🗑</button></div>`;
+  const fila = e => {
+    const persona = e.persona_id ? escHtml(CUARTEL_LOG.nombres[e.persona_id]||'(persona borrada)') : '';
+    const busca = e.tipo==='app' && /busca «/.test(e.detalle||'');
+    const que = e.tipo==='pdf' && e.detalle ? '📥 '+escHtml(/^(PDF|Excel) /.test(e.detalle) ? e.detalle : 'PDF de Servicios · '+e.detalle)
+      : e.tipo==='contactar' ? '📞 Contacta a ' + (persona ? `<span class="lr-quien">${persona}</span>` : '(persona borrada)')
+      : (ICONO[e.tipo]||escHtml(e.tipo)) + (persona && !busca ? ` → <span class="lr-quien">${persona}</span>` : '');
+    const desde = e.tipo==='contactar' && e.detalle ? ' · desde '+escHtml(e.detalle) : (e.tipo!=='pdf' && e.detalle ? ' · '+escHtml(e.detalle) + (busca && persona ? ' (' + persona + ')' : '') : '');
+    return `<div class="history-row lr-fila lr-${escHtml(e.tipo)}">
+      <div class="lr-l1">${nuevo(e) ? '<span class="lr-nuevo" title="Movimiento nuevo">●</span>' : ''}<b>${que}</b><button class="small-btn danger lr-borrar" title="Borrar este registro" onclick="borrarEventoCuartel(${e.id})">🗑</button></div>
+      <div class="lr-l2">${e.tipo==='contactar' ? 'Lo pide: ' : ''}${e.nombre ? nombreConIcono(e.nombre) : '(sin nombre)'} · ${e.compania}ª Cía${desde}</div>
+      <div class="lr-l3">${escHtml(new Date(e.creado_en).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}))} · IP ${escHtml(e.ip||'no disponible')}${e.dispositivo ? ' · '+escHtml(e.dispositivo) : ''}</div></div>`; };
   cont.innerHTML = `<div class="cuartel-bar" style="margin-top:0;">
       <div class="field"><label>Registro de</label><select onchange="onCuartelLogCompania(this.value)"><option value="">Todas las compañías (en total)</option>${companiasOptionsHtml(CUARTEL_LOG.compania)}</select></div>
       <div class="field"><label>Empleo</label><select onchange="onCuartelLogEmpleo(this.value)"><option value="">Todos los empleos</option>${Object.keys(logGrupos()).map(e=>`<option value="${e}" ${CUARTEL_LOG.empleo===e?'selected':''}>${logGrupos()[e].nombre}</option>`).join('')}</select></div>
+      <div class="field"><label>Buscar</label><input type="search" id="cu-log-q" placeholder="A quién, quién lo hizo o qué…" value="${escHtml(CUARTEL_LOG.q||'')}" oninput="CUARTEL_LOG.q = this.value; pintarCuartelEventosSuper(); const i = document.getElementById('cu-log-q'); if(i){ i.focus(); i.setSelectionRange(i.value.length, i.value.length); }"></div>
       <button class="small-btn" onclick="cargarCuartelEventosSuper()">↻ Actualizar</button>
       <button class="small-btn danger" onclick="borrarEventosFiltrados()">🗑 Borrar lo filtrado…</button>
     </div>
@@ -8258,7 +8666,7 @@ async function _renderAdminImpl(){
   const historyHtml = historyOpen ? await historyPanel(secciones) : '';
   const filaHistorial = `<div style="margin:10px 0;"><button class="small-btn" onclick="toggleHistory()">${historyOpen?'Cerrar historial':'Ver historial de cambios'}</button></div>${historyHtml}`;
   document.getElementById('admin-cajas').innerHTML = adminCajas('admin', [
-    { id:'editar', icono:'✏️', titulo:'Editar', sub:'Marcar comidas por sección', tituloPanel:'Editar comidas', cuerpo:adminEditarHtml(secciones, apuntesMap) },
+    ...(PREFS.totales==='cajas' ? [{ id:'editar', icono:'✏️', titulo:'Editar', sub:'Marcar comidas por sección', tituloPanel:'Editar comidas', cuerpo:adminEditarHtml(secciones, apuntesMap) }] : []), // si no, se edita con el lápiz de la tabla de cada sección
     { id:'avisos', icono:'📢', titulo:'Avisos', sub:'A la compañía, una sección o una persona', tituloPanel:'Avisos a los alumnos', cuerpo:filaAviso },
     { id:'semana', icono:'📅', titulo:'Ajustes de semana', sub:'Desbloqueos, vacaciones y cierre', tituloPanel:'Ajustes de esta semana',
       cuerpo: cajaSub('cs-desbloqueo','🔓 Permitir desmarcar comidas obligatorias', filaDesbloqueo) + cajaSub('cs-oculta','🏖️ Semana de vacaciones (fiabilidad)', filaOculta)
@@ -10685,11 +11093,17 @@ async function exportCompanyExcel(){
 }
 
 /* ---- Bloque de compañía ---- */
-function toggleSectionDetail(code){ if(expandedSections.has(code)) expandedSections.delete(code); else expandedSections.add(code); repintarAdmin(); }
+// ✏️ Cabecera de la tabla de una sección: el lápiz (editar / terminar) y el número de sección
+const ICO_LAPIZ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" fill="currentColor" opacity=".25"/><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICO_LISTO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function secCabHtml(code, editando, fn){
+  return `<th class="name-cell"><span class="sec-cab"><button type="button" class="sec-lapiz${editando?' on':''}" onclick="${fn}('${code}')" title="${editando ? 'Terminar de editar' : 'Editar la sección '+code}" aria-label="${editando ? 'Terminar de editar' : 'Editar la sección '+code}">${editando ? ICO_LISTO : ICO_LAPIZ}</button><span>${code}</span></span></th>`;
+}
+function toggleSectionDetail(code){ if(expandedSections.has(code)) expandedSections.delete(code); else { expandedSections.clear(); expandedSections.add(code); } repintarAdmin(); }
 
 function adminDetailTable(sec, apuntesMap){
   const cols = COLS();
-  let thead = '<thead><tr class="daynames"><th class="name-cell">'+sec.code+'</th>';
+  let thead = '<thead><tr class="daynames">' + secCabHtml(sec.code, true, 'toggleSectionDetail');
   cols.forEach(col=> thead += `<th>${col.label}<span class="colhead-sub">${col.sub}</span></th>`);
   thead += '</tr></thead>';
   let tbody = '<tbody>';
@@ -10705,11 +11119,11 @@ function adminDetailTable(sec, apuntesMap){
   let tfoot = '<tfoot><tr><td class="name-cell">Total</td>';
   cols.forEach(c=>{ const n = sec.people.filter(p=>getVal(p.id,c,apuntesMap)).length; tfoot += `<td class="mono ${countCellClass(n, sec.people.length)}">${n}/${sec.people.length}</td>`; });
   tfoot += '</tr></tfoot>';
-  return `<div class="admin-edit-note">Modo Furry: puedes marcar o desmarcar cualquier casilla, incluidas las obligatorias.</div>
+  return `<div class="admin-edit-note">✏️ Editando la ${sec.code}: puedes marcar o desmarcar cualquier casilla, incluidas las obligatorias. Toca ✓ (arriba a la izquierda) para terminar.</div>
     <div class="table-scroll"><table class="roster admin-edit">${thead}${tbody}${tfoot}</table></div>`;
 }
 let viewedSections = new Set();
-function toggleSectionView(code){ if(viewedSections.has(code)) viewedSections.delete(code); else viewedSections.add(code); repintarAdmin(); }
+function toggleSectionView(code){ const abrir = !viewedSections.has(code); viewedSections.clear(); expandedSections.clear(); if(abrir) viewedSections.add(code); repintarAdmin(); } // solo una sección desplegada a la vez
 // Caja «Editar» del admin: un botón por sección y, debajo, la tabla o el panel de las secciones que estén abiertas
 function adminEditarHtml(secciones, apuntesMap){
   const botones = secciones.map(sec=>`<button class="big-btn" onclick="toggleSectionDetail('${sec.code}')">${expandedSections.has(sec.code)?'Cerrar':'✎ Editar'} ${sec.code}</button>`).join('');
@@ -10718,7 +11132,7 @@ function adminEditarHtml(secciones, apuntesMap){
 }
 function comidaViewOnlyTable(sec, apuntesMap){
   const cols = COLS();
-  let thead = '<thead><tr class="daynames"><th class="name-cell">'+sec.code+'</th>';
+  let thead = '<thead><tr class="daynames">' + secCabHtml(sec.code, false, 'toggleSectionDetail');
   cols.forEach(col=> thead += `<th>${col.label}<span class="colhead-sub">${col.sub}</span></th>`);
   thead += '</tr></thead>';
   let tbody = '<tbody>';
@@ -10734,7 +11148,7 @@ function comidaViewOnlyTable(sec, apuntesMap){
   let tfoot = '<tfoot><tr><td class="name-cell">Total</td>';
   cols.forEach(c=>{ const n = sec.people.filter(p=>getVal(p.id,c,apuntesMap)).length; tfoot += `<td class="mono ${countCellClass(n, sec.people.length)}">${n}/${sec.people.length}</td>`; });
   tfoot += '</tr></tfoot>';
-  return `<div class="admin-edit-note">Solo consulta — para cambiar algo usa "Editar ${sec.code}"</div>
+  return `<div class="admin-edit-note">Solo consulta — para cambiar algo toca el lápiz ✏️ de arriba a la izquierda.</div>
     <div class="table-scroll"><table class="roster">${thead}${tbody}${tfoot}</table></div>`;
 }
 
@@ -10742,31 +11156,31 @@ function comidaViewOnlyTable(sec, apuntesMap){
 // Va dentro de la celda fija «Sección» (a la derecha del total): así se ve sin desplazar la tabla
 function celdaConfirmados(gente, confirmMap){
   const n = gente.filter(p=>confirmMap && confirmMap[p.id]).length, t = gente.length, pct = t ? Math.round(100*n/t) : 0;
-  return ` <span class="conf-mini" style="color:${fiabColor(pct)};border-color:${fiabColor(pct)};" title="Han confirmado ${n} de ${t} esta semana">✅ ${n}/${t} · ${pct} %</span>`;
+  return ` <span class="conf-mini" style="color:${fiabColor(pct)};border-color:${fiabColor(pct)};" title="Han confirmado ${n} de ${t} esta semana"><span class="cm-ico">✅</span>${n}/${t} · ${pct} %</span>`;
 }
 async function companyBlockHtml(c, secciones, apuntesMap, confirmMap){
   const cols = COLS();
   const allPeopleBlock = secciones.flatMap(s=>s.people);
   let rows = '';
   secciones.forEach(sec=>{
-    rows += `<tr><td class="name-cell"><button class="small-btn" style="border:none;background:none;padding:0;font-weight:600;color:var(--ink);text-decoration:underline;cursor:pointer;" onclick="toggleSectionView('${sec.code}')">${sec.code}</button> <span style="color:var(--ink-soft)">(${sec.people.length})</span>${celdaConfirmados(sec.people, confirmMap)}</td>`;
+    rows += `<tr><td class="name-cell"><span class="sec-nom"><button class="small-btn" style="border:none;background:none;padding:0;font-weight:600;color:var(--ink);text-decoration:underline;cursor:pointer;" onclick="toggleSectionView('${sec.code}')">${sec.code}</button> <span style="color:var(--ink-soft)">(${sec.people.length})</span></span>${celdaConfirmados(sec.people, confirmMap)}</td>`;
     cols.forEach(col=>{ const n = sec.people.filter(p=>getVal(p.id,col,apuntesMap)).length; rows += `<td class="mono ${countCellClass(n, sec.people.length)}">${n}/${sec.people.length}</td>`; });
     rows += '</tr>';
   });
   let thead = '<thead><tr class="daynames"><th class="name-cell">Sección<span class="colhead-sub">✅ confirmados esta semana</span></th>';
   cols.forEach(col=> thead += `<th>${col.label}<span class="colhead-sub">${col.sub}</span></th>`);
   thead += '</tr></thead>';
-  let tfootTotal = `<tfoot><tr><td class="name-cell">TOTAL ${c}ª CÍA <span style="color:var(--ink-soft);font-weight:400;">(${allPeopleBlock.length})</span>${celdaConfirmados(allPeopleBlock, confirmMap)}</td>`;
+  let tfootTotal = `<tfoot><tr><td class="name-cell"><span class="sec-nom">TOTAL ${c}ª CÍA <span style="color:var(--ink-soft);font-weight:400;">(${allPeopleBlock.length})</span></span>${celdaConfirmados(allPeopleBlock, confirmMap)}</td>`;
   cols.forEach(col=>{ const n = allPeopleBlock.filter(p=>getVal(p.id,col,apuntesMap)).length; tfootTotal += `<td class="mono ${countCellClass(n, allPeopleBlock.length)}">${n}/${allPeopleBlock.length}</td>`; });
   tfootTotal += '</tr></tfoot>';
 
   let details = '';
-  secciones.forEach(sec=>{ if(viewedSections.has(sec.code)) details += comidaViewOnlyTable(sec, apuntesMap); });
+  secciones.forEach(sec=>{ if(viewedSections.has(sec.code)) details += expandedSections.has(sec.code) ? adminDetailTable(sec, apuntesMap) : comidaViewOnlyTable(sec, apuntesMap); });
 
   return `<div class="company-block">
     <div class="company-head"><h4>${c}ª Compañía</h4><span class="chev">${SECTIONS_PER_COMPANY} secciones</span></div>
     <div class="company-body">
-      ${PREFS.totales==='cajas' ? '' : `<p class="small-note" style="margin-top:0;">Toca el número de sección (ej. "111") para verla sin entrar en modo edición.</p>
+      ${PREFS.totales==='cajas' ? '' : `<p class="small-note" style="margin-top:0;">Toca el número de sección (ej. "111") para verla; para cambiar algo, toca el lápiz ✏️ de su tabla.</p>
       <div class="table-scroll"><table class="roster">${thead}<tbody>${rows}</tbody>${tfootTotal}</table></div>`}
       ${details}
     </div>
@@ -11665,7 +12079,7 @@ async function renderAlumnoPernoctas(){
             <option value="fuera" ${val===false?'selected':''}>Fuera (X)</option>
           </select></div>`;
       } else {
-        days += `<div class="pernocta-day"><span class="daylabel">${DAY_NAMES[(d)%7]} <small class="dl-fecha">${diaPern(ACTIVE_WEEK,d).getDate()}/${diaPern(ACTIVE_WEEK,d).getMonth()+1}</small>${nocheEnManiobras(ACTIVE_WEEK,d)?' ⛺':''}</span><span class="pernocta-badge ${val===true?'agm':val===false?'fuera':'sin'}">${val===true?'AGM':val===false?'X':'Sin elegir'}</span></div>`;
+        days += `<div class="pernocta-day"><span class="daylabel">${DAY_NAMES[(d)%7]} <small class="dl-fecha">${diaPern(ACTIVE_WEEK,d).getDate()}/${diaPern(ACTIVE_WEEK,d).getMonth()+1}</small>${nocheEnManiobras(ACTIVE_WEEK,d)?' ⛺':''}</span><span class="pernocta-badge ${val===true?'agm':val===false?'fuera casa':'sin'}"${val===false?' title="Duerme fuera"':''}>${val===true?'AGM':val===false?'🏠':'Sin elegir'}</span></div>`;
       }
     }
     if(isMe && open){
@@ -11927,7 +12341,7 @@ async function borrarHabitual(){
 
 /* ---- Admin: pernoctas ---- */
 let expandedPernoctaSections = new Set();
-function togglePernoctaSectionDetail(code){ if(expandedPernoctaSections.has(code)) expandedPernoctaSections.delete(code); else expandedPernoctaSections.add(code); repintarAdminPernoctas(); }
+function togglePernoctaSectionDetail(code){ if(expandedPernoctaSections.has(code)) expandedPernoctaSections.delete(code); else { expandedPernoctaSections.clear(); expandedPernoctaSections.add(code); } repintarAdminPernoctas(); }
 async function togglePernoctaUnlock(checked){
   const c = CURRENT.compania, key = ACTIVE_WEEK.key, etiqueta = `la semana del viernes ${fmt(diaPern(ACTIVE_WEEK,0))}`;
   if(VIERNES_LIBRE){ // parche 128: solo para la semana que se está viendo
@@ -12045,12 +12459,12 @@ async function forzarMantenerPorDefecto(activar){
   showToast(activar ? `Por defecto desde esta semana: ${dias.map(d=>DAY_NAMES[d%7]).join(', ')}.` : 'Ya no hay elección por defecto.');
   await renderAdminPernoctas();
 }
-function pernoctaDetailTable(sec, pernMap, confirmMap){
+function pernoctaDetailTable(sec, pernMap, confirmMap){ // con el lápiz en modo «terminar» (✓)
   function valFor(id,dia){ return pernValor(id, dia, pernMap); }
   function addrFor(id,dia){ const k=id+'|'+dia; return pernMap.hasOwnProperty(k)?(pernMap[k].direccion||''):''; }
   function telFor(id,dia){ const k=id+'|'+dia; return pernMap.hasOwnProperty(k)?(pernMap[k].telefono||''):''; }
   function ciuFor(id,dia){ const k=id+'|'+dia; return pernMap.hasOwnProperty(k)?(pernMap[k].ciudad||''):''; }
-  let thead = '<thead><tr class="daynames"><th class="name-cell">'+sec.code+'</th>';
+  let thead = '<thead><tr class="daynames">' + secCabHtml(sec.code, true, 'togglePernoctaSectionDetail');
   for(let d=0; d<pernoctaDiasCount(); d++) thead += `<th>${DAY_NAMES[(d)%7]}<span class="colhead-sub">${fmt(diaPern(ACTIVE_WEEK,d))}</span></th>`;
   thead += '<th>Confirmado</th></tr></thead>';
   let tbody = '<tbody>';
@@ -12086,18 +12500,18 @@ function pernoctaDetailTable(sec, pernMap, confirmMap){
   const nConf = sec.people.filter(p=>confirmMap[p.id]).length;
   tfoot += `<td class="mono ${countCellClass(nConf, sec.people.length)}">${nConf}/${sec.people.length}</td>`;
   tfoot += '</tr></tfoot>';
-  return `<div class="admin-edit-note">Modo Furry: puedes cambiar cualquier casilla y ver las direcciones.</div>
+  return `<div class="admin-edit-note">✏️ Editando la ${sec.code}: puedes cambiar cualquier casilla y ver las direcciones. Toca ✓ (arriba a la izquierda) para terminar.</div>
     <datalist id="ciudades-lista-admin">${(CIUDADES_SUG||[]).map(c=>`<option value="${escHtml(c)}"></option>`).join('')}</datalist>
     <div class="table-scroll"><table class="roster admin-edit">${thead}${tbody}${tfoot}</table></div>`;
 }
 let viewedPernoctaSections = new Set();
-function togglePernoctaView(code){ if(viewedPernoctaSections.has(code)) viewedPernoctaSections.delete(code); else viewedPernoctaSections.add(code); repintarAdminPernoctas(); }
+function togglePernoctaView(code){ const abrir = !viewedPernoctaSections.has(code); viewedPernoctaSections.clear(); expandedPernoctaSections.clear(); if(abrir) viewedPernoctaSections.add(code); repintarAdminPernoctas(); } // solo una sección desplegada a la vez
 function pernoctaViewOnlyTable(sec, pernMap, confirmMap){
   function valFor(id,dia){ return pernValor(id, dia, pernMap); }
   function addrFor(id,dia){ const k=id+'|'+dia; return pernMap.hasOwnProperty(k)?(pernMap[k].direccion||''):''; }
   function telFor(id,dia){ const k=id+'|'+dia; return pernMap.hasOwnProperty(k)?(pernMap[k].telefono||''):''; }
   const n = pernoctaDiasCount();
-  let thead = '<thead><tr class="daynames"><th class="name-cell">'+sec.code+'</th>';
+  let thead = '<thead><tr class="daynames">' + secCabHtml(sec.code, false, 'togglePernoctaSectionDetail');
   for(let d=0; d<n; d++) thead += `<th>${DAY_NAMES[(d)%7]}<span class="colhead-sub">${fmt(diaPern(ACTIVE_WEEK,d))}</span></th>`;
   thead += '<th>Confirmado</th></tr></thead>';
   let tbody = '<tbody>';
@@ -12113,7 +12527,7 @@ function pernoctaViewOnlyTable(sec, pernMap, confirmMap){
       if(permiso && !(tel || addr || ciu)) extra = `<div style="font-size:.65rem;color:var(--ink-soft);margin-top:3px;">🧳 permiso extraordinario</div>`;
       else if(val===false && (tel || addr || ciu)) extra = `<div style="font-size:.65rem;color:var(--ink-soft);margin-top:3px;">${tel?'📞 '+escHtml(tel):''}${(tel&&(addr||ciu))?' · ':''}${ciu?'<b>🏙️ '+escHtml(ciu)+'</b>':(CIUDAD_OK?'<b style="color:var(--danger);">⚠ sin ciudad</b>':'')}${addr?' · '+escHtml(addr):''}</div>`;
       else if(val===false && !addr && !tel) extra = `<div style="font-size:.65rem;color:var(--danger);margin-top:3px;font-weight:700;">⚠ sin apuntar</div>`;
-      tbody += `<td><span class="pernocta-badge ${val===true?'agm':val===false?'fuera':'sin'}">${val===true?'AGM':val===false?'X':'Sin elegir'}</span>${extra}</td>`;
+      tbody += `<td><span class="pernocta-badge ${val===true?'agm':val===false?'fuera casa':'sin'}"${val===false?' title="Duerme fuera"':''}>${val===true?'AGM':val===false?'🏠':'Sin elegir'}</span>${extra}</td>`;
     }
     const confirmado = !!confirmMap[p.id];
     tbody += `<td><span class="pernocta-badge ${confirmado?'agm':'fuera'}">${confirmado?'✓ Sí':'✗ No'}</span></td>`;
@@ -12125,7 +12539,7 @@ function pernoctaViewOnlyTable(sec, pernMap, confirmMap){
   const nConf = sec.people.filter(p=>confirmMap[p.id]).length;
   tfoot += `<td class="mono ${countCellClass(nConf, sec.people.length)}">${nConf}/${sec.people.length}</td>`;
   tfoot += '</tr></tfoot>';
-  return `<div class="admin-edit-note">Solo consulta — para cambiar algo usa "Editar ${sec.code}"</div>
+  return `<div class="admin-edit-note">Solo consulta — para cambiar algo toca el lápiz ✏️ de arriba a la izquierda.</div>
     <div class="table-scroll"><table class="roster">${thead}${tbody}${tfoot}</table></div>`;
 }
 // Caja «Editar» de pernoctas: un botón por sección y, debajo, la tabla de las secciones abiertas
@@ -12139,7 +12553,7 @@ function pernoctaCompanyBlockHtml(c, secciones, pernMap, confirmMap){
   const allPeopleBlock = secciones.flatMap(s=>s.people);
   let rows='';
   secciones.forEach(sec=>{
-    rows += `<tr><td class="name-cell"><button class="small-btn" style="border:none;background:none;padding:0;font-weight:600;color:var(--ink);text-decoration:underline;cursor:pointer;" onclick="togglePernoctaView('${sec.code}')">${sec.code}</button> <span style="color:var(--ink-soft)">(${sec.people.length})</span>${celdaConfirmados(sec.people, confirmMap)}</td>`;
+    rows += `<tr><td class="name-cell"><span class="sec-nom"><button class="small-btn" style="border:none;background:none;padding:0;font-weight:600;color:var(--ink);text-decoration:underline;cursor:pointer;" onclick="togglePernoctaView('${sec.code}')">${sec.code}</button> <span style="color:var(--ink-soft)">(${sec.people.length})</span></span>${celdaConfirmados(sec.people, confirmMap)}</td>`;
     for(let d=0; d<pernoctaDiasCount(); d++){ const n = sec.people.filter(p=>valFor(p.id,d)).length; rows += `<td class="mono ${countCellClass(n, sec.people.length)}">${n}/${sec.people.length}</td>`; }
     const nConf = sec.people.filter(p=>confirmMap[p.id]).length;
     rows += '</tr>';
@@ -12147,18 +12561,18 @@ function pernoctaCompanyBlockHtml(c, secciones, pernMap, confirmMap){
   let thead = '<thead><tr class="daynames"><th class="name-cell">Sección<span class="colhead-sub">✅ confirmados esta semana</span></th>';
   for(let d=0; d<pernoctaDiasCount(); d++) thead += `<th>${DAY_NAMES[(d)%7]}<span class="colhead-sub">${fmt(diaPern(ACTIVE_WEEK,d))}</span></th>`;
   thead += '</tr></thead>';
-  let tfootTotal = `<tfoot><tr><td class="name-cell">TOTAL ${c}ª CÍA <span style="color:var(--ink-soft);font-weight:400;">(${allPeopleBlock.length})</span>${celdaConfirmados(allPeopleBlock, confirmMap)}</td>`;
+  let tfootTotal = `<tfoot><tr><td class="name-cell"><span class="sec-nom">TOTAL ${c}ª CÍA <span style="color:var(--ink-soft);font-weight:400;">(${allPeopleBlock.length})</span></span>${celdaConfirmados(allPeopleBlock, confirmMap)}</td>`;
   for(let d=0; d<pernoctaDiasCount(); d++){ const n = allPeopleBlock.filter(p=>valFor(p.id,d)).length; tfootTotal += `<td class="mono ${countCellClass(n, allPeopleBlock.length)}">${n}/${allPeopleBlock.length}</td>`; }
 
   tfootTotal += '</tr></tfoot>';
 
   let details = '';
-  secciones.forEach(sec=>{ if(viewedPernoctaSections.has(sec.code)) details += pernoctaViewOnlyTable(sec, pernMap, confirmMap); });
+  secciones.forEach(sec=>{ if(viewedPernoctaSections.has(sec.code)) details += expandedPernoctaSections.has(sec.code) ? pernoctaDetailTable(sec, pernMap, confirmMap) : pernoctaViewOnlyTable(sec, pernMap, confirmMap); });
 
   return `<div class="company-block">
     <div class="company-head"><h4>${c}ª Compañía</h4><span class="chev">${SECTIONS_PER_COMPANY} secciones</span></div>
     <div class="company-body">
-      ${PREFS.totales==='cajas' ? '' : `<p class="small-note" style="margin-top:0;">Toca el número de sección (ej. "111") para verla sin entrar en modo edición.</p>
+      ${PREFS.totales==='cajas' ? '' : `<p class="small-note" style="margin-top:0;">Toca el número de sección (ej. "111") para verla; para cambiar algo, toca el lápiz ✏️ de su tabla.</p>
       <div class="table-scroll"><table class="roster roster-totales">${thead}<tbody>${rows}</tbody>${tfootTotal}</table></div>`}
       ${details}
     </div>
@@ -12461,7 +12875,7 @@ async function _renderAdminPernoctasImpl(){
        + sinCiudad.map(p=>`<div class="uso-fila"><div class="uso-quien"><b>${escHtml(p.apellidos+', '+p.nombre)}</b><span class="uso-det">Sección ${c}${p.seccion}</span></div><input type="text" id="sc-ciu-${p.id}" list="ciudades-lista-admin" placeholder="Ciudad" autocomplete="off" style="width:130px;padding:6px 8px;border:1px solid var(--danger);border-radius:8px;background:var(--paper);color:var(--ink);font-family:inherit;"><button class="small-btn" onclick="guardarCiudadFurry('${p.id}')">Guardar</button></div>`).join('')
     : '<p class="small-note">✅ Todos los que duermen fuera esta semana tienen ciudad.</p>';
   document.getElementById('admin-pernocta-cajas').innerHTML = adminCajas('admin-p', [
-    { id:'editar', icono:'✏️', titulo:'Editar', sub:'Dónde duerme cada persona', tituloPanel:'Editar pernoctas', cuerpo:pernoctaEditarHtml(secciones, pernMap, confirmMapPern) },
+    ...(PREFS.totales==='cajas' ? [{ id:'editar', icono:'✏️', titulo:'Editar', sub:'Dónde duerme cada persona', tituloPanel:'Editar pernoctas', cuerpo:pernoctaEditarHtml(secciones, pernMap, confirmMapPern) }] : []),
     ...(CIUDAD_OK ? [{ id:'sinciudad', icono:'🏙️', titulo:'Sin ciudad', sub: sinCiudad.length ? `${sinCiudad.length} sin ciudad` : 'Todos la tienen', badge:(sinCiudad.length||''), tituloPanel:'Duermen fuera y no han puesto la ciudad', cuerpo:cuerpoSinCiudad }] : []),
     ...cajasPernBase,
   ]);
@@ -13067,7 +13481,7 @@ function servMasHerramientas(forzar){
 setTimeout(()=>{ try{ if(localStorage.getItem('pk_serv_mas')==='1') servMasHerramientas(true); }catch(e){} }, 0);
 /* 🎨 Iconos dibujados para las cajas (en vez de emojis): mismo estilo a dos tonos que la barra de abajo, cada uno con su color.
    Una sola pieza para toda la app: cualquier «.caja-ico» o «.pb-ico» que aparezca con un emoji conocido se cambia por su icono. */
-const ICO_CAJAS = {"📢": ["#E89A5C", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 10v4h3l9.5 5V5L6 10z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M3 10v4h3l9.5 5V5L6 10z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18.5 9a4.2 4.2 0 0 1 0 6M6 14l1.4 5.2h2.6l-1-5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "👥": ["#C39BE0", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"8\" r=\"3.6\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M2.5 20v-1.3a4.7 4.7 0 0 1 4.7-4.7h3.6a4.7 4.7 0 0 1 4.7 4.7V20z\" fill=\"currentColor\" opacity=\".28\"/><circle cx=\"9\" cy=\"8\" r=\"3.6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M2.5 20v-1.3a4.7 4.7 0 0 1 4.7-4.7h3.6a4.7 4.7 0 0 1 4.7 4.7V20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M16.2 4.6a3.6 3.6 0 0 1 0 6.9M18.6 14.3a4.7 4.7 0 0 1 2.9 4.4V20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🎖": ["#E0B84A", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7.4 2.5 10.2 8.6M16.6 2.5l-2.8 6.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"14.6\" r=\"5.6\" fill=\"currentColor\" opacity=\".28\"/><circle cx=\"12\" cy=\"14.6\" r=\"5.6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"m12 11.4 1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z\" fill=\"currentColor\"/></svg>"], "📊": ["#7FA8D6", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3.5\" fill=\"currentColor\" opacity=\".28\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M8 16.5v-4M12 16.5v-8M16 16.5v-6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🥗": ["#8FC16E", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4.5 19.5c0-8.5 5.3-14 15-15-1 9.7-6.5 15-15 15z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M4.5 19.5c0-8.5 5.3-14 15-15-1 9.7-6.5 15-15 15z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M4.5 19.5 13.5 10.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🍽": ["#8FC16E", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12.5\" r=\"6.2\" fill=\"currentColor\" opacity=\".28\"/><circle cx=\"12\" cy=\"12.5\" r=\"6.2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"12.5\" r=\"3.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M2.6 3.2v4.3c0 1 .8 1.8 1.8 1.8M6.2 3.2v4.3c0 1-.8 1.8-1.8 1.8M4.4 3.2v18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M21.4 21.2V3.4c-1.9.6-3 2.6-3 5.3v4.1h3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "✏": ["#E0B84A", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20l1.1-4.4L16 4.7l3.3 3.3L8.4 18.9z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M4 20l1.1-4.4L16 4.7l3.3 3.3L8.4 18.9z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"m13.8 6.9 3.3 3.3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "✍": ["#E0B84A", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20l1.1-4.4L16 4.7l3.3 3.3L8.4 18.9z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M4 20l1.1-4.4L16 4.7l3.3 3.3L8.4 18.9z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"m13.8 6.9 3.3 3.3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "📣": ["#E89A5C", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 10v4h3l9.5 5V5L6 10z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M3 10v4h3l9.5 5V5L6 10z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18.5 9a4.2 4.2 0 0 1 0 6M6 14l1.4 5.2h2.6l-1-5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "📅": ["#7FA8D6", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\" fill=\"currentColor\" opacity=\".28\"/><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M3 10h18M8 3v4M16 3v4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"6.8\" y=\"12.8\" width=\"3.4\" height=\"3.4\" rx=\".7\" fill=\"currentColor\"/></svg>"], "⛺": ["#8FC16E", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2.5 20 12 4l9.5 16z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M2.5 20 12 4l9.5 16z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M12 20l-3.4-6h6.8z\" fill=\"currentColor\"/></svg>"], "⚙": ["#C39BE0", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"6.4\" fill=\"currentColor\" opacity=\".28\"/><circle cx=\"12\" cy=\"12\" r=\"3.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"12\" r=\"6.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🔍": ["#6CC4B8", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\" fill=\"currentColor\" opacity=\".28\"/><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"m15.6 15.6 5 5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🔎": ["#6CC4B8", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\" fill=\"currentColor\" opacity=\".28\"/><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"m15.6 15.6 5 5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🏢": ["#7FA8D6", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"3\" width=\"11\" height=\"18\" rx=\"1.6\" fill=\"currentColor\" opacity=\".28\"/><rect x=\"4\" y=\"3\" width=\"11\" height=\"18\" rx=\"1.6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M15 9h4.4c.3 0 .6.3.6.6V21H15M7.5 7h4M7.5 11h4M7.5 15h4M3 21h18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🆘": ["#E57373", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"currentColor\" opacity=\".28\"/><circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"12\" r=\"4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"m5.6 5.6 3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🏙": ["#6CC4B8", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"10\" r=\"2.6\" fill=\"currentColor\"/></svg>"], "📒": ["#E0B84A", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 3.5h11a3 3 0 0 1 3 3v14H8a3 3 0 0 1-3-3z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M5 3.5h11a3 3 0 0 1 3 3v14H8a3 3 0 0 1-3-3z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M5 17.5a3 3 0 0 1 3-3h11M9 7.5h6M9 10.5h4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🔮": ["#C39BE0", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m4 20 10-10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M16 3l.9 2.1L19 6l-2.1.9L16 9l-.9-2.1L13 6l2.1-.9zM19.5 11l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6zM9 3.5l.5 1.1 1.1.5-1.1.5L9 6.7l-.5-1.1-1.1-.5 1.1-.5z\" fill=\"currentColor\"/></svg>"], "📥": ["#7FA8D6", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 13l2.6-8h12.8L21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M3 13l2.6-8h12.8L21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M3 13h5l1.5 3h5l1.5-3h5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "💸": ["#8FC16E", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><ellipse cx=\"12\" cy=\"7\" rx=\"7\" ry=\"3\" fill=\"currentColor\" opacity=\".28\"/><ellipse cx=\"12\" cy=\"7\" rx=\"7\" ry=\"3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "📤": ["#6CC4B8", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"14\" width=\"16\" height=\"6.5\" rx=\"2\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M12 15V4M7.5 8.5 12 4l4.5 4.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "👁": ["#6CC4B8", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"12\" r=\"3\" fill=\"currentColor\"/></svg>"], "ℹ": ["#7FA8D6", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.5\" fill=\"currentColor\" opacity=\".28\"/><circle cx=\"12\" cy=\"12\" r=\"9.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M12 11v6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"7.6\" r=\"1.35\" fill=\"currentColor\"/></svg>"], "📄": ["#7FA8D6", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 2.5h8l4.5 4.5v14.5H6z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M6 2.5h8l4.5 4.5v14.5H6z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M14 2.5V7h4.5M9 12h6M9 15.5h6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🎌": ["#E57373", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 4h11l-2 4 2 4H5z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M5 21V4h11l-2 4 2 4H5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "➕": ["#8FC16E", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.5\" fill=\"currentColor\" opacity=\".28\"/><circle cx=\"12\" cy=\"12\" r=\"9.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M12 8v8M8 12h8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🟢": ["#8FC16E", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2 9.5a14 14 0 0 1 20 0M5 12.8a10 10 0 0 1 14 0M8.2 16a5.6 5.6 0 0 1 7.6 0\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"19.3\" r=\"1.7\" fill=\"currentColor\"/></svg>"], "🪖": ["#8FC16E", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 16.5a9 9 0 0 1 18 0z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M3 16.5a9 9 0 0 1 18 0z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M2 16.5h20M12 7.5v9\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🚨": ["#E57373", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6.5 18v-5.5a5.5 5.5 0 0 1 11 0V18z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M6.5 18v-5.5a5.5 5.5 0 0 1 11 0V18M4.5 21h15v-1.2a1.8 1.8 0 0 0-1.8-1.8H6.3a1.8 1.8 0 0 0-1.8 1.8z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M12 2.3v1.6M3.4 6l1.2 1.1M20.6 6l-1.2 1.1M12 10.2v5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🕒": ["#7FA8D6", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.5\" fill=\"currentColor\" opacity=\".28\"/><circle cx=\"12\" cy=\"12\" r=\"9.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M12 6.5V12l3.5 2.2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🧳": ["#E89A5C", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"7\" width=\"17\" height=\"13\" rx=\"2.5\" fill=\"currentColor\" opacity=\".28\"/><rect x=\"3.5\" y=\"7\" width=\"17\" height=\"13\" rx=\"2.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M9 7V4.8c0-.7.5-1.3 1.2-1.3h3.6c.7 0 1.2.6 1.2 1.3V7M8.5 7v13M15.5 7v13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🚫": ["#E57373", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.5\" fill=\"currentColor\" opacity=\".28\"/><circle cx=\"12\" cy=\"12\" r=\"9.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"m5.3 5.3 13.4 13.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "⋯": ["#B9B39C", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"5.5\" cy=\"12\" r=\"2\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"12\" r=\"2\" fill=\"currentColor\"/><circle cx=\"18.5\" cy=\"12\" r=\"2\" fill=\"currentColor\"/></svg>"], "📋": ["#E0B84A", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4.5\" y=\"4\" width=\"15\" height=\"17.5\" rx=\"2.5\" fill=\"currentColor\" opacity=\".28\"/><rect x=\"4.5\" y=\"4\" width=\"15\" height=\"17.5\" rx=\"2.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"8.5\" y=\"2.5\" width=\"7\" height=\"3.5\" rx=\"1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M8.5 11h7M8.5 15h5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "📝": ["#E0B84A", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4.5\" y=\"4\" width=\"15\" height=\"17.5\" rx=\"2.5\" fill=\"currentColor\" opacity=\".28\"/><rect x=\"4.5\" y=\"4\" width=\"15\" height=\"17.5\" rx=\"2.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"8.5\" y=\"2.5\" width=\"7\" height=\"3.5\" rx=\"1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M8.5 11h7M8.5 15h5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🍳": ["#8FC16E", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12.5\" r=\"6.2\" fill=\"currentColor\" opacity=\".28\"/><circle cx=\"12\" cy=\"12.5\" r=\"6.2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"12.5\" r=\"3.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M2.6 3.2v4.3c0 1 .8 1.8 1.8 1.8M6.2 3.2v4.3c0 1-.8 1.8-1.8 1.8M4.4 3.2v18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M21.4 21.2V3.4c-1.9.6-3 2.6-3 5.3v4.1h3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🛏": ["#7FA8D6", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"2.5\" y=\"11\" width=\"19\" height=\"6\" rx=\"1.8\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M2.5 19.5V9M2.5 17h19v2.5M21.5 17v-4a2 2 0 0 0-2-2H10.5v6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"4.6\" y=\"12.2\" width=\"4\" height=\"2.9\" rx=\"1.2\" fill=\"currentColor\"/></svg>"]};
+const ICO_CAJAS = {"📢": ["#E89A5C", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 10v4h3l9.5 5V5L6 10z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M3 10v4h3l9.5 5V5L6 10z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18.5 9a4.2 4.2 0 0 1 0 6M6 14l1.4 5.2h2.6l-1-5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "👥": ["#C39BE0", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"8\" r=\"3.6\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M2.5 20v-1.3a4.7 4.7 0 0 1 4.7-4.7h3.6a4.7 4.7 0 0 1 4.7 4.7V20z\" fill=\"currentColor\" opacity=\".28\"/><circle cx=\"9\" cy=\"8\" r=\"3.6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M2.5 20v-1.3a4.7 4.7 0 0 1 4.7-4.7h3.6a4.7 4.7 0 0 1 4.7 4.7V20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M16.2 4.6a3.6 3.6 0 0 1 0 6.9M18.6 14.3a4.7 4.7 0 0 1 2.9 4.4V20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🎖": ["#E0B84A", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7.4 2.5 10.2 8.6M16.6 2.5l-2.8 6.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"14.6\" r=\"5.6\" fill=\"currentColor\" opacity=\".28\"/><circle cx=\"12\" cy=\"14.6\" r=\"5.6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"m12 11.4 1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z\" fill=\"currentColor\"/></svg>"], "📊": ["#7FA8D6", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3.5\" fill=\"currentColor\" opacity=\".28\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M8 16.5v-4M12 16.5v-8M16 16.5v-6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🥗": ["#8FC16E", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4.5 19.5c0-8.5 5.3-14 15-15-1 9.7-6.5 15-15 15z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M4.5 19.5c0-8.5 5.3-14 15-15-1 9.7-6.5 15-15 15z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M4.5 19.5 13.5 10.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🍽": ["#8FC16E", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12.5\" r=\"6.2\" fill=\"currentColor\" opacity=\".28\"/><circle cx=\"12\" cy=\"12.5\" r=\"6.2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"12.5\" r=\"3.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M2.6 3.2v4.3c0 1 .8 1.8 1.8 1.8M6.2 3.2v4.3c0 1-.8 1.8-1.8 1.8M4.4 3.2v18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M21.4 21.2V3.4c-1.9.6-3 2.6-3 5.3v4.1h3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "✏": ["#E0B84A", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20l1.1-4.4L16 4.7l3.3 3.3L8.4 18.9z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M4 20l1.1-4.4L16 4.7l3.3 3.3L8.4 18.9z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"m13.8 6.9 3.3 3.3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "✍": ["#E0B84A", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20l1.1-4.4L16 4.7l3.3 3.3L8.4 18.9z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M4 20l1.1-4.4L16 4.7l3.3 3.3L8.4 18.9z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"m13.8 6.9 3.3 3.3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "📣": ["#E89A5C", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 10v4h3l9.5 5V5L6 10z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M3 10v4h3l9.5 5V5L6 10z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18.5 9a4.2 4.2 0 0 1 0 6M6 14l1.4 5.2h2.6l-1-5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "📅": ["#7FA8D6", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\" fill=\"currentColor\" opacity=\".28\"/><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M3 10h18M8 3v4M16 3v4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"6.8\" y=\"12.8\" width=\"3.4\" height=\"3.4\" rx=\".7\" fill=\"currentColor\"/></svg>"], "⛺": ["#8FC16E", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2.5 20 12 4l9.5 16z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M2.5 20 12 4l9.5 16z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M12 20l-3.4-6h6.8z\" fill=\"currentColor\"/></svg>"], "⚙": ["#C39BE0", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"6.4\" fill=\"currentColor\" opacity=\".28\"/><circle cx=\"12\" cy=\"12\" r=\"3.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"12\" r=\"6.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🔍": ["#6CC4B8", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\" fill=\"currentColor\" opacity=\".28\"/><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"m15.6 15.6 5 5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🔎": ["#6CC4B8", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\" fill=\"currentColor\" opacity=\".28\"/><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"m15.6 15.6 5 5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🏢": ["#7FA8D6", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"3\" width=\"11\" height=\"18\" rx=\"1.6\" fill=\"currentColor\" opacity=\".28\"/><rect x=\"4\" y=\"3\" width=\"11\" height=\"18\" rx=\"1.6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M15 9h4.4c.3 0 .6.3.6.6V21H15M7.5 7h4M7.5 11h4M7.5 15h4M3 21h18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🆘": ["#E57373", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"currentColor\" opacity=\".28\"/><circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"12\" r=\"4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"m5.6 5.6 3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🏙": ["#6CC4B8", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"10\" r=\"2.6\" fill=\"currentColor\"/></svg>"], "📒": ["#E0B84A", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 3.5h11a3 3 0 0 1 3 3v14H8a3 3 0 0 1-3-3z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M5 3.5h11a3 3 0 0 1 3 3v14H8a3 3 0 0 1-3-3z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M5 17.5a3 3 0 0 1 3-3h11M9 7.5h6M9 10.5h4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🔮": ["#C39BE0", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m4 20 10-10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M16 3l.9 2.1L19 6l-2.1.9L16 9l-.9-2.1L13 6l2.1-.9zM19.5 11l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6zM9 3.5l.5 1.1 1.1.5-1.1.5L9 6.7l-.5-1.1-1.1-.5 1.1-.5z\" fill=\"currentColor\"/></svg>"], "📥": ["#7FA8D6", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 13l2.6-8h12.8L21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M3 13l2.6-8h12.8L21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M3 13h5l1.5 3h5l1.5-3h5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "💸": ["#8FC16E", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><ellipse cx=\"12\" cy=\"7\" rx=\"7\" ry=\"3\" fill=\"currentColor\" opacity=\".28\"/><ellipse cx=\"12\" cy=\"7\" rx=\"7\" ry=\"3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "📤": ["#6CC4B8", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"14\" width=\"16\" height=\"6.5\" rx=\"2\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M12 15V4M7.5 8.5 12 4l4.5 4.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "👁": ["#6CC4B8", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"12\" r=\"3\" fill=\"currentColor\"/></svg>"], "ℹ": ["#7FA8D6", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.5\" fill=\"currentColor\" opacity=\".28\"/><circle cx=\"12\" cy=\"12\" r=\"9.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M12 11v6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"7.6\" r=\"1.35\" fill=\"currentColor\"/></svg>"], "📄": ["#7FA8D6", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 2.5h8l4.5 4.5v14.5H6z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M6 2.5h8l4.5 4.5v14.5H6z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M14 2.5V7h4.5M9 12h6M9 15.5h6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🎌": ["#E57373", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 4h11l-2 4 2 4H5z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M5 21V4h11l-2 4 2 4H5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "➕": ["#8FC16E", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.5\" fill=\"currentColor\" opacity=\".28\"/><circle cx=\"12\" cy=\"12\" r=\"9.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M12 8v8M8 12h8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🟢": ["#8FC16E", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2 9.5a14 14 0 0 1 20 0M5 12.8a10 10 0 0 1 14 0M8.2 16a5.6 5.6 0 0 1 7.6 0\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"19.3\" r=\"1.7\" fill=\"currentColor\"/></svg>"], "🪖": ["#8FC16E", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 16.5a9 9 0 0 1 18 0z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M3 16.5a9 9 0 0 1 18 0z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M2 16.5h20M12 7.5v9\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🚨": ["#E57373", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6.5 18v-5.5a5.5 5.5 0 0 1 11 0V18z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M6.5 18v-5.5a5.5 5.5 0 0 1 11 0V18M4.5 21h15v-1.2a1.8 1.8 0 0 0-1.8-1.8H6.3a1.8 1.8 0 0 0-1.8 1.8z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M12 2.3v1.6M3.4 6l1.2 1.1M20.6 6l-1.2 1.1M12 10.2v5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🕒": ["#7FA8D6", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.5\" fill=\"currentColor\" opacity=\".28\"/><circle cx=\"12\" cy=\"12\" r=\"9.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M12 6.5V12l3.5 2.2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🧳": ["#E89A5C", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"7\" width=\"17\" height=\"13\" rx=\"2.5\" fill=\"currentColor\" opacity=\".28\"/><rect x=\"3.5\" y=\"7\" width=\"17\" height=\"13\" rx=\"2.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M9 7V4.8c0-.7.5-1.3 1.2-1.3h3.6c.7 0 1.2.6 1.2 1.3V7M8.5 7v13M15.5 7v13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🚫": ["#E57373", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.5\" fill=\"currentColor\" opacity=\".28\"/><circle cx=\"12\" cy=\"12\" r=\"9.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"m5.3 5.3 13.4 13.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "⋯": ["#B9B39C", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"5.5\" cy=\"12\" r=\"2\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"12\" r=\"2\" fill=\"currentColor\"/><circle cx=\"18.5\" cy=\"12\" r=\"2\" fill=\"currentColor\"/></svg>"], "📋": ["#E0B84A", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4.5\" y=\"4\" width=\"15\" height=\"17.5\" rx=\"2.5\" fill=\"currentColor\" opacity=\".28\"/><rect x=\"4.5\" y=\"4\" width=\"15\" height=\"17.5\" rx=\"2.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"8.5\" y=\"2.5\" width=\"7\" height=\"3.5\" rx=\"1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M8.5 11h7M8.5 15h5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "📝": ["#E0B84A", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4.5\" y=\"4\" width=\"15\" height=\"17.5\" rx=\"2.5\" fill=\"currentColor\" opacity=\".28\"/><rect x=\"4.5\" y=\"4\" width=\"15\" height=\"17.5\" rx=\"2.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"8.5\" y=\"2.5\" width=\"7\" height=\"3.5\" rx=\"1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M8.5 11h7M8.5 15h5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🍳": ["#8FC16E", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12.5\" r=\"6.2\" fill=\"currentColor\" opacity=\".28\"/><circle cx=\"12\" cy=\"12.5\" r=\"6.2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"12.5\" r=\"3.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M2.6 3.2v4.3c0 1 .8 1.8 1.8 1.8M6.2 3.2v4.3c0 1-.8 1.8-1.8 1.8M4.4 3.2v18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M21.4 21.2V3.4c-1.9.6-3 2.6-3 5.3v4.1h3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🛏": ["#7FA8D6", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"2.5\" y=\"11\" width=\"19\" height=\"6\" rx=\"1.8\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M2.5 19.5V9M2.5 17h19v2.5M21.5 17v-4a2 2 0 0 0-2-2H10.5v6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"4.6\" y=\"12.2\" width=\"4\" height=\"2.9\" rx=\"1.2\" fill=\"currentColor\"/></svg>"], "📈": ["#6FC3B8", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 20h18V7l-6 6-4-4-8 8z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M3 3.5V20.5h17.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M6 16l5-5 4 4 6-6.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M16.5 8.5H21V13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🩺": ["#E57373", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 21s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 8.4 4.2 4.2 0 0 1 19.5 11c0 5.4-7.5 10-7.5 10z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M12 21s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 8.4 4.2 4.2 0 0 1 19.5 11c0 5.4-7.5 10-7.5 10z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M6 13.5h3l1.5-2.5 2 4.5 1.5-2h4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "📜": ["#D9B26A", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 4h11.5v14a2.5 2.5 0 0 1-2.5 2.5H6z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M17.5 17.5V4H6v13.5M3.5 17.5H15v.5a2.5 2.5 0 0 0 5 0V4.5A1.5 1.5 0 0 0 18.5 3H7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M9 8h5.5M9 11.2h5.5M9 14.4h3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🔑": ["#E0B84A", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"15\" r=\"4.6\" fill=\"currentColor\" opacity=\".28\"/><circle cx=\"8\" cy=\"15\" r=\"4.6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M11.3 11.7 20 3M16.5 6.5l2.6 2.6M14.3 8.7l2 2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"7.4\" cy=\"15.6\" r=\"1.3\" fill=\"currentColor\"/></svg>"], "🧾": ["#8FC16E", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 3h14v18l-2.3-1.5L14.3 21 12 19.5 9.7 21l-2.4-1.5L5 21z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M5 3h14v18l-2.3-1.5L14.3 21 12 19.5 9.7 21l-2.4-1.5L5 21z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M8.5 8h7M8.5 11.5h7M8.5 15h4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "💡": ["#F2CC5B", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 2.8a6.5 6.5 0 0 0-3.8 11.8c.6.5 1 1.2 1 2V17h5.6v-.4c0-.8.4-1.5 1-2A6.5 6.5 0 0 0 12 2.8z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M12 2.8a6.5 6.5 0 0 0-3.8 11.8c.6.5 1 1.2 1 2V17h5.6v-.4c0-.8.4-1.5 1-2A6.5 6.5 0 0 0 12 2.8z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M9.5 20h5M10.5 22.2h3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🎄": ["#5FAE6A", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 2.5 6 10h3l-4.5 6h5V21h5v-5h5L15 10h3z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M12 2.5 6 10h3l-4.5 6h15L15 10h3zM10 16v5h4v-5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"10\" cy=\"12.5\" r=\"1\" fill=\"currentColor\"/><circle cx=\"14.2\" cy=\"14\" r=\"1\" fill=\"currentColor\"/></svg>"], "🌉": ["#7FA8D6", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2.5 14.5c3-5.5 6-8 9.5-8s6.5 2.5 9.5 8z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M2.5 14.5h19M2.5 14.5c3-5.5 6-8 9.5-8s6.5 2.5 9.5 8M7 14.5V10M12 14.5V6.5M17 14.5V10M4.5 14.5v4M19.5 14.5v4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M2.5 21c1.6 0 1.6-1 3.2-1s1.6 1 3.2 1 1.6-1 3.2-1 1.6 1 3.2 1 1.6-1 3.2-1 1.6 1 3 1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "🛡": ["#7FA8D6", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 2.6 19.5 5.5v5.8c0 4.6-3.1 8.4-7.5 10.1-4.4-1.7-7.5-5.5-7.5-10.1V5.5z\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M12 2.6 19.5 5.5v5.8c0 4.6-3.1 8.4-7.5 10.1-4.4-1.7-7.5-5.5-7.5-10.1V5.5z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"m8.6 12 2.3 2.3 4.6-4.8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], "👤": ["#C39BE0", "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\" fill=\"currentColor\" opacity=\".28\"/><path d=\"M4 21v-1.2A5.8 5.8 0 0 1 9.8 14h4.4a5.8 5.8 0 0 1 5.8 5.8V21z\" fill=\"currentColor\" opacity=\".28\"/><circle cx=\"12\" cy=\"8\" r=\"4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M4 21v-1.2A5.8 5.8 0 0 1 9.8 14h4.4a5.8 5.8 0 0 1 5.8 5.8V21\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"]};
 function icoCajasAplicar(){
   document.querySelectorAll('.caja-ico:not([data-ci]),.pb-ico:not([data-ci])').forEach(el=>{
     el.dataset.ci = '1';
