@@ -1105,6 +1105,67 @@ table.roster.roster-totales thead th{font-size:.68rem;}
 .avisos-sem:not(:has(> div:not(:empty))){display:none;}
 #screen-alumno .confirm-box{margin-top:0;}
 .cal-plegar{display:block;margin:10px auto 0;border:1px solid var(--line);background:none;color:var(--ink-soft);font:inherit;font-weight:700;font-size:.8rem;border-radius:10px;padding:8px 14px;cursor:pointer;}
+/* 🧹 Furry, cuartel y mandos: menos ruido */
+.plazo-mini{display:flex;justify-content:flex-end;margin:-4px 0 10px;}
+.plazo-mini .small-btn{font-size:.8rem;padding:7px 12px;}
+.export-fila{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);}
+.export-fila > span{flex:1 1 160px;display:block;font-size:.88rem;line-height:1.25;}
+.export-fila > span small{display:block;font-size:.72rem;color:var(--ink-soft);}
+.cu-vistas{display:grid !important;grid-template-columns:repeat(3,1fr);}
+.export-fila .small-btn{font-weight:700;}
+#serv-cajas .caja[data-extra]{order:2;}
+#serv-cajas .serv-mas{order:1;border-style:dashed;}
+#serv-cajas.ver-todo .serv-mas{order:3;}
+#serv-cajas:not(.ver-todo) .caja[data-extra]{display:none;}
+.serv-mas .caja-ico{font-weight:900;}
+.cu-vistas{margin:6px 0 4px;}
+.cu-vistas button{font-size:.8rem;}
+@media(max-width:760px){
+  /* Cajas del Furry: más bajas (icono al lado del título, sin subtítulo) */
+  #admin-cajas .cajas-grid,#admin-pernocta-cajas .cajas-grid{gap:8px;}
+  #admin-cajas .caja,#admin-pernocta-cajas .caja{flex-direction:row;align-items:center;gap:10px;min-height:58px;padding:10px 12px;}
+  #admin-cajas .caja-ico,#admin-pernocta-cajas .caja-ico{font-size:1.45rem;margin:0;}
+  #admin-cajas .caja-sub,#admin-pernocta-cajas .caja-sub{display:none;}
+  #admin-cajas .caja-tit,#admin-pernocta-cajas .caja-tit{font-size:.84rem;line-height:1.2;}
+  /* Personal (Furry y mandos): los filtros en una fila que se desliza */
+  .pe-tiles{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;}
+  .pe-tile{flex:0 0 auto;flex-direction:row;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;}
+  .pe-tile:hover{transform:none;}
+  .pe-tile .t-ico{font-size:1.05rem;}
+  .pe-tile b{font-size:1rem;}
+  .pe-tile small{font-size:.76rem;white-space:nowrap;}
+  /* Cuartel: los días en una sola fila que se desliza */
+  .cuartel-dias{display:flex !important;flex-wrap:nowrap !important;overflow-x:auto;gap:6px;padding-bottom:4px;scrollbar-width:thin;}
+  .cuartel-dias .small-btn{flex:0 0 auto;white-space:nowrap;}
+  .cu-vistas button{font-size:.76rem;padding:9px 4px;white-space:nowrap;}
+  /* 👥 Personal (Furry y mandos) en el móvil: más limpio */
+  .pe-lista-det>summary{flex-wrap:wrap;row-gap:6px;}
+  .pe-lista-det>summary::after{margin-left:auto;}
+  .pe-lista-det>summary .fiab-modo{margin:0 !important;width:100%;justify-content:flex-start;flex-wrap:nowrap;gap:8px;}
+  .pe-lista-det>summary .fiab-modo > span:first-child{display:none;}
+  .pe-lista-det>summary .fiab-modo .semanas-toggle{flex:0 0 auto;}
+  .pe-lista-det>summary .fiab-modo .semanas-toggle button{padding:7px 12px;font-size:.78rem;}
+  .pe-cia-fiab{font-size:.85rem !important;padding:4px 10px;}
+  .pe-sec-fiab small{display:none;}
+  .pe-sec-fiab{font-size:.82rem;padding:3px 9px;gap:4px;}
+  .pe-sech > b{display:none;}
+  .pe-sech{flex-wrap:nowrap;overflow:hidden;}
+  .pe-sech .gp-cuenta{white-space:nowrap;}
+  [id^="pe-secb-"] .pe-cab > .pe-sec{display:none;}
+  .pe-cab .pe-t{font-size:.7rem;}
+  .pe-cuenta{margin:0 0 6px;}
+  .pases-btns{gap:8px;}
+  .pases-btn{padding:9px 11px;border-radius:13px;column-gap:9px;}
+  .pases-btn small{display:none;}
+  .pases-orden:not(.compacto){flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin;}
+  .pases-orden:not(.compacto) .po-t{display:none;}
+  .pases-orden:not(.compacto) .po-btn{flex:0 0 auto;padding:6px 11px;font-size:.76rem;white-space:nowrap;}
+  #admin-pe-cajas .cajas-grid{gap:8px;}
+  #admin-pe-cajas .caja{flex-direction:row;align-items:center;gap:10px;min-height:58px;padding:10px 12px;}
+  #admin-pe-cajas .caja-ico{font-size:1.45rem;margin:0;}
+  #admin-pe-cajas .caja-sub{display:none;}
+  #admin-pe-cajas .caja-tit{font-size:.84rem;line-height:1.2;}
+}
 /* Iconos de la barra de pestañas (a dos tonos, con su color) */
 .module-btn .mb-ico svg{display:block;}
 [id$="-mod-comidas-btn"]{--ico:#8FC16E;} [id$="-mod-pernoctas-btn"]{--ico:#7FA8D6;} [id$="-mod-servicios-btn"]{--ico:#E0B84A;}
@@ -1704,19 +1765,19 @@ aplicarTema();
     <div class="blq" data-blq="a-plazo"><div id="admin-notice"></div></div>
 
     <div id="admin-comidas-mod" class="blq-mod">
-      <div class="blq" data-blq="a-c-exportar"><div id="admin-controls"></div></div>
       <div class="blq" data-blq="a-c-resumen"><div class="summary-grid" id="admin-comidas-summary"></div></div>
       <div class="blq" data-blq="a-c-tabla"><div id="admin-companies"></div></div>
       <div class="blq" data-blq="a-c-cajas"><div id="admin-cajas"></div></div>
+      <div class="blq" data-blq="a-c-exportar"><div id="admin-controls"></div></div>
       <div class="blq" data-blq="a-c-confirm"><div id="admin-confirm-bottom"></div></div>
       <div class="blq" data-blq="a-c-totales"><div class="grand-total" id="admin-grand"></div></div>
     </div>
 
     <div id="admin-pernoctas-mod" class="hidden blq-mod">
-      <div class="blq" data-blq="a-p-exportar"><div id="admin-pernocta-controls"></div></div>
       <div class="blq" data-blq="a-p-resumen"><div class="summary-grid" id="admin-pernocta-summary"></div></div>
       <div class="blq" data-blq="a-p-tabla"><div id="admin-pernocta-companies"></div></div>
       <div class="blq" data-blq="a-p-cajas"><div id="admin-pernocta-cajas"></div></div>
+      <div class="blq" data-blq="a-p-exportar"><div id="admin-pernocta-controls"></div></div>
       <div class="blq" data-blq="a-p-confirm"><div id="admin-pernocta-confirm-bottom"></div></div>
     </div>
 
@@ -1735,18 +1796,19 @@ aplicarTema();
       <div class="blq" data-blq="a-s-semana"><div id="admin-serv-week-select"></div></div>
       <div class="blq" data-blq="a-s-cuadrante"><h3 class="section-title">Cuadrante de servicios</h3>
       <div class="cajas-grid mini" id="serv-cajas">
-        <button type="button" class="caja" onclick="abrirLecturaServicios()"><span class="caja-ico">📣</span><span class="caja-tit">Leer servicios</span><span class="caja-sub">Lo que se lee esta noche</span></button>
-        <button type="button" class="caja" onclick="abrirPuentesServicios()"><span class="caja-ico">🎌</span><span class="caja-tit">Puentes</span><span class="caja-sub">Qué días son de fin de semana</span></button>
+        <button type="button" class="caja" data-extra="1" onclick="abrirLecturaServicios()"><span class="caja-ico">📣</span><span class="caja-tit">Leer servicios</span><span class="caja-sub">Lo que se lee esta noche</span></button>
+        <button type="button" class="caja" data-extra="1" onclick="abrirPuentesServicios()"><span class="caja-ico">🎌</span><span class="caja-tit">Puentes</span><span class="caja-sub">Qué días son de fin de semana</span></button>
         <button type="button" class="caja" onclick="libAbrirFurry()"><span class="caja-ico">📒</span><span class="caja-tit">Libro de guardias</span><span class="caja-sub">Generar y enviar a firmar</span></button>
         <button type="button" class="caja" data-caja="serv|manual" onclick="abrirCaja('serv','manual')"><span class="caja-ico">✍️</span><span class="caja-tit">Añadir o cambiar</span><span class="caja-sub">Un servicio a mano</span></button>
-        <button type="button" class="caja" data-caja="serv|quedan" onclick="abrirCaja('serv','quedan')"><span class="caja-ico">⛺</span><span class="caja-tit">Se quedan</span><span class="caja-sub">Gente que no va a maniobras</span></button>
+        <button type="button" class="caja" data-extra="1" data-caja="serv|quedan" onclick="abrirCaja('serv','quedan')"><span class="caja-ico">⛺</span><span class="caja-tit">Se quedan</span><span class="caja-sub">Gente que no va a maniobras</span></button>
         <button type="button" class="caja" data-caja="serv|estimar" onclick="abrirCaja('serv','estimar')"><span class="caja-ico">🔮</span><span class="caja-tit">Estimar servicios</span><span class="caja-sub">Rellenar el cuadrante</span></button>
         <button type="button" class="caja" data-caja="serv|bandeja" onclick="abrirCaja('serv','bandeja')"><span class="caja-ico">📥</span><span class="caja-tit">Bandeja</span><span class="caja-sub">Cambios y dudas</span><span class="caja-badge hidden" id="serv-badge-bandeja"></span><span id="serv-badge-cambios" style="display:none"></span><span id="serv-badge-dudas" style="display:none"></span><span id="serv-badge-deudas" style="display:none"></span></button>
         <button type="button" class="caja" data-caja="serv|deudas" onclick="if(abrirCaja('serv','deudas')) bandejaVisto('deudas')"><span class="caja-ico">💸</span><span class="caja-tit">Deudas</span><span class="caja-sub">Quién le debe a quién</span><span class="caja-badge hidden" id="serv-badge-deudas-caja"></span></button>
-        <button type="button" class="caja" data-caja="serv|excel" onclick="abrirCaja('serv','excel')"><span class="caja-ico">📤</span><span class="caja-tit">Subir el Excel</span><span class="caja-sub">Guardias de orden</span></button>
-        <button type="button" class="caja" data-caja="serv|visible" onclick="abrirCaja('serv','visible')"><span class="caja-ico">👁️</span><span class="caja-tit">Mostrar a alumnos</span><span class="caja-sub">Pestaña Servicios</span></button>
-        <button type="button" class="caja" id="serv-info-btn" data-caja="serv|info" onclick="toggleInfografiaServ()"><span class="caja-ico">ℹ️</span><span class="caja-tit">Infografía</span></button>
-        <button type="button" class="caja" data-caja="serv|exportar" onclick="exportServiciosExcel()"><span class="caja-ico">📄</span><span class="caja-tit">Exportar a Excel</span></button>
+        <button type="button" class="caja" data-extra="1" data-caja="serv|excel" onclick="abrirCaja('serv','excel')"><span class="caja-ico">📤</span><span class="caja-tit">Subir el Excel</span><span class="caja-sub">Guardias de orden</span></button>
+        <button type="button" class="caja" data-extra="1" data-caja="serv|visible" onclick="abrirCaja('serv','visible')"><span class="caja-ico">👁️</span><span class="caja-tit">Mostrar a alumnos</span><span class="caja-sub">Pestaña Servicios</span></button>
+        <button type="button" class="caja" data-extra="1" id="serv-info-btn" data-caja="serv|info" onclick="toggleInfografiaServ()"><span class="caja-ico">ℹ️</span><span class="caja-tit">Infografía</span></button>
+        <button type="button" class="caja" data-extra="1" data-caja="serv|exportar" onclick="exportServiciosExcel()"><span class="caja-ico">📄</span><span class="caja-tit">Exportar a Excel</span></button>
+        <button type="button" class="caja serv-mas" onclick="servMasHerramientas()"><span class="caja-ico">⋯</span><span class="caja-tit" id="serv-mas-t">Más herramientas</span></button>
       </div>
       <div class="caja-panel hidden" data-caja="serv|bandeja">
         <div class="caja-panel-cab"><b>📥 Bandeja de servicios</b><button type="button" class="small-btn" onclick="abrirCaja('serv','bandeja')">Cerrar ✕</button></div>
@@ -2020,7 +2082,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // texto distinto al anterior) junto a él en el repo. La app comprueba ese
 // archivo cada 2 minutos y, si cambió, recarga la página sola — así nadie
 // se queda usando una versión vieja sin darse cuenta.
-const APP_VERSION = "2026-12-06T01:38:12";
+const APP_VERSION = "2026-12-06T02:14:18";
 document.querySelectorAll('.ver-tag').forEach(e=>{ e.textContent = 'v'+APP_VERSION; }); // la versión se ve pequeña, arriba a la derecha de la cabecera
 // Devuelve true si hay versión nueva (y en ese caso recarga la página).
 let _verTs = 0;
@@ -2612,20 +2674,20 @@ const BLQ_DEF = {
   'admin-comidas':[
     { id:'a-semana',    nom:'📅 Calendario / semana',            fijoArriba:true },
     { id:'a-plazo',     nom:'⏰ Plazo de la semana',              fijoOcultar:true },
-    { id:'a-c-exportar', nom:'📤 Exportar' },
     { id:'a-c-resumen', nom:'📊 Totales por comida' },
     { id:'a-c-tabla',   nom:'🍽️ Tabla de la compañía',          fijoOcultar:true },
     { id:'a-c-cajas',   nom:'🗂️ Cajas del Furry',                fijoOcultar:true },
+    { id:'a-c-exportar', nom:'📤 Exportar' },
     { id:'a-c-confirm', nom:'✅ Quién ha confirmado' },
     { id:'a-c-totales', nom:'🔢 Externados e intolerancias' }
   ],
   'admin-pernoctas':[
     { id:'a-semana',    nom:'📅 Calendario / semana',            fijoArriba:true },
     { id:'a-plazo',     nom:'⏰ Plazo de la semana',              fijoOcultar:true },
-    { id:'a-p-exportar', nom:'📤 Exportar' },
     { id:'a-p-resumen', nom:'📊 Totales por noche' },
     { id:'a-p-tabla',   nom:'🛏️ Pernoctas de la compañía',      fijoOcultar:true },
     { id:'a-p-cajas',   nom:'🗂️ Cajas del Furry',                fijoOcultar:true },
+    { id:'a-p-exportar', nom:'📤 Exportar' },
     { id:'a-p-confirm', nom:'✅ Quién ha confirmado' }
   ],
   'admin-servicios':[
@@ -5474,12 +5536,8 @@ function pintarCuartel(){
     ? [['dia','📊 Totales por comida (día a día)'],['seccion','🏷️ Totales por sección'],['buscar','🔎 Buscar persona']]
     : [['dia','📊 Totales por día'],['seccion','🏷️ Totales por sección'],['buscar','🔎 Buscar persona']];
   document.getElementById('cuartel-controles').innerHTML = `
-    <div class="cuartel-bar">
-      <div class="field"><label>Ver</label><select onchange="onCuartelVista(this.value)">${vistas.map(([v,t])=>`<option value="${v}" ${CUARTEL.vista===v?'selected':''}>${t}</option>`).join('')}</select></div>
-      <button class="primary-btn" style="width:auto;padding:10px 16px;" onclick="cuartelExportar('excel')">📄 Exportar a Excel</button>
-      <button class="primary-btn" style="width:auto;padding:10px 16px;" onclick="cuartelExportar('pdf')">📕 Exportar a PDF</button>
-      ${esCom ? '' : `<button class="primary-btn" style="width:auto;padding:10px 16px;" onclick="firmasPernoctas('cuartel')">✍️ Hoja de firmas</button>`}
-    </div>`;
+    <div class="semanas-toggle cu-vistas" role="group" aria-label="Qué ver">${vistas.map(([v])=>`<button type="button" class="${CUARTEL.vista===v?'active':''}" onclick="onCuartelVista('${v}')">${({ dia: esCom ? '📊 Por comida' : '📊 Por día', seccion:'🏷️ Por sección', buscar:'🔎 Buscar' })[v]}</button>`).join('')}</div>
+    <div class="export-fila"><span>📤 <b>Exportar</b></span><button class="small-btn" onclick="cuartelExportar('excel')">📄 Excel</button><button class="small-btn" onclick="cuartelExportar('pdf')">📕 PDF</button>${esCom ? '' : `<button class="small-btn" onclick="firmasPernoctas('cuartel')">✍️ Firmas</button>`}</div>`;
   const el = document.getElementById('cuartel-vista');
   if(CUARTEL.vista==='buscar'){
     if(CUARTEL.seccion!=='todas' && !CUARTEL.data.secciones.some(s=>s.code===CUARTEL.seccion)) CUARTEL.seccion='todas';
@@ -7818,7 +7876,7 @@ async function _renderAdminImpl(){
   document.getElementById('admin-switch').innerHTML = ''; // los botones de cambio de modo ahora están dentro de ⚙️
   await fetchSemanasOcultas(c);
   pintarSelectorSemanas('comidas', 'admin', 'onAdminWeekChange', companiaInfo.hora_corte, false);
-  document.getElementById('admin-notice').innerHTML = botonEditarPlazo(noticeHtmlBase(ACTIVE_WEEK, companiaInfo.hora_corte), 'comidas') + maniobrasBannerHtml(ACTIVE_WEEK, false);
+  document.getElementById('admin-notice').innerHTML = (PREFS.semana==='selector' ? botonEditarPlazo(noticeHtmlBase(ACTIVE_WEEK, companiaInfo.hora_corte), 'comidas') : plazoMiniHtml('comidas')) + maniobrasBannerHtml(ACTIVE_WEEK, false);
 
   const secciones = await fetchCompanySections(c);
   const allPeople = secciones.flatMap(s=>s.people);
@@ -7831,10 +7889,7 @@ async function _renderAdminImpl(){
 
   // Panel de admin: a la vista solo "Exportar"; todo lo demás va en desplegables (cada uno recuerda si estaba abierto)
   const sty = 'padding:8px 10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:inherit;font-size:.85rem;';
-  const filaExportar = `<div class="panel-row">
-        <div class="switch-label">Exportar la tabla de la ${c}ª Compañía (semana seleccionada)<span class="sub2">Una hoja por sección, lista para imprimir</span></div>
-        <button class="primary-btn" style="width:auto;padding:10px 16px;" onclick="exportCompanyExcel()">📄 Exportar a Excel</button>
-      </div>`;
+  const filaExportar = `<div class="export-fila"><span>📤 <b>Exportar la semana</b><small>Una hoja por sección, lista para imprimir</small></span><button class="small-btn" onclick="exportCompanyExcel()">📄 Excel</button></div>`;
   const filaDesbloqueo = `<div class="panel-row" style="flex-direction:column;align-items:stretch;">
         <div class="switch-label">Permitir a los alumnos de la ${c}ª desmarcar las comidas obligatorias
           <span class="sub2">Elige qué día(s) de esta semana se puede desmarcar desayuno/comida aunque sean obligatorios — para puentes y días sueltos, sin abrir toda la semana entera</span>
@@ -7917,7 +7972,7 @@ async function _renderAdminImpl(){
         <div id="intol-solicitudes-panel">${intolSolicitudesOpen ? await intolSolicitudesHtml(c) : ''}</div>
       </div>`;
   // Arriba, siempre lo primero y a la vista: exportar. El resto va en cajas, debajo de la tabla de totales
-  document.getElementById('admin-controls').innerHTML = `<div class="admin-panel">${filaExportar}</div>`;
+  document.getElementById('admin-controls').innerHTML = filaExportar;
 
   const cols = COLS();
   const nextCenaCol = cols.find(col=>col.type==='cena');
@@ -8124,6 +8179,8 @@ function corteEspecialPanelHtml(horaCorte, panel){
 }
 // Botón «Editar plazo» (Furry): día y hora de cierre de esta semana, a mano, sin ir a «Ajustes de semana»
 // Va DENTRO del propio aviso del plazo (verde o rojo), como última línea: botonEditarPlazo(noticeHtmlBase(...), 'comidas')
+// Con el calendario plegado, el plazo ya sale en la fila de la semana: del cartel solo queda el botón para editarlo
+const plazoMiniHtml = modulo => `<div class="plazo-mini"><button type="button" class="small-btn" onclick="abrirEditarPlazo('${modulo}')">✏️ Editar plazo de esta semana</button></div>`;
 const botonEditarPlazo = (avisoHtml, modulo) => avisoHtml.replace(/<\/div>\s*$/, `<button type="button" class="plazo-editar" onclick="abrirEditarPlazo('${modulo}')">✏️ Editar plazo</button></div>`);
 function abrirEditarPlazo(modulo){
   const horaCorte = (CURRENT.companiaInfo && CURRENT.companiaInfo.hora_corte) || '10:00:00';
@@ -12004,18 +12061,14 @@ async function _renderAdminPernoctasImpl(){
   const { data: companiaInfo } = await sb.from('companias').select('*').eq('numero',c).single();
   CURRENT.companiaInfo = companiaInfo;
   pintarSelectorSemanas('pernoctas', 'admin', 'onAdminWeekChange', companiaInfo.hora_corte, false);
-  document.getElementById('admin-notice').innerHTML = botonEditarPlazo(noticeHtmlWeekendBase(ACTIVE_WEEK, companiaInfo.hora_corte), 'pernoctas') + maniobrasBannerHtml(ACTIVE_WEEK, true);
+  document.getElementById('admin-notice').innerHTML = (PREFS.semana==='selector' ? botonEditarPlazo(noticeHtmlWeekendBase(ACTIVE_WEEK, companiaInfo.hora_corte), 'pernoctas') : plazoMiniHtml('pernoctas')) + maniobrasBannerHtml(ACTIVE_WEEK, true);
 
   const secciones = await fetchCompanySections(c);
   const allPeople = secciones.flatMap(s=>s.people);
   const allIds = allPeople.map(p=>p.id);
 
   // Panel de admin: a la vista solo "Exportar"; todo lo demás va en desplegables
-  const filaExportarP = `<div class="panel-row">
-        <div class="switch-label">Exportar la tabla de la ${c}ª Compañía (semana seleccionada)<span class="sub2">Una hoja por sección, más totales y direcciones — lista para imprimir</span></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="primary-btn" style="width:auto;padding:10px 16px;" onclick="exportPernoctaExcel()">📄 Exportar a Excel</button>
-        <button class="primary-btn" style="width:auto;padding:10px 16px;" onclick="firmasPernoctas('admin')" title="PDF para imprimir y firmar el viernes por la mañana: quienes duermen fuera, con un recuadro para la firma">✍️ PDF para firmar</button></div>
-      </div>`;
+  const filaExportarP = `<div class="export-fila"><span>📤 <b>Exportar la semana</b><small>Totales, direcciones y hoja de firmas</small></span><button class="small-btn" onclick="exportPernoctaExcel()">📄 Excel</button><button class="small-btn" onclick="firmasPernoctas('admin')" title="PDF para imprimir y firmar el viernes por la mañana: quienes duermen fuera, con un recuadro para la firma">✍️ PDF firmas</button></div>`;
   const filaPermitirFuera = `<div class="panel-row">
         <div class="switch-label">Permitir dormir fuera el viernes ${fmt(diaPern(ACTIVE_WEEK,0))}<span class="sub2">Permiso extraordinario / pase de horas para TODA la ${c}ª <b>solo esta semana</b>${VIERNES_LIBRE ? '' : ' (⚠️ sin el parche 128 vale para todas las semanas)'} — las demás semanas siguen como siempre</span></div>
         <label class="switch"><input type="checkbox" ${viernesLibreSemana(ACTIVE_WEEK.key)?'checked':''} onchange="togglePernoctaUnlock(this.checked)"><span class="track"></span><span class="thumb"></span></label>
@@ -12032,7 +12085,7 @@ async function _renderAdminPernoctasImpl(){
         <label class="small-btn" style="margin-top:8px;align-self:flex-start;cursor:pointer;">🔍 Elegir Excel y comprobar<input type="file" accept=".xlsx,.xls" style="display:none;" onchange="comprobarExcelPernoctas(this)"></label>
         <div id="excel-check-pern-result" style="margin-top:8px;">${EXCEL_CHECK_PERN_HTML}</div>
       </div>`;
-  document.getElementById('admin-pernocta-controls').innerHTML = `<div class="admin-panel">${filaExportarP}</div>`;
+  document.getElementById('admin-pernocta-controls').innerHTML = filaExportarP;
   const filaConfirmarTodosP = `<div class="panel-row">
         <div class="switch-label">Confirmar a todos<span class="sub2">Por si se cerró el plazo y hay quien no llegó a confirmar dónde duerme</span></div>
         <button class="small-btn" onclick="confirmarTodosPernocta()">✅ Confirmar todos</button>
@@ -12630,6 +12683,15 @@ async function borrarServiciosTramo(){
   await renderAdminServicios();
 }
 function abrirCajaSi(grupo, id){ if(CAJAS_ABIERTA[grupo]!==id) abrirCaja(grupo, id); }
+// Servicios (Furry): las herramientas menos usadas se esconden tras «Más herramientas» (se recuerda en este móvil)
+function servMasHerramientas(forzar){
+  const g = document.getElementById('serv-cajas'); if(!g) return;
+  let v = forzar!==undefined ? forzar : !g.classList.contains('ver-todo');
+  g.classList.toggle('ver-todo', v);
+  const t = document.getElementById('serv-mas-t'); if(t) t.textContent = v ? 'Menos herramientas' : 'Más herramientas';
+  try{ localStorage.setItem('pk_serv_mas', v ? '1' : '0'); }catch(e){}
+}
+setTimeout(()=>{ try{ if(localStorage.getItem('pk_serv_mas')==='1') servMasHerramientas(true); }catch(e){} }, 0);
 function toggleInfografiaServ(){ const p = document.getElementById('serv-infografia'); p.classList.toggle('hidden'); if(!p.classList.contains('hidden')) p.scrollIntoView({ behavior:'smooth', block:'nearest' }); }
 function servModoManual(modo, texto){
   abrirCajaSi('serv', 'manual'); // el formulario está dentro de la caja «Añadir o cambiar»
