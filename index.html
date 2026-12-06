@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <!-- Seguridad: la página solo puede cargar scripts de aquí y solo puede hablar con NUESTRO Supabase (aunque alguien colara código, no podría enviar datos a otro servidor) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://ihyrminylgtqwnwviopt.supabase.co; connect-src 'self' https://ihyrminylgtqwnwviopt.supabase.co wss://ihyrminylgtqwnwviopt.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; worker-src 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://ihyrminylgtqwnwviopt.supabase.co https://tile.openstreetmap.org; connect-src 'self' https://ihyrminylgtqwnwviopt.supabase.co wss://ihyrminylgtqwnwviopt.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <!-- Librerías con versión fija y firma de integridad (si alguien cambiara el archivo en el CDN, el navegador se negaría a ejecutarlo) -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3" integrity="sha384-dl/4LkSyQ4uEucc48NM6VDZLAjLLq9yMzZ5JLXumBq7Ld33XBof73hseOqPhO89+" crossorigin="anonymous"></script>
@@ -1189,10 +1189,17 @@ table.roster.roster-totales thead th{font-size:.68rem;}
   .masthead .mh-quien{font-size:.98rem;line-height:1.15;}
   .masthead .mh-nombre .sub{font-size:.72rem;margin-top:1px;}
   .masthead .mh-acts{align-self:center !important;flex-wrap:nowrap !important;}
-  #screen-alumno .masthead .mh-botones .logout:not(.cfg-btn),#screen-admin .masthead .mh-botones .logout:not(.cfg-btn){display:none;}
+  #screen-alumno .masthead .mh-botones .logout:not(.cfg-btn):not(.navidad-btn),#screen-admin .masthead .mh-botones .logout:not(.cfg-btn):not(.navidad-btn){display:none;}
+  /* 🎄 tiene que verse también en el móvil (si no, no se puede apagar la Navidad) */
+  html.navidad-disp .masthead .navidad-btn{width:42px;height:42px;padding:0 !important;border-radius:14px;font-size:1.1rem !important;}
   /* Superadmin: la etiqueta «MODO SUPERADMIN» y «Salir» no caben en el móvil (se montaban encima del nombre). Salir está en ⚙️ */
   #screen-superadmin #super-modo,#screen-superadmin .masthead .mh-botones .logout:last-child{display:none !important;}
   .masthead .cfg-btn{width:42px;height:42px;padding:0 !important;border-radius:14px;font-size:1.1rem !important;display:inline-flex;align-items:center;justify-content:center;}
+}
+@media(max-width:420px){
+  /* Furry en móvil estrecho: con 🎄 + ⚙️ + «MODO FURRY» el nombre quedaba en una columna muy estrecha → la etiqueta va encima de los botones */
+  html.navidad-disp #screen-admin .masthead .mh-acts{flex-direction:column !important;align-items:flex-end !important;gap:6px !important;}
+  html.navidad-disp .masthead .navidad-btn,html.navidad-disp .masthead .cfg-btn{width:38px;height:38px;border-radius:12px;}
 }
 /* 📅 Semana plegada en una fila */
 .cal-plegado{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:stretch;margin:0 0 12px;}
@@ -1294,6 +1301,17 @@ table.roster.roster-totales thead th{font-size:.68rem;}
 .lr-l2{font-size:.84rem;margin-top:2px;}
 .lr-l3{font-size:.72rem;color:var(--ink-soft);margin-top:2px;}
 .lr-ubic a,.cu-ubic-log a{color:var(--dorado,#D4A72C);font-weight:700;}
+.ubmapa{position:relative;width:100%;height:min(60vh,340px);overflow:hidden;border-radius:12px;background:#d9d4c7;border:1px solid var(--line);}
+.ubmapa img{position:absolute;width:256px;height:256px;max-width:none;user-select:none;}
+.ubm-circ{position:absolute;border-radius:50%;pointer-events:none;}
+.ubm-prec{background:rgba(229,72,77,.18);border:2px solid rgba(229,72,77,.7);}
+.ubm-radio{border:2px dashed rgba(30,90,200,.75);background:rgba(30,90,200,.06);}
+.ubm-pto{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#E5484D;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);}
+.ubmapa-ley .ubm-pto{position:relative;display:inline-block;width:12px;height:12px;margin:0 2px -1px 0;border-width:2px;}
+.ubm-fallo{position:absolute;left:8px;right:8px;bottom:8px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.8);color:#fff;font-size:.82rem;}
+.ubm-fallo a,.ubmapa-pie~.modal-nota a{color:var(--dorado,#D4A72C);font-weight:700;}
+.ubm-cuartel{position:absolute;transform:translate(-50%,-50%);font-size:1.3rem;text-shadow:0 0 3px #fff;}
+.ubmapa-pie{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap;font-size:.82rem;}
 .ubic-fuera{color:#E5484D;} .ubic-dentro{color:var(--olive);}
 .lr-fila.lr-fuera{box-shadow:inset 4px 0 0 #E5484D;padding-left:10px;background:rgba(229,72,77,.07);}
 .cu-ubic-cfg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.82rem;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;}
@@ -2273,7 +2291,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // texto distinto al anterior) junto a él en el repo. La app comprueba ese
 // archivo cada 2 minutos y, si cambió, recarga la página sola — así nadie
 // se queda usando una versión vieja sin darse cuenta.
-const APP_VERSION = "2026-12-06T18:01:18";
+const APP_VERSION = "2026-12-06T18:16:52";
 document.querySelectorAll('.ver-tag').forEach(e=>{ e.textContent = 'v'+APP_VERSION; }); // la versión se ve pequeña, arriba a la derecha de la cabecera
 // Devuelve true si hay versión nueva (y en ese caso recarga la página).
 let _verTs = 0;
@@ -3213,7 +3231,10 @@ const ACTUALIZACIONES = [
         'Al entrar, a la cuenta del servicio de cuartel le sale el aviso del navegador para permitir la ubicación (es voluntario: si no, entra igual y queda apuntado). Se apunta en cada movimiento del registro y mientras tiene la app abierta, para comprobar que se usa desde el cuartel. Solo lo ve el superadmin («📍 Ver en el mapa»). No afecta a mandos, alumnos ni Furrys.',
         'Aviso de FUERA DEL CUARTEL: fija el punto del cuartel y un radio (Registro del cuartel → 📍 Ubicaciones). Si alguien usa la cuenta lejos, sale en rojo y te llega un aviso al móvil. Hace falta el parche SQL 133.' ] },
       { ico:'🎄', t:'Modo Navidad', puntos:[
-        'En el móvil, la guirnalda ya no tapa el título ni el nombre de la cabecera (se notaba sobre todo en el servicio de cuartel).' ] },
+        'En el móvil, la guirnalda ya no tapa el título ni el nombre de la cabecera (se notaba sobre todo en el servicio de cuartel).',
+        'El botón 🎄 se ve siempre también en el móvil (en alumno y Furry estaba escondido), para que cada uno pueda apagarlo o volver a encenderlo.' ] },
+      { ico:'🗺️', t:'Mapa dentro de la app', puntos:[
+        '«📍 Ver en el mapa» del registro del cuartel abre un mapa en la propia app con el punto exacto, el margen de error del móvil y el cuartel con su radio. Se puede acercar y alejar, y abrir en Google Maps.' ] },
       { ico:'🐞', t:'Errores arreglados', puntos:[
         'El panel ya no se rompe si la sesión ha caducado o se corta la red al cargar la compañía, y el cuartel no da error si descarga antes de que terminen de cargar los datos. Los errores nuevos se guardan con el sitio exacto donde pasan.' ] }
     ] },
@@ -5325,10 +5346,46 @@ async function cuUbicEnviar(c, estado, motivo){
 function cuUbicParar(){ if(CU_UBIC.timer){ clearInterval(CU_UBIC.timer); CU_UBIC.timer = null; } clearTimeout(CU_UBIC.pendiente); CU_UBIC.activo = false; CU_UBIC.sin = null; }
 // Texto de la ubicación para el registro del superadmin
 const kmTxt = m => m>=1000 ? (m/1000).toFixed(1).replace('.', ',')+' km' : Math.round(m)+' m';
+// 🗺️ Mapa dentro de la app (OpenStreetMap): el punto exacto, el margen de error del móvil y, si está fijado, el cuartel con su radio
+const UBMAPA = { lat:0, lon:0, prec:null, z:17 };
+function ubicMapa(lat, lon, prec){
+  UBMAPA.lat = lat; UBMAPA.lon = lon; UBMAPA.prec = prec; UBMAPA.z = 17;
+  abrirModalGlobal(`<h3>📍 Dónde se hizo</h3><div id="ubmapa" class="ubmapa"></div>
+    <div class="ubmapa-pie"><button type="button" class="small-btn" onclick="ubicMapaZoom(-1)" aria-label="Alejar">➖</button><button type="button" class="small-btn" onclick="ubicMapaZoom(1)" aria-label="Acercar">➕</button>
+    <span class="ubmapa-ley"><span class="ubm-pto"></span> aquí${prec!=null ? ' (±'+Math.round(prec)+' m)' : ''}${CU_UBIC_LOG.cfg && CU_UBIC_LOG.cfg.cuartel_lat!=null ? ' · 🏛️ cuartel' : ''}</span></div>
+    <p class="modal-nota" style="margin:6px 0 0;">${Number(lat).toFixed(6)}, ${Number(lon).toFixed(6)} · <a href="https://www.google.com/maps?q=${lat},${lon}" target="_blank" rel="noopener">Abrir en Google Maps</a> · Mapa © OpenStreetMap</p>
+    <div class="modal-botones"><button type="button" class="primary-btn" onclick="cerrarModalGlobal()">Cerrar</button></div>`);
+  ubicMapaPintar();
+  if(!CU_UBIC_LOG.cfg) sb.from('personal_config').select('cuartel_lat,cuartel_lon,cuartel_radio_m').eq('id', 1).maybeSingle().then(r=>{ if(!r.error && r.data){ CU_UBIC_LOG.cfg = r.data; ubicMapaPintar(); } }).catch(()=>{});
+}
+// Si el mapa no carga (sin conexión o bloqueado), se avisa y queda el enlace de Google Maps
+function ubicMapaFallo(){ const el = document.getElementById('ubmapa'); if(!el || el.querySelector('.ubm-fallo')) return;
+  el.insertAdjacentHTML('beforeend', `<div class="ubm-fallo">No se pudo cargar el mapa. <a href="https://www.google.com/maps?q=${UBMAPA.lat},${UBMAPA.lon}" target="_blank" rel="noopener">Ábralo en Google Maps</a></div>`); }
+function ubicMapaZoom(d){ UBMAPA.z = Math.max(5, Math.min(19, UBMAPA.z + d)); ubicMapaPintar(); }
+function ubicMapaPintar(){
+  const el = document.getElementById('ubmapa'); if(!el) return;
+  const W = el.clientWidth || 320, H = el.clientHeight || 300, z = UBMAPA.z, n = Math.pow(2, z);
+  const px = (la, lo) => { const r = la*Math.PI/180; return [ (lo+180)/360*n*256, (1 - Math.log(Math.tan(r) + 1/Math.cos(r))/Math.PI)/2*n*256 ]; };
+  const [cx, cy] = px(UBMAPA.lat, UBMAPA.lon), x0 = cx - W/2, y0 = cy - H/2;
+  const mpp = 156543.03392 * Math.cos(UBMAPA.lat*Math.PI/180) / n;   // metros por píxel
+  let h = '';
+  for(let tx = Math.floor(x0/256); tx <= Math.floor((x0+W)/256); tx++) for(let ty = Math.floor(y0/256); ty <= Math.floor((y0+H)/256); ty++){
+    if(ty < 0 || ty >= n) continue; const tw = ((tx % n) + n) % n;
+    h += `<img alt="" draggable="false" referrerpolicy="origin" onerror="ubicMapaFallo()" src="https://tile.openstreetmap.org/${z}/${tw}/${ty}.png" style="left:${Math.round(tx*256 - x0)}px;top:${Math.round(ty*256 - y0)}px">`;
+  }
+  const c = CU_UBIC_LOG.cfg;
+  if(c && c.cuartel_lat!=null){
+    const [qx, qy] = px(Number(c.cuartel_lat), Number(c.cuartel_lon)), r = (c.cuartel_radio_m || 1500)/mpp;
+    h += `<div class="ubm-circ ubm-radio" style="left:${qx-x0-r}px;top:${qy-y0-r}px;width:${2*r}px;height:${2*r}px"></div><div class="ubm-cuartel" style="left:${qx-x0}px;top:${qy-y0}px">🏛️</div>`;
+  }
+  if(UBMAPA.prec){ const r = Math.max(UBMAPA.prec/mpp, 6); h += `<div class="ubm-circ ubm-prec" style="left:${W/2-r}px;top:${H/2-r}px;width:${2*r}px;height:${2*r}px"></div>`; }
+  h += `<div class="ubm-pto" style="left:${W/2}px;top:${H/2}px"></div>`;
+  el.innerHTML = h;
+}
 function ubicTxt(estado, lat, lon, prec, fuera, dist){
   if(estado==='ok' && lat!=null && lon!=null){ const la = Number(lat), lo = Number(lon);
     const donde = fuera===true ? ` · <b class="ubic-fuera">⚠️ FUERA DEL CUARTEL${dist!=null ? ' (a '+kmTxt(dist)+')' : ''}</b>` : fuera===false ? ' · <span class="ubic-dentro">✅ En el cuartel</span>' : '';
-    return `📍 <a href="https://www.google.com/maps?q=${la},${lo}" target="_blank" rel="noopener">Ver en el mapa</a>${prec!=null ? ' (±'+Math.round(prec)+' m)' : ''}${donde}`; }
+    return `📍 <a href="#" onclick="ubicMapa(${la},${lo},${prec!=null ? Math.round(prec) : 'null'});return false;">Ver en el mapa</a>${prec!=null ? ' (±'+Math.round(prec)+' m)' : ''}${donde}`; }
   if(estado==='rechazada') return '📍 No quiso compartir la ubicación';
   if(estado==='denegada') return '📍 Ubicación bloqueada en su móvil';
   if(estado==='no_disponible') return '📍 Ubicación no disponible';
