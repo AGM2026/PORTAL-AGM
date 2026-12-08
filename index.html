@@ -2292,7 +2292,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // texto distinto al anterior) junto a él en el repo. La app comprueba ese
 // archivo cada 2 minutos y, si cambió, recarga la página sola — así nadie
 // se queda usando una versión vieja sin darse cuenta.
-const APP_VERSION = "2026-12-06T19:11:39";
+const APP_VERSION = "2026-12-08T13:09:52";
 document.querySelectorAll('.ver-tag').forEach(e=>{ e.textContent = 'v'+APP_VERSION; }); // la versión se ve pequeña, arriba a la derecha de la cabecera
 // Devuelve true si hay versión nueva (y en ese caso recarga la página).
 let _verTs = 0;
@@ -2328,6 +2328,9 @@ const COMPANIES_POR_CURSO = [
   // La 6.ª y la 7.ª (de 1.er curso) se quitan de momento: no van a usar la app. Para volver a ponerlas, añádelas a 1.er curso.
 ];
 const COMPANIES = COMPANIES_POR_CURSO.flatMap(g=>g.companias);
+// 🧪 Compañía de PRUEBAS (vacía, sin datos reales): solo la ve el superadmin. Las cuentas de los revisores de Google Play están aquí.
+const COMPANIAS_PRUEBA = [6];
+const pruebaOptionsHtml = sel => CURRENT && CURRENT.isSuperadmin ? `<optgroup label="🧪 Pruebas (Google)">${COMPANIAS_PRUEBA.map(c=>`<option value="${c}" ${String(sel)===String(c)?'selected':''}>${c}ª Compañía (pruebas)</option>`).join('')}</optgroup>` : '';
 // <option> de compañías agrupados por curso (los cursos sin compañías no salen)
 function companiasOptionsHtml(sel){
   return COMPANIES_POR_CURSO.filter(g=>g.companias.length).map(g=>
@@ -3237,6 +3240,10 @@ const ACTUALIZACIONES = [
       { ico:'🔒', t:'Datos privados más seguros', puntos:[
         'Nadie que se descargue la app puede llamar a funciones de la base de datos sin iniciar sesión (parche SQL 134).',
         'El correo y las intolerancias de cada persona ya solo los ven ella misma, su Furry y el superadmin (las intolerancias, también el servicio de cuartel de su compañía para las listas de comidas). Los compañeros ya no pueden sacarlos. Parche SQL 135: ejecutarlo DESPUÉS de subir esta versión.' ] },
+      { ico:'📧', t:'Registro con confirmación de correo', puntos:[
+        'Antes, al pulsar el enlace del correo de confirmación la app volvía a la entrada sin hacer nada y había que registrarse otra vez. Ahora, al volver del enlace, el registro (o la solicitud de Furry) se termina solo y entra directamente.',
+        'Si se confirma el correo en otro móvil, la app avisa de que basta con rellenar el registro otra vez con el mismo correo y contraseña.',
+        'La 6ª Compañía queda como compañía de pruebas (sin datos reales), solo visible para el superadmin: ahí están las cuentas de los revisores de Google Play.' ] },
       { ico:'👥', t:'Personal (Furry)', puntos:[
         'Los filtros (arrestados, externados, intolerancias…) se abren con el botón «⚙️ Filtrar» junto al buscador; si hay alguno puesto, el botón dice cuántos.',
         '«General / Última semana» solo sale cuando hay datos de fiabilidad.' ] },
@@ -4316,10 +4323,17 @@ async function setModule(mod){
   else { await (isAdmin ? renderAdmin() : renderAlumno()); }
 }
 
+/* ================= Registro pendiente de confirmar el correo ================= */
+const VINO_DE_CONFIRMAR = [location.hash, location.search].some(x=>/[#&?]type=(signup|email_change|invite)(&|$)/.test(x));
+const REG_PEND_K = 'portalagm_registro_pendiente';
+function regPendienteGuardar(d){ try{ localStorage.setItem(REG_PEND_K, JSON.stringify({ ...d, ts: Date.now() })); }catch(e){} }
+function regPendienteLeer(){ try{ const d = JSON.parse(localStorage.getItem(REG_PEND_K) || 'null'); if(d && Date.now() - (d.ts||0) < 7*864e5) return d; localStorage.removeItem(REG_PEND_K); }catch(e){} return null; }
+function regPendienteBorrar(){ try{ localStorage.removeItem(REG_PEND_K); }catch(e){} }
 /* ================= Arranque: recuperar sesión ================= */
 async function boot(){
   try{
     const { data: { session } } = await sb.auth.getSession();
+    if(VINO_DE_CONFIRMAR){ try{ history.replaceState(null, '', location.pathname); }catch(e){} }
     if(EN_RECUPERACION){ showScreen(session ? 'screen-reset-password' : 'screen-login'); if(!session){ EN_RECUPERACION = false; marcarRecuperacion(false); } return; } // viene del enlace del correo: primero la contraseña nueva
     if(session){ await routeAfterAuth(session.user.id); }
     else { showScreen('screen-login'); }
@@ -4414,9 +4428,31 @@ async function routeAfterAuth(userId){
       showToast('Tu solicitud de Furry fue rechazada. Contacta con el superadmin si crees que es un error.');
       return;
     }
+    // ¿Viene de confirmar el correo? Se termina el registro con lo que rellenó en este dispositivo
+    const pend = regPendienteLeer(), { data: { session: sAct } } = await sb.auth.getSession(), miEmail = String((sAct && sAct.user && sAct.user.email) || '').toLowerCase();
+    if(pend && miEmail && String(pend.email||'').toLowerCase()===miEmail){
+      if(pend.tipo==='alumno'){
+        showScreen('screen-loading');
+        const r = await completarRegistroAlumno(pend);
+        if(!r.error){ showToast('✅ Correo confirmado y registro terminado. ¡Bienvenido!'); return; }
+        regPendienteBorrar(); showScreen('screen-login'); switchAuthTab('register');
+        const e = document.getElementById('reg-error'); e.style.color = ''; e.textContent = 'Correo confirmado, pero no se pudo terminar el registro: ' + r.error + ' Corrige los datos y pulsa Registrarse otra vez (con el mismo correo y contraseña).'; e.classList.remove('hidden');
+        return;
+      }
+      if(pend.tipo==='furry'){
+        const { error: solErr } = await sb.from('admin_solicitudes').insert({ auth_user_id: userId, nombre: pend.nombre, apellidos: pend.apellidos, email: pend.email, compania_solicitada: pend.compania, seccion_solicitada: pend.seccion, mensaje: pend.mensaje || null });
+        regPendienteBorrar(); showScreen('screen-login');
+        showToast(solErr ? 'Correo confirmado, pero no se pudo enviar la solicitud: ' + solErr.message : '✅ Correo confirmado. Tu solicitud de Furry está enviada: un superadmin la revisará.');
+        return;
+      }
+    }
     await sb.auth.signOut({ scope: 'local' });
     showScreen('screen-login');
-    showToast('Tu cuenta no está vinculada a ningún alumno ni Furry todavía.');
+    if(VINO_DE_CONFIRMAR){ // confirmó el correo en otro dispositivo o navegador: no tenemos aquí sus datos
+      switchAuthTab('register');
+      const e = document.getElementById('reg-error'); e.style.color = 'var(--olive)';
+      e.textContent = '✅ Correo confirmado. Para terminar, rellena el registro otra vez con el MISMO correo y contraseña y pulsa Registrarse.'; e.classList.remove('hidden');
+    } else showToast('Tu cuenta no está vinculada a ningún alumno ni Furry todavía. Si te acabas de registrar, termina el registro con el mismo correo y contraseña.');
   }catch(e){
     console.error('Error al entrar:', e);
     showScreen('screen-login');
@@ -4496,7 +4532,9 @@ async function doAdminRequest(){
     session = signData.session;
   }
   if(!session){
-    err.textContent = 'Cuenta creada, pero hace falta confirmar el email antes de continuar (revisa la bandeja).';
+    regPendienteGuardar({ tipo:'furry', email, nombre, apellidos, compania, seccion, mensaje });
+    err.style.color = 'var(--olive)';
+    err.textContent = '📧 Casi listo: te hemos enviado un correo a ' + email + '. Ábrelo y pulsa el enlace para confirmarlo; al volver a la app se envía la solicitud sola. (Si no lo ves, mira en Spam.)';
     err.classList.remove('hidden'); btn.disabled=false; return;
   }
   const { error: solErr } = await sb.from('admin_solicitudes').insert({
@@ -4563,15 +4601,21 @@ async function doRegister(){
     session = signData.session;
   }
   if(!session){
-    err.textContent = 'Cuenta creada, pero hace falta confirmar el email antes de poder entrar (revisa la bandeja, o pide que desactiven la confirmación de email en Supabase).';
+    regPendienteGuardar({ tipo:'alumno', email, compania, seccion, nombre, apellidos, codigo });
+    err.style.color = 'var(--olive)';
+    err.textContent = '📧 Casi listo: te hemos enviado un correo a ' + email + '. Ábrelo y pulsa el enlace para confirmarlo; al volver a la app se termina el registro solo. (Si no lo ves, mira en Spam.)';
     err.classList.remove('hidden'); btn.disabled=false; return;
   }
+  const r = await completarRegistroAlumno({ compania, seccion, nombre, apellidos, codigo });
+  btn.disabled = false;
+  if(r.error){ err.style.color = ''; err.textContent = r.error; err.classList.remove('hidden'); }
+}
+// Termina el registro de un alumno que ya tiene sesión (justo al registrarse o al volver del enlace de confirmación del correo)
+async function completarRegistroAlumno({ compania, seccion, nombre, apellidos, codigo }){
   const { data: personaId, error: rpcErr } = await sb.rpc('registrar_alumno', {
     p_compania: compania, p_seccion: seccion, p_nombre: nombre, p_apellidos: apellidos, p_codigo: codigo
   });
-  if(rpcErr){
-    err.textContent = rpcErr.message; err.classList.remove('hidden'); btn.disabled=false; return;
-  }
+  if(rpcErr) return { error: rpcErr.message };
   const { data: personaRow } = await sb.from('personas').select(PERS_COLS).eq('id', personaId).single();
   if(personaRow) await personasPrivado([personaRow]);
 
@@ -4585,9 +4629,10 @@ async function doRegister(){
     await sb.from('confirmaciones').upsert({ persona_id: personaId, semana_inicio: semReg.key, confirmado: true, confirmado_en: nowIso }, { onConflict: 'persona_id,semana_inicio' });
     await sb.from('confirmaciones_pernocta').upsert({ persona_id: personaId, semana_inicio: semReg.key, confirmado: true, confirmado_en: nowIso }, { onConflict: 'persona_id,semana_inicio' });
   }
-
-  btn.disabled = false;
+  regPendienteBorrar();
+  startPresenceHeartbeat();
   await enterAlumno(personaRow);
+  return {};
 }
 async function doLogin(){
   const btn = document.getElementById('login-btn'); btn.disabled = true;
@@ -7752,7 +7797,7 @@ async function cuartelSuperCuerpo(kind){
     </div>`).join('') : '<p class="small-note">Ahora mismo no hay nadie conectado.</p>';
   const historial = mias.length ? mias.slice(0,40).map(r=>`<div class="history-row"><span class="ts">${ts(r.inicio)} → ${ts(r.ultima)}</span> — <b>${nombreConIcono(r.nombre||'(sin nombre)')}</b> · 📱 ${escHtml(r.dispositivo||'?')} · ${estado(r)}</div>`).join('')
     : '<p class="small-note">Todavía nadie ha entrado con la cuenta de esta compañía.</p>';
-  const selector = `<div class="cuartel-bar" style="margin-top:0;"><div class="field"><label>Compañía</label><select onchange="onCuartelSupCompania(this.value,'${esM?'mandos':'cuartel'}')">${companiasOptionsHtml(c)}</select></div><button class="small-btn" onclick="onCuartelSupCompania(${c},'${esM?'mandos':'cuartel'}')">↻ Actualizar</button></div>`;
+  const selector = `<div class="cuartel-bar" style="margin-top:0;"><div class="field"><label>Compañía</label><select onchange="onCuartelSupCompania(this.value,'${esM?'mandos':'cuartel'}')">${companiasOptionsHtml(c)}${pruebaOptionsHtml(c)}</select></div><button class="small-btn" onclick="onCuartelSupCompania(${c},'${esM?'mandos':'cuartel'}')">↻ Actualizar</button></div>`;
   return `${avisoLectura}${selector}
     <div class="panel-row" style="flex-direction:column;align-items:stretch;">
       <div class="switch-label">Cuenta de ${esM?'mandos':'cuartel'} de la ${c}ª<span class="sub2">${cuentaTxt}</span></div>
@@ -7952,7 +7997,7 @@ async function renderSuperadmin(){
   const filaIrCompania = `<div class="panel-row" style="flex-direction:column;align-items:stretch;">
         <div class="switch-label">Ir a una compañía<span class="sub2">Entra en el panel Furry normal de cualquier compañía</span></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-          ${COMPANIES_POR_CURSO.filter(g=>g.companias.length).map(g=>`<div style="flex-basis:100%;font-size:.75rem;color:var(--ink-soft);margin-top:4px;">${g.curso}</div>${g.companias.map(c=>`<button class="small-btn" onclick="enterAdmin(${c}, null, true)">${c}ª Compañía</button>`).join('')}`).join('')}
+          ${COMPANIES_POR_CURSO.filter(g=>g.companias.length).map(g=>`<div style="flex-basis:100%;font-size:.75rem;color:var(--ink-soft);margin-top:4px;">${g.curso}</div>${g.companias.map(c=>`<button class="small-btn" onclick="enterAdmin(${c}, null, true)">${c}ª Compañía</button>`).join('')}`).join('')}<div style="flex-basis:100%;font-size:.75rem;color:var(--ink-soft);margin-top:4px;">🧪 Pruebas (Google, sin datos reales)</div>${COMPANIAS_PRUEBA.map(c=>`<button class="small-btn" onclick="enterAdmin(${c}, null, true)">${c}ª Compañía</button>`).join('')}
         </div>
       </div>`;
   const filaPassLog = `<div class="panel-row" style="flex-direction:column;align-items:stretch;">
