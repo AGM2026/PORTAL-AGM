@@ -1571,6 +1571,44 @@ html.navidad .navidad-cuenta{display:flex;align-items:center;gap:12px;position:r
 .navidad-cuenta .nc-copos{position:absolute;right:10px;top:4px;font-size:1.05rem;letter-spacing:.3em;color:#F2EBDD;opacity:.22;pointer-events:none;}
 /* Pestañas de módulo */
 html.navidad .module-switch{background:#14211A;}
+/* CNOC, ausencias y estadillos (parche 136) */
+td.com-fuera{background:rgba(160,63,44,.14) !important;}
+.com-fuera-tag{font-size:.9rem;margin-left:2px;cursor:help;}
+.semanas-toggle.cnoc-sub{display:flex;}
+.semanas-toggle.cnoc-sub button{flex:1;}
+.cnoc-cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 12px;}
+.cnoc-noche{flex:1;min-width:150px;text-align:center;display:flex;flex-direction:column;}
+.cnoc-noche small{color:var(--ink-soft);font-size:.78rem;}
+.cnoc-hora{margin:0;max-width:130px;}
+.cnoc-grande{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px;}
+.cnoc-grande>div{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card);display:flex;flex-direction:column;gap:2px;}
+.cnoc-grande span{font-size:.8rem;color:var(--ink-soft);}
+.cnoc-grande b{font-size:1.9rem;line-height:1.1;}
+.cnoc-grande b .cnoc-con-c{font-size:.95rem;font-weight:700;white-space:nowrap;}
+.cnoc-grande small{font-size:.78rem;color:var(--ink-soft);}
+.cnoc-grande .cnoc-form{border:2px solid var(--brass);background:rgba(184,134,11,.14);box-shadow:0 0 0 3px rgba(184,134,11,.15);text-align:center;align-items:center;}
+.cnoc-grande .cnoc-form span{color:var(--brass);font-weight:700;}
+.cnoc-grande .cnoc-form b{font-size:2.4rem;color:var(--brass);}
+.cnoc-grande .cnoc-cuart b{font-size:1.05rem;}
+.cnoc-grande .cnoc-cuart.vacio{border-style:dashed;}
+.cnoc-cuart-fila td{font-weight:700;}
+.cnoc-grupo{margin:8px 0;}
+.cnoc-falta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:6px 0;border-bottom:1px solid var(--line);}
+.cnoc-falta>span:first-child{flex:1;min-width:180px;}
+.cnoc-falta small{color:var(--ink-soft);}
+.cnoc-falta .aus-pend{color:var(--brass);width:100%;}
+.cnoc-guardar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 6px;}
+.cnoc-guardar .primary-btn{width:auto;padding:10px 18px;}
+.cnoc-lects{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;}
+.cnoc-lect h4{margin:0 0 6px;}
+.pf-indef{display:flex;gap:8px;align-items:flex-start;font-size:.86rem;margin:2px 0 10px;}
+.pf-indef input{margin-top:3px;}
+table.est-ed input.est-num{width:56px;text-align:center;padding:5px;color:#0f2b85;font-weight:700;}
+table.est-ed input.est-txt{width:100%;min-width:60px;padding:5px;color:#0f2b85;}
+table.est-ed input.est-nombre{min-width:170px;}
+table.est-ed input.est-obs{min-width:150px;}
+table.est-ed input.est-falta{border:2px solid #d22 !important;background:rgba(220,40,40,.12) !important;}
+html:not(.claro) table.est-ed input.est-num, html:not(.claro) table.est-ed input.est-txt{color:#8fb0ff;}
 html.navidad .module-btn.active,html.navidad body.mod-pernoctas .module-btn.active,html.navidad body.mod-servicios .module-btn.active{background:#A61C26;color:#FFF6E6;box-shadow:inset 0 -3px 0 #E2B65C,0 2px 8px rgba(0,0,0,.3);}
 /* Calendario */
 html.navidad .cal-fila.ok{background:rgba(63,143,87,.14);}
@@ -1969,6 +2007,7 @@ aplicarTema();
       <button class="module-btn" id="admin-mod-pernoctas-btn" onclick="setModule('pernoctas')"><span class="mb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="11" width="19" height="6" rx="1.8" fill="currentColor" opacity=".28"/><path d="M2.5 19.5V9M2.5 17h19v2.5M21.5 17v-4a2 2 0 0 0-2-2H10.5v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="4.6" y="12.2" width="4" height="2.9" rx="1.2" fill="currentColor"/><path d="M17.8 2.6a3.1 3.1 0 1 0 3.6 3.9 2.6 2.6 0 0 1-3.6-3.9z" fill="currentColor"/></svg></span><span class="mb-t">Pernoctas</span></button>
       <button class="module-btn" id="admin-mod-servicios-btn" onclick="setModule('servicios')"><span class="mb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4 19.6 5.3v5.9c0 4.8-3.2 8.6-7.6 10.4-4.4-1.8-7.6-5.6-7.6-10.4V5.3z" fill="currentColor" opacity=".28"/><path d="M12 2.4 19.6 5.3v5.9c0 4.8-3.2 8.6-7.6 10.4-4.4-1.8-7.6-5.6-7.6-10.4V5.3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m12 7.3 1.45 2.95 3.25.47-2.35 2.3.55 3.24L12 14.73l-2.9 1.53.55-3.24-2.35-2.3 3.25-.47z" fill="currentColor"/></svg></span><span class="mb-t">Servicios</span></button>
       <button class="module-btn" id="admin-mod-personal-btn" onclick="setModule('personal')"><span class="mb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.6" fill="currentColor" opacity=".28"/><path d="M2.5 20v-1.3a4.7 4.7 0 0 1 4.7-4.7h3.6a4.7 4.7 0 0 1 4.7 4.7V20z" fill="currentColor" opacity=".28"/><circle cx="9" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 20v-1.3a4.7 4.7 0 0 1 4.7-4.7h3.6a4.7 4.7 0 0 1 4.7 4.7V20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.2 4.6a3.6 3.6 0 0 1 0 6.9M18.6 14.3a4.7 4.7 0 0 1 2.9 4.4V20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="mb-t">Personal</span><span class="mod-badge hidden" id="admin-pe-badge"></span></button>
+      <button class="module-btn" id="admin-mod-cnoc-btn" onclick="setModule('cnoc')"><span class="mb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z" fill="currentColor" opacity=".28"/><path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.5 3.2l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6z" fill="currentColor"/></svg></span><span class="mb-t">CNOC</span></button>
     </div>
     <div class="blq" data-blq="a-semana"><div id="admin-week-select"></div></div>
     <div class="blq" data-blq="a-plazo"><div id="admin-notice"></div></div>
@@ -2001,6 +2040,7 @@ aplicarTema();
       <div class="blq" data-blq="a-pe-cuartel"><div id="admin-pe-cuartel"></div></div>
     </div>
 
+    <div id="admin-cnoc-mod" class="hidden"><div id="admin-cnoc-controles"></div><div id="admin-cnoc-vista"></div></div>
     <div id="admin-servicios-mod" class="hidden blq-mod">
       <div class="blq" data-blq="a-s-semana"><div id="admin-serv-week-select"></div></div>
       <div class="blq" data-blq="a-s-cuadrante"><h3 class="section-title">Cuadrante de servicios</h3>
@@ -2213,6 +2253,7 @@ aplicarTema();
       <button class="module-btn" id="cuartel-mod-servicios-btn" onclick="setCuartelModulo('servicios')"><span class="mb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4 19.6 5.3v5.9c0 4.8-3.2 8.6-7.6 10.4-4.4-1.8-7.6-5.6-7.6-10.4V5.3z" fill="currentColor" opacity=".28"/><path d="M12 2.4 19.6 5.3v5.9c0 4.8-3.2 8.6-7.6 10.4-4.4-1.8-7.6-5.6-7.6-10.4V5.3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m12 7.3 1.45 2.95 3.25.47-2.35 2.3.55 3.24L12 14.73l-2.9 1.53.55-3.24-2.35-2.3 3.25-.47z" fill="currentColor"/></svg></span><span class="mb-t">Servicios</span></button>
       <button class="module-btn hidden" id="cuartel-mod-personal-btn" onclick="setCuartelModulo('personal')"><span class="mb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.6" fill="currentColor" opacity=".28"/><path d="M2.5 20v-1.3a4.7 4.7 0 0 1 4.7-4.7h3.6a4.7 4.7 0 0 1 4.7 4.7V20z" fill="currentColor" opacity=".28"/><circle cx="9" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 20v-1.3a4.7 4.7 0 0 1 4.7-4.7h3.6a4.7 4.7 0 0 1 4.7 4.7V20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.2 4.6a3.6 3.6 0 0 1 0 6.9M18.6 14.3a4.7 4.7 0 0 1 2.9 4.4V20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="mb-t">Personal</span></button>
       <button class="module-btn hidden" id="cuartel-mod-arrestados-btn" onclick="setCuartelModulo('arrestados')"><span class="mb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 18v-5.5a5.5 5.5 0 0 1 11 0V18z" fill="currentColor" opacity=".28"/><path d="M6.5 18v-5.5a5.5 5.5 0 0 1 11 0V18M4.5 21h15v-1.2a1.8 1.8 0 0 0-1.8-1.8H6.3a1.8 1.8 0 0 0-1.8 1.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 2.3v1.6M3.4 6l1.2 1.1M20.6 6l-1.2 1.1M1.8 12.5h1.6M20.6 12.5h1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 10.2v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="mb-t">Arrestados</span></button>
+      <button class="module-btn" id="cuartel-mod-cnoc-btn" onclick="setCuartelModulo('cnoc')"><span class="mb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z" fill="currentColor" opacity=".28"/><path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.5 3.2l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6z" fill="currentColor"/></svg></span><span class="mb-t">CNOC</span></button>
     </div>
     <div id="cuartel-week-select"></div>
     <div id="cuartel-notice"></div>
@@ -2292,7 +2333,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // texto distinto al anterior) junto a él en el repo. La app comprueba ese
 // archivo cada 2 minutos y, si cambió, recarga la página sola — así nadie
 // se queda usando una versión vieja sin darse cuenta.
-const APP_VERSION = "2026-12-08T13:09:52";
+const APP_VERSION = "2026-12-12T12:00:00";
 document.querySelectorAll('.ver-tag').forEach(e=>{ e.textContent = 'v'+APP_VERSION; }); // la versión se ve pequeña, arriba a la derecha de la cabecera
 // Devuelve true si hay versión nueva (y en ese caso recarga la página).
 let _verTs = 0;
@@ -2670,6 +2711,8 @@ function proximasComidas(week, cols, n){
     .sort((a,b)=> (a.day-b.day) || (orden[a.type]-orden[b.type]))
     .slice(0, n);
 }
+// Clase de la columna de la comida en la que estamos (dorado), para las tablas del Furry
+function hoyCls(col){ try{ return isCurrentMealColumn(col) ? 'col-today' : ''; }catch(e){ return ''; } }
 function isCurrentMealColumn(col){
   const now = new Date();
   const todayStr = ymd(now);
@@ -3220,6 +3263,27 @@ function novedadesAdminItems(){
    En ⚙️ → «Ver actualizaciones» se puede elegir cuál ver. Los alumnos ven lo suyo; los Furrys y el superadmin, lo suyo y (plegado) lo de los alumnos.
    especial:true la marca con una estrella. Al entrar, se enseña SOLO la última, una vez por cuenta. ---- */
 const ACTUALIZACIONES = [
+  { id:'2026-12-12-cnoc', fecha:'2026-12-12T12:00', titulo:'Ausencias, comidas de quien está fuera, CNOC y libro de guardias automático', especial:false,
+    alumno: null, // solo para Furrys y superadmin
+    furry: ()=>[
+      { ico:'🚷', t:'Ausencias', abierto:true, puntos:[
+        'En Personal › Pases y permisos hay un botón nuevo, «Ausencia»: para quien falta más de un día de forma justificada y no es un permiso extraordinario. Puede tener último día o ser indefinida.',
+        'En el permiso extraordinario puedes marcar «Vuelta indefinida»: se guarda como ausencia hasta que le den el alta (el servicio de cuartel, los mandos, tú o él mismo).',
+        'Si un alumno pide una ausencia, te sale para aceptarla o rechazarla.'] },
+      { ico:'🍽️', t:'Comidas', puntos:[
+        'Quien está apuntado pero a esa hora tiene un permiso extraordinario, un pase de horas o una ausencia YA NO cuenta en los totales (ni en el Excel ni en lo que ve el servicio de cuartel). Horas: desayuno 08:00, comida 14:00, cena 20:00.',
+        'En la tabla de cada sección lo ves marcado: 🧳 permiso, 🕒 pase, 🚷 ausencia.',
+        'En la tabla de totales sale en dorado el día y la comida en la que estamos, como a los alumnos.'] },
+      { ico:'🌙', t:'CNOC (control nocturno)', puntos:[
+        'Pestaña nueva CNOC (la tienes tú y el servicio de cuartel, igual): el total en formación esa noche con el cuartelero aparte («107 (108 con cuartelero)»), quién falta y por qué (permisos, pases, ausencias, externados totales y quien duerme fuera, con el motivo: viernes libre, permiso…), los imprevistos y la lectura de servicios de esa noche y de mañana.',
+        'Con las flechas ‹ › ves las noches anteriores y lo que apuntó el servicio de cuartel.'] },
+      { ico:'📒', t:'Libro de guardias', puntos:[
+        'En «Ver el libro completo» salen ya todos los días con servicios nombrados, aunque no hayas generado su libro («Automático · sin firmar»). Para firmarlos, genera el libro de esa semana como siempre.'] },
+      { ico:'📅', t:'Viernes libres «a partir de»', puntos:[
+        'Al pedir viernes libres, el alumno dice desde qué día los quiere (por ejemplo, a partir del 12 de enero). Si lo aceptas antes, se aplica solo ese día.'] },
+      { ico:'🔑', t:'Cambiar la contraseña', puntos:[
+        'Al cambiar la contraseña con el enlace del correo, ahora vuelve a la entrada para entrar con la nueva (antes entraba directamente).'] }
+    ] },
   { id:'2026-12-06-servicios', fecha:'2026-12-06T22:00', titulo:'Cambios de servicio con aceptación, aviso de la víspera y Personal en cajas', especial:false,
     alumno: null, // solo para Furrys y superadmin
     furry: ()=>[
@@ -4313,9 +4377,12 @@ async function setModule(mod){
   document.getElementById(prefix+'-pernoctas-mod').classList.toggle('hidden', mod!=='pernoctas');
   document.getElementById(prefix+'-servicios-mod').classList.toggle('hidden', mod!=='servicios');
   if(!isAdmin){ const b = document.getElementById('alumno-mod-personal-btn'), m = document.getElementById('alumno-personal-mod'); if(b) b.classList.toggle('active', mod==='personal'); if(m) m.classList.toggle('hidden', mod!=='personal'); }
+  if(isAdmin){ const bc = document.getElementById('admin-mod-cnoc-btn'), mc = document.getElementById('admin-cnoc-mod'); if(bc) bc.classList.toggle('active', mod==='cnoc'); if(mc) mc.classList.toggle('hidden', mod!=='cnoc'); }
+  if(mod==='cnoc' && !isAdmin) mod = currentModule = 'comidas';
   if(isAdmin){ document.getElementById('admin-mod-personal-btn').classList.toggle('active', mod==='personal'); document.getElementById('admin-personal-mod').classList.toggle('hidden', mod!=='personal'); } // «Personal» solo existe en el panel del Furry
   try{ blqAplicar(); }catch(e){}
-  if(mod==='personal'){ if(isAdmin) await renderAdminPersonal(); else if(CURRENT && CURRENT.persona) await renderAlumnoPersonal(); else await setModule('comidas'); }
+  if(mod==='cnoc'){ ['admin-week-select','admin-notice'].forEach(i=>{ const e = document.getElementById(i); if(e) e.innerHTML = ''; }); await renderCnocTab(); }
+  else if(mod==='personal'){ if(isAdmin) await renderAdminPersonal(); else if(CURRENT && CURRENT.persona) await renderAlumnoPersonal(); else await setModule('comidas'); }
   else if(mod==='pernoctas'){ await (isAdmin ? renderAdminPernoctas() : renderAlumnoPernoctas()); }
   else if(mod==='servicios'){
     await (isAdmin ? renderAdminServicios() : renderAlumnoServicios());
@@ -4405,6 +4472,7 @@ function formatRelativeTime(iso){
   return new Date(iso).toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric'});
 }
 async function routeAfterAuth(userId){
+  try{ sb.rpc('aplicar_viernes_programados').then(()=>{}, ()=>{}); }catch(e){} // viernes libres aceptados «a partir de» un día que ya ha llegado (parche 136)
   if(EN_RECUPERACION){ showScreen('screen-reset-password'); return; } // no se entra a ninguna cuenta hasta cambiar la contraseña
   ESTADO_UID = userId;
   const estadoPrevio = leerEstadoGuardado(userId); // lo que había al cerrar: se aplica cuando ya ha entrado
@@ -4826,17 +4894,22 @@ async function borrarArresto(id){
 // Viernes libres: el alumno pide 2 o 4 viernes y el Furry la acepta o la rechaza
 async function fetchSolicitudesViernes({ personaId, compania, soloPendientes } = {}){
   try{
-    let q = sb.from('solicitudes_viernes').select('id,persona_id,compania,quiere,motivo,estado,creado_en,resuelta_en');
-    if(personaId) q = q.eq('persona_id', personaId); else if(compania) q = q.eq('compania', compania); else return [];
-    if(soloPendientes) q = q.eq('estado','pendiente');
-    const { data, error } = await q.order('creado_en', { ascending:false }).limit(300);
+    const pedir = cols => { let q = sb.from('solicitudes_viernes').select(cols);
+      if(personaId) q = q.eq('persona_id', personaId); else if(compania) q = q.eq('compania', compania); else return null;
+      if(soloPendientes) q = q.eq('estado','pendiente');
+      return q.order('creado_en', { ascending:false }).limit(300); };
+    if(!personaId && !compania) return [];
+    let { data, error } = await pedir('id,persona_id,compania,quiere,motivo,estado,creado_en,resuelta_en,desde,aplicada');
+    if(error && /desde|aplicada/i.test(error.message||'')) ({ data, error } = await pedir('id,persona_id,compania,quiere,motivo,estado,creado_en,resuelta_en')); // sin el parche 136
     return error ? [] : (data||[]);
   }catch(e){ return []; }
 }
-async function pedirViernes(personaId, quiere, motivo){
+async function pedirViernes(personaId, quiere, motivo, desde){
   const fila = { persona_id: personaId, quiere };
   const m = (motivo||'').trim(); if(m) fila.motivo = m.slice(0, 300).replace(/[<>"]/g, '');
-  const { error } = await sb.from('solicitudes_viernes').insert(fila);
+  if(/^\d{4}-\d{2}-\d{2}$/.test(desde||'')) fila.desde = desde;
+  let { error } = await sb.from('solicitudes_viernes').insert(fila);
+  if(error && fila.desde && /desde/i.test(error.message||'')){ delete fila.desde; ({ error } = await sb.from('solicitudes_viernes').insert(fila)); } // sin el parche 136: sin «a partir de»
   if(error){
     const t = error.message || '';
     return { ok:false, error: /relation|does not exist|schema cache/i.test(t) ? 'Falta ejecutar el parche SQL 101.' : /duplicate|unique/i.test(t) ? 'Ya tienes una solicitud pendiente.' : /Ya tienes esos viernes/i.test(t) ? 'Ya tienes esos viernes (o más).' : t };
@@ -4931,6 +5004,29 @@ async function fetchPernoctaSabadoAgmSetCompania(compania, semanaKey){
 // recuentos que ya se pasaron a cocina.
 const SEMANA_SIN_DEFECTO_DESDE = '2026-10-09';   // desde aquí, lo no tocado NO sale marcado (salvo obligatorias)
 const SEMANA_DOMINGO_LIBRE_DESDE = '2026-10-09'; // desde aquí, el desayuno del domingo deja de ser obligatorio
+/* Comidas: quien está marcado pero a la hora de esa comida tiene un permiso extraordinario, un pase de horas o una ausencia (parche 136) NO cuenta en los totales.
+   Horas de referencia: desayuno 08:00, comida 14:00, cena 20:00. Sin el parche 136 no cambia nada. */
+let FUERA_COM = { key:null, comp:null, pases:[], aus:[] };
+async function cargarFueraComidas(c){
+  FUERA_COM = { key:null, comp:null, pases:[], aus:[] };
+  if(!ACTIVE_WEEK || !c) return;
+  try{
+    const { data, error } = await sb.rpc('fuera_comidas', { p_compania:c, p_desde:ymd(ACTIVE_WEEK.days[0]), p_hasta:ymd(ACTIVE_WEEK.days[6]) });
+    if(!error && data) FUERA_COM = { key:ACTIVE_WEEK.key, comp:c, pases:data.pases || [], aus:data.ausencias || [] };
+  }catch(e){}
+}
+function fueraEnComida(id, col){
+  if(!ACTIVE_WEEK || FUERA_COM.key!==ACTIVE_WEEK.key) return null;
+  const F = ymd(diaPern(ACTIVE_WEEK, col.day)), t = F + 'T' + (col.type==='desayuno' ? '08:00' : col.type==='comida' ? '14:00' : '20:00');
+  const a = FUERA_COM.aus.find(x=>x.persona_id===id && x.desde<=F && (!x.hasta || x.hasta>=F));
+  if(a) return 'Ausencia: ' + (a.motivo || '');
+  const x = FUERA_COM.pases.find(x=>{ if(x.persona_id!==id) return false;
+    let vuelta = x.fecha_fin + 'T' + String(x.hora_fin||'23:59').slice(0,5); if(x.fase==='realizado' && x.fase_en && x.fase_en < vuelta) vuelta = x.fase_en;
+    return (x.fecha + 'T' + String(x.hora_inicio||'00:00').slice(0,5)) <= t && t < vuelta; });
+  if(x) return (x.tipo==='permiso' ? 'Permiso extraordinario' : 'Pase de horas');
+  return null;
+}
+const comeReal = (id, col, map) => !!getVal(id, col, map) && !fueraEnComida(id, col);
 function getVal(personaId, col, apuntesMap){
   if(ACTIVE_WEEK && ARRESTOS.size && arrestado(personaId, ymd(diaPern(ACTIVE_WEEK, col.day)))) return true; // arrestado: siempre en la AGM, aunque hubiera algo guardado antes
   const key = personaId+'|'+col.type+'|'+col.day;
@@ -5288,7 +5384,9 @@ async function setCuartelModulo(m){
   document.getElementById('cuartel-mod-servicios-btn').classList.toggle('active', m==='servicios');
   document.getElementById('cuartel-mod-personal-btn').classList.toggle('active', m==='personal');
   { const b = document.getElementById('cuartel-mod-arrestados-btn'); if(b) b.classList.toggle('active', m==='arrestados'); }
+  { const b = document.getElementById('cuartel-mod-cnoc-btn'); if(b){ b.classList.toggle('active', m==='cnoc'); const t = b.querySelector('.mb-t'); if(t) t.textContent = cnVeEstadillos() ? 'CNOC y estadillos' : 'CNOC'; } }
   if(m==='arrestados'){ await renderArrestadosTab(); return; }
+  if(m==='cnoc'){ await renderCnocTab(); return; }
   if(m==='personal'){ if(CURRENT.mandos) await renderMandosPersonal(); else await renderCuartelPersonal(); return; }
   if(m==='servicios'){ await cargarCuartelServicios(); return; }
   await cargarCuartel();
@@ -5337,7 +5435,8 @@ async function cargarCuartel(){
       PERNOCTA_SABADO_FUERA = await fetchPernoctaSabadoAgmSetCompania(c, ACTIVE_WEEK.key);
       data.cols = COLS();
       data.V = {};
-      secciones.forEach(sec=>sec.people.forEach(p=>data.cols.forEach(col=>{ data.V[p.id+'|'+col.type+'|'+col.day] = !!getVal(p.id,col,apuntesMap); })));
+      await cargarFueraComidas(c); // quien tiene permiso, pase o ausencia a esa hora no come aunque esté apuntado
+      secciones.forEach(sec=>sec.people.forEach(p=>data.cols.forEach(col=>{ data.V[p.id+'|'+col.type+'|'+col.day] = comeReal(p.id,col,apuntesMap); })));
     } else {
       data.pernMap = await fetchPernoctaMapCuartel(ids, ACTIVE_WEEK.key); // solo quién duerme fuera: el teléfono y la dirección se piden con «Contactar»
       data.nDias = pernoctaDiasCount();
@@ -6297,11 +6396,11 @@ function alPersPasesHtml(){
   const ant = l.filter(x=>!act.includes(x) && !prox.includes(x));
   const grupo = (t, x, o) => x.length ? `<div class="arr-grupo">${t} (${x.length})</div>${x.map(y=>paseItemHtml(y, o)).join('')}` : '';
   return `<div class="pr-card"><h3 class="section-title">📝 Pases de hora y permisos</h3>
-    <div class="pases-btns"><button type="button" class="pases-btn" onclick="abrirFormPase('pase')"><span class="pb-ico">🕒</span><b>Pase de horas</b><small>Un día: hora de salida y de vuelta</small></button><button type="button" class="pases-btn" onclick="abrirFormPase('permiso')"><span class="pb-ico">🧳</span><b>Permiso extraordinario</b><small>Varios días</small></button></div>
+    <div class="pases-btns"><button type="button" class="pases-btn" onclick="abrirFormPase('pase')"><span class="pb-ico">🕒</span><b>Pase de horas</b><small>Un día: hora de salida y de vuelta</small></button><button type="button" class="pases-btn" onclick="abrirFormPase('permiso')"><span class="pb-ico">🧳</span><b>Permiso extraordinario</b><small>Varios días</small></button><button type="button" class="pases-btn" onclick="ausNueva()"><span class="pb-ico">🚷</span><b>Ausencia</b><small>Falta justificada de más de un día</small></button></div><div class="alumno-aus"></div>
     ${AL_PERS.paseErr ? `<p class="small-note" style="color:var(--danger);">No se pudieron cargar: ${escHtml(AL_PERS.paseErr)}</p>` : ''}
     ${l.length ? grupo('En activo', act, { alumno:true }) + grupo('Próximos', prox, { alumno:true }) + (ant.length ? `<details class="caja-det"><summary>Anteriores (${ant.length})</summary><div class="caja-sub-body">${ant.map(y=>paseItemHtml(y, {})).join('')}</div></details>` : '') : '<p class="small-note">No has pedido ningún pase ni permiso.</p>'}</div>`;
 }
-async function alPersPintarPases(){ if(!(CURRENT && CURRENT.mode==='alumno' && CURRENT.persona)) return; await alPersCargarPases(); pePonerHtmlAl('alumno-pr-pases', alPersPasesHtml()); }
+async function alPersPintarPases(){ if(!(CURRENT && CURRENT.mode==='alumno' && CURRENT.persona)) return; await alPersCargarPases(); pePonerHtmlAl('alumno-pr-pases', alPersPasesHtml()); try{ await ausPintarAlumno(); }catch(e){} }
 async function alPersCargarServ(){
   try{
     const { data, error } = await sb.from('servicios').select('fecha,tipo,turno,estimado,codigo').eq('persona_id', CURRENT.persona.id).lt('fecha', ymd(new Date())).order('fecha', { ascending:false }).limit(1000);
@@ -6484,11 +6583,12 @@ async function pintarViernesAlumno(){
   cuerpo.innerHTML = `<div class="notice" style="margin-bottom:10px;"><span>Ahora tienes: <strong>${tiene>=4 ? 'los 4 viernes (todos)' : tiene===2 ? '2 viernes al mes' : 'ningún viernes libre'}</strong></span></div>
     ${bloqueo ? `<div class="notice closed" style="margin-bottom:10px;"><strong>${bloqueo}</strong></div>` : ''}
     <div style="display:flex;gap:10px;margin-bottom:12px;">${opcion(2, 'dos fines de semana al mes')}${opcion(4, 'todos los viernes')}</div>
+    <div class="field"><label for="vf-desde">¿A partir de qué día?</label><input type="date" id="vf-desde" value="${ymd(new Date())}" min="${ymd(new Date())}" max="${sumarDia(ymd(new Date()), 365)}" ${bloqueo?'disabled':''} style="max-width:220px;"><div class="small-note" style="margin:4px 0 0;">Por ejemplo, el 12 de enero: los viernes libres empiezan a contar desde ese día.</div></div>
     <div class="field"><label for="vf-motivo">Motivo (opcional)</label><textarea id="vf-motivo" rows="3" maxlength="300" ${bloqueo?'disabled':''} oninput="this.value=this.value.replace(/[<>&quot;]/g,'')" placeholder="Por qué lo necesitas…" style="width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font-family:inherit;font-size:.9rem;"></textarea></div>
     <div id="vf-error" role="alert" style="color:var(--danger);font-weight:700;font-size:.85rem;margin-bottom:8px;"></div>
     <div class="modal-botones"><button class="primary-btn" id="vf-enviar" ${bloqueo?'disabled':''} onclick="enviarViernesAlumno()">Enviar solicitud</button></div>
     <h4 style="margin:16px 0 6px;font-size:.9rem;">Tus solicitudes</h4>
-    ${sols.length ? sols.slice(0, 10).map(s=>`<div class="history-row">${ESTADO[s.estado] || escHtml(s.estado)} · ${Number(s.quiere)||''} viernes · pedida el ${escHtml(fechaTs(s.creado_en))}${s.resuelta_en ? ` · ${s.estado==='aceptada'?'aceptada':'resuelta'} el ${escHtml(fechaTs(s.resuelta_en))}` : ''}${s.motivo ? `<div class="sub2" style="overflow-wrap:anywhere;">${escHtml(s.motivo)}</div>` : ''}</div>`).join('')
+    ${sols.length ? sols.slice(0, 10).map(s=>`<div class="history-row">${ESTADO[s.estado] || escHtml(s.estado)} · ${Number(s.quiere)||''} viernes${s.desde ? ` a partir del ${escHtml(cnF(s.desde))}` : ''} · pedida el ${escHtml(fechaTs(s.creado_en))}${s.resuelta_en ? ` · ${s.estado==='aceptada'?'aceptada':'resuelta'} el ${escHtml(fechaTs(s.resuelta_en))}` : ''}${s.motivo ? `<div class="sub2" style="overflow-wrap:anywhere;">${escHtml(s.motivo)}</div>` : ''}</div>`).join('')
       : '<p class="modal-nota" style="margin:4px 0;">Todavía no has pedido nada.</p>'}`;
 }
 function vfElegir(n){
@@ -6500,9 +6600,10 @@ async function enviarViernesAlumno(){
   if(!esAlumnoConPersona()) return;
   const err = document.getElementById('vf-error'), btn = document.getElementById('vf-enviar'); if(!err) return;
   if(VF_SEL!==2 && VF_SEL!==4){ err.textContent = 'Elige «2 viernes» o «4 viernes».'; return; }
-  const m = document.getElementById('vf-motivo'), motivo = m ? m.value : '';
+  const m = document.getElementById('vf-motivo'), motivo = m ? m.value : '', desde = ((document.getElementById('vf-desde')||{}).value || '');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(desde)){ err.textContent = 'Elige a partir de qué día.'; return; }
   err.textContent = ''; if(btn) btn.disabled = true;
-  let r; try{ r = await pedirViernes(CURRENT.persona.id, VF_SEL, motivo); }catch(e){ r = { ok:false, error:(e && e.message) || 'No se pudo enviar.' }; }
+  let r; try{ r = await pedirViernes(CURRENT.persona.id, VF_SEL, motivo, desde); }catch(e){ r = { ok:false, error:(e && e.message) || 'No se pudo enviar.' }; }
   if(!r || !r.ok){ const e2 = document.getElementById('vf-error'); if(e2) e2.textContent = (r && r.error) || 'No se pudo enviar.'; const b2 = document.getElementById('vf-enviar'); if(b2) b2.disabled = false; return; }
   showToast(`Solicitud enviada (${VF_SEL} viernes): tu Furry la revisará.`);
   VF_SEL = 0;
@@ -8800,11 +8901,22 @@ async function submitNewPassword(){
   const { error } = await sb.auth.updateUser({ password: pw });
   btn.disabled = false;
   if(error){ err.textContent = error.message; err.classList.remove('hidden'); return; }
-  showToast('Contraseña actualizada. Ya puedes usarla para entrar.');
   EN_RECUPERACION = false; marcarRecuperacion(false);
   try{ history.replaceState(null, '', location.pathname); }catch(e){} // se quita el #… del enlace
-  const { data: { session } } = await sb.auth.getSession();
-  if(session){ await routeAfterAuth(session.user.id); } else { showScreen('screen-login'); }
+  // No se entra directamente: se cierra la sesión del enlace y se vuelve a la entrada para que entre con la contraseña nueva
+  let correo = '';
+  try{ const { data: { session } } = await sb.auth.getSession(); correo = (session && session.user && session.user.email) || ''; }catch(e){}
+  try{ await sb.auth.signOut(); }catch(e){}
+  CURRENT = null;
+  document.getElementById('reset-password-input').value = '';
+  showScreen('screen-login');
+  try{ switchAuthTab('login'); }catch(e){}
+  const em = document.getElementById('login-email'), pwIn = document.getElementById('login-password');
+  if(em && correo) em.value = correo;
+  if(pwIn){ pwIn.value = ''; try{ pwIn.focus(); }catch(e){} }
+  const msg = document.getElementById('login-reset-msg');
+  if(msg){ msg.style.display = 'block'; msg.classList.remove('hidden'); msg.style.borderColor = 'var(--olive)'; msg.innerHTML = '<span>✅ Contraseña cambiada. Ahora entra con tu contraseña nueva.</span>'; }
+  showToast('✅ Contraseña cambiada. Entra con la nueva.');
 }
 sb.auth.onAuthStateChange((event)=>{
   if(event === 'PASSWORD_RECOVERY'){ EN_RECUPERACION = true; marcarRecuperacion(true); showScreen('screen-reset-password'); }
@@ -9004,9 +9116,10 @@ async function _renderAdminImpl(){
 
   const cols = COLS();
   const nextCenaCol = cols.find(col=>col.type==='cena');
+  await cargarFueraComidas(c);
   document.getElementById('admin-companies').innerHTML = await companyBlockHtml(c, secciones, apuntesMap, confirmMap);
   document.getElementById('admin-comidas-summary').innerHTML = PREFS.totales==='tabla' ? '' : cols.map(col=>{
-    const n = allPeople.filter(p=>getVal(p.id,col,apuntesMap)).length;
+    const n = allPeople.filter(p=>comeReal(p.id,col,apuntesMap)).length;
     return `<div class="stat-card"><div class="num">${n}/${allPeople.length}</div><div class="lbl">${col.label} ${col.sub}</div></div>`;
   }).join('');
 
@@ -9589,7 +9702,7 @@ function pePintarPases(){
   let html = `<h3 class="section-title">📝 Pases y permisos${pend.length ? ` <span class="mod-badge">${pend.length}</span>` : ''}</h3>`;
   if(PASES.falta){ pePonerHtml('admin-pe-pases', html + `<p class="small-note">${ro ? 'Todavía no está disponible.' : 'Falta ejecutar el parche SQL 110 para usar los pases y permisos.'}</p>`); return; }
   if(PASES.error){ pePonerHtml('admin-pe-pases', html + `<p class="small-note" style="color:var(--danger);">No se pudieron cargar: ${escHtml(PASES.error)}</p>`); return; }
-  if(!ro) html += `<div class="pases-btns"><button type="button" class="pases-btn" onclick="abrirFormPase('pase')"><span class="pb-ico">🕒</span><b>Pase de horas</b><small>Apuntar uno a una persona</small></button><button type="button" class="pases-btn" onclick="abrirFormPase('permiso')"><span class="pb-ico">🧳</span><b>Permiso extraordinario</b><small>Varios días</small></button></div>`;
+  if(!ro) html += `<div class="pases-btns"><button type="button" class="pases-btn" onclick="abrirFormPase('pase')"><span class="pb-ico">🕒</span><b>Pase de horas</b><small>Apuntar uno a una persona</small></button><button type="button" class="pases-btn" onclick="abrirFormPase('permiso')"><span class="pb-ico">🧳</span><b>Permiso extraordinario</b><small>Varios días</small></button><button type="button" class="pases-btn" onclick="ausNueva()"><span class="pb-ico">🚷</span><b>Ausencia</b><small>Falta justificada de más de un día</small></button></div>`;
   const orden = pasesOrden();
   html += `<div class="pases-orden${ro ? ' compacto' : ''}" role="group" aria-label="Orden de los pases y permisos"><span class="po-t">Ordenar por</span>${[['tiempo','⏱','En curso, futuros y pasados'],['creacion','🆕','Más nuevos primero'],['estado','📥','Pendientes y realizados']].map(([v,i,t])=>`<button type="button" class="po-btn${orden===v ? ' active' : ''}" aria-pressed="${orden===v}" onclick="setPasesOrden('${v}')"><span>${i}</span>${t}</button>`).join('')}</div>`;
   if(orden==='tiempo' || orden==='creacion'){
@@ -9611,7 +9724,9 @@ function pePintarPases(){
   }
   const canc = mios.filter(x=>x.estado==='cancelado').slice().sort((p,q)=>String(q.cancelado_en||'').localeCompare(String(p.cancelado_en||''))).slice(0, 30);
   html += `<details class="caja-det" data-pk="pe-canc${ro?'m':'f'}" ${pkOpen('pe-canc'+(ro?'m':'f'), false) ? 'open' : ''}><summary>🚫 Cancelados (${canc.length})</summary><div class="caja-sub-body">${canc.length ? `<div class="pe-pases-grid">${canc.map(x=>paseItemHtml(x, { furry:!ro, mando:ro && peMandoEdita(), nombre:true })).join('')}</div>` : '<p class="small-note" style="margin:0;">No hay ninguno cancelado.</p>'}</div></details>`;
+  html += '<div id="pe-ausencias"></div>';
   pePonerHtml('admin-pe-pases', html);
+  ausPintarPe().catch(()=>{});
 }
 // Formulario para pedir (alumno) o apuntar (Furry) un pase de horas o un permiso extraordinario
 function abrirFormPase(tipo, personaId){
@@ -9625,7 +9740,7 @@ function abrirFormPase(tipo, personaId){
     <p class="modal-nota" style="margin-top:0;">${esPase ? 'Un solo día: elige la hora de salida y la hora de vuelta.' : 'Puede ser de varios días: elige desde qué día y hora sales, y hasta qué día y hora vuelves.'} ${alumno ? 'Tu Furry lo tendrá que aceptar.' : ''}</p>
     ${furry && !personaId ? `<div class="field"><label for="pf-q">Persona</label><input type="search" id="pf-q" class="pf-in" placeholder="Escribe el apellido o el nombre…" autocomplete="off" oninput="pfFiltrarPersonas()"><select id="pf-persona" class="pf-in" size="5" style="margin-top:6px;"></select></div>` : (furry ? `<p class="modal-nota"><b>${escHtml(paseQuien(personaId))}</b></p>` : '')}
     <div class="pf-fila"><div class="field"><label for="pf-fecha">${esPase ? 'Día' : 'Desde el día'}</label><input type="date" id="pf-fecha" class="pf-in" value="${hoy}" min="${sumarDia(hoy,-1)}"></div>
-      ${esPase ? '' : `<div class="field"><label for="pf-hasta">Hasta el día</label><input type="date" id="pf-hasta" class="pf-in" value="${hoy}" min="${sumarDia(hoy,-1)}"></div>`}</div>
+      ${esPase ? '' : `<div class="field"><label for="pf-hasta">Hasta el día</label><input type="date" id="pf-hasta" class="pf-in" value="${hoy}" min="${sumarDia(hoy,-1)}"></div>`}</div>${esPase ? '' : pfIndefHtml()}
     <div class="pf-fila"><div class="field"><label for="pf-hini">Hora de salida</label><input type="time" id="pf-hini" class="pf-in" value="18:00"></div>
       <div class="field"><label for="pf-hfin">Hora de vuelta</label><input type="time" id="pf-hfin" class="pf-in" value="22:00"></div></div>
     <div class="field"><label for="pf-motivo">Motivo ${esPase ? 'del pase de horas' : 'del permiso extraordinario'}</label><textarea id="pf-motivo" class="pf-in" rows="2" maxlength="300" placeholder="Escribe el motivo…"></textarea></div>
@@ -9646,6 +9761,7 @@ function pfFiltrarPersonas(){
 async function guardarFormPase(){
   const tipo = window._pfTipo, v = id => ((document.getElementById(id)||{}).value||'').trim();
   const persona_id = window._pfPersona || v('pf-persona');
+  if(tipo==='permiso' && (document.getElementById('pf-indef')||{}).checked){ if(!persona_id){ showToast('Elige a la persona.'); return; } return pfGuardarIndefinido(persona_id); }
   const fecha_inicio = v('pf-fecha'), fecha_fin = tipo==='pase' ? fecha_inicio : v('pf-hasta'), hora_inicio = v('pf-hini'), hora_fin = v('pf-hfin');
   const motivo = v('pf-motivo').replace(/\s+/g,' '), autoriza_nombre = v('pf-mando'), autorizacion = v('pf-aut') || 'pendiente';
   if(!persona_id){ showToast('Elige a la persona.'); return; }
@@ -9735,9 +9851,10 @@ async function pintarPasesAlumno(){
   const mis = PASES.lista.slice().sort((a,b)=>a.fecha_inicio<b.fecha_inicio ? 1 : -1);
   const vig = mis.filter(paseVigente), pas = mis.filter(x=>!paseVigente(x)).slice(0, 3);
   el.innerHTML = `<div class="pases-card"><h3 class="section-title">📝 Pases y permisos</h3>
-    <div class="pases-btns"><button type="button" class="pases-btn" onclick="abrirFormPase('pase')"><span class="pb-ico">🕒</span><b>Pase de horas</b><small>Un día: hora de salida y de vuelta</small></button><button type="button" class="pases-btn" onclick="abrirFormPase('permiso')"><span class="pb-ico">🧳</span><b>Permiso extraordinario</b><small>Varios días</small></button></div>
+    <div class="pases-btns"><button type="button" class="pases-btn" onclick="abrirFormPase('pase')"><span class="pb-ico">🕒</span><b>Pase de horas</b><small>Un día: hora de salida y de vuelta</small></button><button type="button" class="pases-btn" onclick="abrirFormPase('permiso')"><span class="pb-ico">🧳</span><b>Permiso extraordinario</b><small>Varios días</small></button><button type="button" class="pases-btn" onclick="ausNueva()"><span class="pb-ico">🚷</span><b>Ausencia</b><small>Falta justificada de más de un día</small></button></div><div class="alumno-aus"></div>
     ${vig.length ? vig.map(x=>paseItemHtml(x, { alumno:true })).join('') : '<p class="small-note">No tienes pases ni permisos en vigor.</p>'}
     ${pas.length ? `<details class="caja-det"><summary>Anteriores</summary><div class="caja-sub-body">${pas.map(x=>paseItemHtml(x, {})).join('')}</div></details>` : ''}</div>`;
+  try{ await ausPintarAlumno(); }catch(e){}
 }
 
 /* ================= Mandos: pueden cambiar datos del PERSONAL (parche SQL 112) =================
@@ -10395,7 +10512,7 @@ function pePintarSolicitudes(){
     const p = pePersona(s.persona_id), sid = escHtml(String(s.id));
     const quien = p ? `<b>${escHtml(p.apellidos)}</b>, ${escHtml(p.nombre)} <span class="pe-sec">(${escHtml(CURRENT.compania+''+p.seccion)})</span>` : 'Alguien que ya no está en la lista de la compañía';
     const ahora = p && p.viernes_fuera ? ` Ahora tiene ${PE_VF_TXT[p.viernes_fuera>=4 ? 4 : 2]}.` : '';
-    return `<div class="pe-sol"><div>${quien}</div><p>Pide viernes libres: <b>${PE_VF_TXT[Number(s.quiere)===4 ? 4 : 2]}</b>.${ahora}${s.motivo ? ' Motivo: «'+escHtml(s.motivo)+'»' : ''}</p>
+    return `<div class="pe-sol"><div>${quien}</div><p>Pide viernes libres: <b>${PE_VF_TXT[Number(s.quiere)===4 ? 4 : 2]}</b>${s.desde ? ` <b>a partir del ${escHtml(cnF(s.desde))}</b>` : ''}.${ahora}${s.motivo ? ' Motivo: «'+escHtml(s.motivo)+'»' : ''}</p>
       <div class="pe-btns"><button type="button" class="small-btn active" onclick="peResolverSolicitud('${sid}', true, this)">✅ Aceptar</button><button type="button" class="small-btn danger" onclick="peResolverSolicitud('${sid}', false, this)">✖ Rechazar</button></div></div>`;
   }).join(''));
 }
@@ -10408,6 +10525,8 @@ async function peResolverSolicitud(sid, aceptar, btn){
   const r = await resolverSolicitudViernes(s.id, aceptar);
   if(!r.ok){ bloquear(false); showToast('No se pudo: '+r.error); return; }
   const yaEstaba = /ya estaba resuelta/i.test(String(r.texto||''));
+  const futuro = !!(s.desde && s.desde > ymd(new Date()));
+  if(aceptar && futuro && !yaEstaba){ showToast(`Aceptada: se aplica sola a partir del ${cnF(s.desde)}.`); PE.sols = PE.sols.filter(x=>x!==s); pePintarSolicitudes(); return; }
   if(aceptar && p && !yaEstaba){ p.viernes_fuera = Math.max(p.viernes_fuera||0, Number(s.quiere)||0); VIERNES_FUERA = vfMapa(PE.personas); peRefrescarFila(p.id); pePintarChips(); }
   showToast(yaEstaba ? 'Esa solicitud ya estaba resuelta.' : aceptar ? `Aceptada: ${p ? p.nombre+' '+p.apellidos+' tiene' : 'tiene'} viernes libres: ${PE_VF_TXT[Number(s.quiere)===4 ? 4 : 2]}.` : 'Solicitud rechazada.');
   PE.sols = PE.sols.filter(x=>x!==s);
@@ -10661,9 +10780,10 @@ async function renderCuartelPersonal(){
   try{ await cargarServPers(CURRENT.compania); }catch(e){}
   CUP.ultima = ''; CUP.res = null; clearInterval(CUP.timer);
   document.getElementById('cuartel-vista').innerHTML = `<div class="pe-scope"><div class="pe-barra-top"><div class="pe-search"><input type="search" id="cup-q" placeholder="Buscar a una persona por apellidos o nombre…" aria-label="Buscar a una persona" autocomplete="off" oninput="cuartelPersonalBuscar(this.value)"></div>
-    <button type="button" class="small-btn active" onclick="cuartelNuevoPase(null,'pase')">➕ Pase de hora</button><button type="button" class="small-btn active" onclick="cuartelNuevoPase(null,'permiso')">➕ Permiso extraordinario</button></div>
-    <div id="cup-res"></div><div id="cup-base"><p class="small-note">Cargando…</p></div><div id="mandos-pe-fiabm" style="margin-top:14px;"></div></div>`;
+    <button type="button" class="small-btn active" onclick="cuartelNuevoPase(null,'pase')">➕ Pase de hora</button><button type="button" class="small-btn active" onclick="cuartelNuevoPase(null,'permiso')">➕ Permiso extraordinario</button><button type="button" class="small-btn active" onclick="ausNueva()">➕ Ausencia</button>${cnVeEstadillos() ? `<button type="button" class="small-btn" onclick="CN.sub='estadillo';setCuartelModulo('cnoc')">📋 Estadillos</button>` : ''}</div>
+    <div id="cup-res"></div><div id="cup-aus"></div><div id="cup-base"><p class="small-note">Cargando…</p></div><div id="mandos-pe-fiabm" style="margin-top:14px;"></div></div>`;
   await cuartelPersonalCargarBase();
+  ausPintarCuartel().catch(()=>{});
   if(fiabVe()){ try{ const sc = await fetchCompanySections(CURRENT.compania); PE.personas = sc.flatMap(x=>x.people); FIAB.cargado = false; fiabPintarCaja(); fiabCargar(true); }catch(e){} } // 📊 si el Furry se lo deja ver
   CUP.timer = setInterval(()=>{ if(document.getElementById('cup-base')) { cuartelPersonalPintarBase(); if(CUP.res) cuartelPersonalPintarRes(); } else clearInterval(CUP.timer); }, 60000); // los estados de los pases se actualizan solos cada minuto
 }
@@ -10830,7 +10950,7 @@ async function cuartelNuevoPase(personaId, tipo){
     <p class="modal-nota" style="margin-top:0;">${esPase ? 'Un solo día: elija la hora de salida y la de vuelta.' : 'Puede ser de varios días: elija desde qué día y hora sale, y hasta qué día y hora vuelve.'} Queda registrado con su nombre.</p>
     ${personaId ? `<p class="modal-nota"><b>${escHtml(nombreFijo)}</b></p>` : `<div class="field"><label for="cp-q">Persona</label><input type="search" id="cp-q" class="pf-in" placeholder="Escriba el apellido o el nombre…" autocomplete="off" oninput="cuartelFiltrarPersonasPase()"><select id="cp-persona" class="pf-in" size="5" style="margin-top:6px;"></select></div>`}
     <div class="pf-fila"><div class="field"><label for="pf-fecha">${esPase ? 'Día' : 'Desde el día'}</label><input type="date" id="pf-fecha" class="pf-in" value="${hoy}" min="${hoy}" max="${sumarDia(hoy,30)}"></div>
-      ${esPase ? '<div></div>' : `<div class="field"><label for="pf-hasta">Hasta el día</label><input type="date" id="pf-hasta" class="pf-in" value="${hoy}" min="${hoy}" max="${sumarDia(hoy,90)}"></div>`}</div>
+      ${esPase ? '<div></div>' : `<div class="field"><label for="pf-hasta">Hasta el día</label><input type="date" id="pf-hasta" class="pf-in" value="${hoy}" min="${hoy}" max="${sumarDia(hoy,90)}"></div>`}</div>${esPase ? '' : pfIndefHtml()}
     <div class="pf-fila"><div class="field"><label for="pf-hini">Hora de salida</label><input type="time" id="pf-hini" class="pf-in" value="${new Date().toTimeString().slice(0,5)}"></div>
       <div class="field"><label for="pf-hfin">Hora de vuelta</label><input type="time" id="pf-hfin" class="pf-in" value="22:00"></div></div>
     <div class="field"><label for="pf-motivo">Motivo ${esPase ? 'del pase de horas' : 'del permiso extraordinario'}</label><textarea id="pf-motivo" class="pf-in" rows="2" maxlength="300" placeholder="Escriba el motivo…"></textarea></div>
@@ -10848,6 +10968,7 @@ function cuartelFiltrarPersonasPase(){
 }
 async function guardarPaseCuartel(){
   const v = id => ((document.getElementById(id)||{}).value||'').trim(), tipo = window._cpTipo==='permiso' ? 'permiso' : 'pase';
+  if(tipo==='permiso' && (document.getElementById('pf-indef')||{}).checked){ const pi = window._cpPersona || v('cp-persona'); if(!pi){ showToast('Elija a la persona.'); return; } return pfGuardarIndefinido(pi); }
   const persona = window._cpPersona || v('cp-persona'), fecha = v('pf-fecha'), fin = tipo==='pase' ? fecha : v('pf-hasta'), hini = v('pf-hini'), hfin = v('pf-hfin');
   const motivo = v('pf-motivo').replace(/\s+/g,' '), mando = v('pf-mando'), aut = v('pf-aut') || 'autorizado';
   if(!persona){ showToast('Elija a la persona.'); return; }
@@ -11178,7 +11299,7 @@ function companyAbsencesSummary(secciones, apuntesMap){
   const options = cols.map((cc,i)=>`<option value="${i}" ${i===absenceSelIndex?'selected':''}>${DAY_NAMES[cc.day]} ${fmt(ACTIVE_WEEK.days[cc.day])} — ${cc.label}</option>`).join('');
   let blocks = '';
   secciones.forEach(sec=>{
-    const absentees = sec.people.filter(p=>!getVal(p.id,col,apuntesMap));
+    const absentees = sec.people.filter(p=>!comeReal(p.id,col,apuntesMap));
     blocks += `<div style="border:1px solid var(--line);padding:10px 12px;margin-bottom:8px;">
       <div style="font-weight:700;font-size:.8rem;margin-bottom:4px;">Sección ${sec.code} <span style="color:var(--ink-soft);font-weight:400;">(${absentees.length} no asisten)</span></div>
       <div style="font-size:.78rem;color:${absentees.length?'var(--danger)':'var(--ink-soft)'};">${absentees.length ? absentees.map(p=>escHtml(p.apellidos+', '+p.nombre)).join(' · ') : 'Nadie falta'}</div>
@@ -11353,10 +11474,11 @@ async function exportCompanyExcel(){
   const allIds = secciones.flatMap(s=>s.people.map(p=>p.id));
   const [apuntesMap, sabFuera] = await Promise.all([ fetchApuntesMapCia(allIds, ACTIVE_WEEK.key), fetchPernoctaSabadoAgmSetCompania(c, ACTIVE_WEEK.key) ]); // rendimiento: a la vez (antes, una detrás de otra)
   PERNOCTA_SABADO_FUERA = sabFuera;
+  await cargarFueraComidas(c); // quien tiene permiso, pase o ausencia a esa hora no come aunque esté apuntado
   // Cada casilla se calcula UNA sola vez y de aquí salen tanto las X como los totales:
   // así es imposible que un total no cuadre con las X de su columna.
   const V = {};
-  secciones.forEach(sec=>sec.people.forEach(p=>cols.forEach(col=>{ V[p.id+'|'+col.type+'|'+col.day] = !!getVal(p.id,col,apuntesMap); })));
+  secciones.forEach(sec=>sec.people.forEach(p=>cols.forEach(col=>{ V[p.id+'|'+col.type+'|'+col.day] = comeReal(p.id,col,apuntesMap); })));
   const marca = (id,col)=> V[id+'|'+col.type+'|'+col.day];
   const L = i => XLSX.utils.encode_col(i);
   // Los totales del Excel son FÓRMULAS (CONTAR.SI de las X): si alguien edita una X a mano, el total se recalcula solo.
@@ -11474,13 +11596,14 @@ function adminDetailTable(sec, apuntesMap){
     tbody += `<tr><td class="${nameCellClass(p)}">${nameCellHtml(p)}</td>`;
     cols.forEach(c=>{
       const val = getVal(p.id,c,apuntesMap);
-      tbody += `<td><input type="checkbox" class="chk editable" ${val?'checked':''} onchange="adminToggle('${p.id}','${c.type}',${c.day},${c.obligatorio},this.checked)"></td>`;
+      const fu = val ? fueraEnComida(p.id, c) : null;
+      tbody += `<td${fu ? ' class="com-fuera"' : ''}><input type="checkbox" class="chk editable" ${val?'checked':''} onchange="adminToggle('${p.id}','${c.type}',${c.day},${c.obligatorio},this.checked)">${fu ? `<span class="com-fuera-tag" title="${escHtml(fu)}: no cuenta en el total">${fu.startsWith('Ausencia') ? '🚷' : fu.startsWith('Pase') ? '🕒' : '🧳'}</span>` : ''}</td>`;
     });
     tbody += '</tr>';
   });
   tbody += '</tbody>';
   let tfoot = '<tfoot><tr><td class="name-cell">Total</td>';
-  cols.forEach(c=>{ const n = sec.people.filter(p=>getVal(p.id,c,apuntesMap)).length; tfoot += `<td class="mono ${countCellClass(n, sec.people.length)}">${n}/${sec.people.length}</td>`; });
+  cols.forEach(c=>{ const n = sec.people.filter(p=>comeReal(p.id,c,apuntesMap)).length; tfoot += `<td class="mono ${countCellClass(n, sec.people.length)}">${n}/${sec.people.length}</td>`; });
   tfoot += '</tr></tfoot>';
   return `<div class="admin-edit-note">✏️ Editando la ${sec.code}: puedes marcar o desmarcar cualquier casilla, incluidas las obligatorias. Toca ✓ (arriba a la izquierda) para terminar.</div>
     <div class="table-scroll"><table class="roster admin-edit">${thead}${tbody}${tfoot}</table></div>`;
@@ -11496,20 +11619,21 @@ function adminEditarHtml(secciones, apuntesMap){
 function comidaViewOnlyTable(sec, apuntesMap){
   const cols = COLS();
   let thead = '<thead><tr class="daynames">' + secCabHtml(sec.code, false, 'toggleSectionDetail');
-  cols.forEach(col=> thead += `<th>${col.label}<span class="colhead-sub">${col.sub}</span></th>`);
+  cols.forEach(col=> thead += `<th class="${hoyCls(col)}">${col.label}<span class="colhead-sub">${col.sub}</span></th>`);
   thead += '</tr></thead>';
   let tbody = '<tbody>';
   sec.people.forEach(p=>{
     tbody += `<tr><td class="${nameCellClass(p)}">${nameCellHtml(p)}</td>`;
     cols.forEach(c=>{
       const val = getVal(p.id,c,apuntesMap);
-      tbody += `<td><span class="${val?'mark-yes':'mark-no'}">${val?'✓':'—'}</span></td>`;
+      const fu = val ? fueraEnComida(p.id, c) : null;
+      tbody += `<td class="${hoyCls(c)}${fu ? ' com-fuera' : ''}">${fu ? `<span class="com-fuera-tag" title="${escHtml(fu)}: apuntado, pero no cuenta en el total">${fu.startsWith('Ausencia') ? '🚷' : fu.startsWith('Pase') ? '🕒' : '🧳'}</span>` : `<span class="${val?'mark-yes':'mark-no'}">${val?'✓':'—'}</span>`}</td>`;
     });
     tbody += '</tr>';
   });
   tbody += '</tbody>';
   let tfoot = '<tfoot><tr><td class="name-cell">Total</td>';
-  cols.forEach(c=>{ const n = sec.people.filter(p=>getVal(p.id,c,apuntesMap)).length; tfoot += `<td class="mono ${countCellClass(n, sec.people.length)}">${n}/${sec.people.length}</td>`; });
+  cols.forEach(c=>{ const n = sec.people.filter(p=>comeReal(p.id,c,apuntesMap)).length; tfoot += `<td class="mono ${countCellClass(n, sec.people.length)}">${n}/${sec.people.length}</td>`; });
   tfoot += '</tr></tfoot>';
   return `<div class="admin-edit-note">Solo consulta — para cambiar algo toca el lápiz ✏️ de arriba a la izquierda.</div>
     <div class="table-scroll"><table class="roster">${thead}${tbody}${tfoot}</table></div>`;
@@ -11527,14 +11651,14 @@ async function companyBlockHtml(c, secciones, apuntesMap, confirmMap){
   let rows = '';
   secciones.forEach(sec=>{
     rows += `<tr><td class="name-cell"><span class="sec-nom"><button class="small-btn" style="border:none;background:none;padding:0;font-weight:600;color:var(--ink);text-decoration:underline;cursor:pointer;" onclick="toggleSectionView('${sec.code}')">${sec.code}</button> <span style="color:var(--ink-soft)">(${sec.people.length})</span></span>${celdaConfirmados(sec.people, confirmMap)}</td>`;
-    cols.forEach(col=>{ const n = sec.people.filter(p=>getVal(p.id,col,apuntesMap)).length; rows += `<td class="mono ${countCellClass(n, sec.people.length)}">${n}/${sec.people.length}</td>`; });
+    cols.forEach(col=>{ const n = sec.people.filter(p=>comeReal(p.id,col,apuntesMap)).length; rows += `<td class="mono ${hoyCls(col)} ${countCellClass(n, sec.people.length)}">${n}/${sec.people.length}</td>`; });
     rows += '</tr>';
   });
   let thead = '<thead><tr class="daynames"><th class="name-cell">Sección<span class="colhead-sub">✅ confirmados esta semana</span></th>';
-  cols.forEach(col=> thead += `<th>${col.label}<span class="colhead-sub">${col.sub}</span></th>`);
+  cols.forEach(col=> thead += `<th class="${hoyCls(col)}">${col.label}<span class="colhead-sub">${col.sub}</span></th>`);
   thead += '</tr></thead>';
   let tfootTotal = `<tfoot><tr><td class="name-cell"><span class="sec-nom">TOTAL ${c}ª CÍA <span style="color:var(--ink-soft);font-weight:400;">(${allPeopleBlock.length})</span></span>${celdaConfirmados(allPeopleBlock, confirmMap)}</td>`;
-  cols.forEach(col=>{ const n = allPeopleBlock.filter(p=>getVal(p.id,col,apuntesMap)).length; tfootTotal += `<td class="mono ${countCellClass(n, allPeopleBlock.length)}">${n}/${allPeopleBlock.length}</td>`; });
+  cols.forEach(col=>{ const n = allPeopleBlock.filter(p=>comeReal(p.id,col,apuntesMap)).length; tfootTotal += `<td class="mono ${hoyCls(col)} ${countCellClass(n, allPeopleBlock.length)}">${n}/${allPeopleBlock.length}</td>`; });
   tfootTotal += '</tr></tfoot>';
 
   let details = '';
@@ -16001,7 +16125,7 @@ const LIB_AZUL = [0.11,0.27,0.70], LIB_AZUL_CSS = '#1c45b3';
 const LIB_MES = ['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
 const LIB_MES3 = ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
 const LIB_DIAS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
-const LIB_ESTADO = { borrador:['Borrador','#4f5752','#eef0ec'], pendiente:['Pendiente de firma','#2b3f7a','#e4e8f4'], editado:['Editado tras firmar','#7a4a00','#fbebd0'], firmado:['Firmado','#1d5a33','#dcefe2'], cancelado:['Borrado / cancelado','#8a1c1c','#f8e1e1'] };
+const LIB_ESTADO = { borrador:['Borrador','#4f5752','#eef0ec'], pendiente:['Pendiente de firma','#2b3f7a','#e4e8f4'], editado:['Editado tras firmar','#7a4a00','#fbebd0'], firmado:['Firmado','#1d5a33','#dcefe2'], cancelado:['Borrado / cancelado','#8a1c1c','#f8e1e1'], auto:['Automático · sin firmar','#5b4a12','#f6ecc8'] };
 const LIB_COLS_LISTA = 'id,compania,desde,hasta,hojas,estado,firma_tipo,firma_nombre,firmado_en,enviado_en,actualizado_en,historial,estado_previo,cancelado_en,cancelado_motivo';
 const LIB_GS_N = 22; // Guardias de Seguridad: 22 cadetes
 const LIB_HOJA_NOMBRE = { orden:'Orden', imag:'Imaginarias', gs:'Seguridad' };
@@ -16070,7 +16194,7 @@ function libHoja(W, H){
     if(s==null || s==='') return 0;
     s = String(s); let sz = o.sz || 12, w = libMedir(s, sz, o.b);
     if(o.max && w > o.max){ sz = sz * o.max / w; w = o.max; }
-    it.push({ t:'t', x, y, s, sz, b:!!o.b, az:!!o.az, der:!!o.der }); return w;
+    it.push({ t:'t', x, y, s, sz, b:!!o.b, az:!!o.az, der:!!o.der, col:o.col || null }); return w;
   };
   const L = (x1, y1, x2, y2, w) => it.push({ t:'l', x1, y1, x2, y2, w: w || 0.8 });
   const F = (x, y, w, h, trazos) => it.push({ t:'f', x, y, w, h, trazos });
@@ -16178,9 +16302,10 @@ function libPagHtml(h){
   const s = Math.min(1, (Math.min(window.innerWidth || 900, 940) - 90) / h.W);
   const svg = h.it.filter(i=>i.t!=='t').map(i=>{
     if(i.t==='l') return `<line x1="${i.x1}" y1="${i.y1}" x2="${i.x2}" y2="${i.y2}" stroke="#000" stroke-width="${i.w}"/>`;
+    if(i.t==='r'){ if(i.rgb) return `<rect x="${i.x}" y="${i.y}" width="${i.w}" height="${i.h}" fill="rgba(${i.rgb.join(',')})"/>`; const g = Math.round((i.g==null ? 0.84 : i.g)*255); return `<rect x="${i.x}" y="${i.y}" width="${i.w}" height="${i.h}" fill="rgb(${g},${g},${g})"/>`; }
     return libTrazosEnCaja(i).filter(st=>st.length>1).map(st=>`<polyline points="${st.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="${LIB_AZUL_CSS}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
   }).join('');
-  const txt = h.it.filter(i=>i.t==='t').map(i=>`<div style="position:absolute;${i.der ? `right:${(h.W-i.x).toFixed(1)}px` : `left:${i.x.toFixed(1)}px`};top:${(i.y - i.sz*0.82).toFixed(1)}px;font:${i.b?'700 ':''}${i.sz.toFixed(2)}px/1 Helvetica,Arial,sans-serif;color:${i.az?LIB_AZUL_CSS:'#000'};white-space:nowrap;">${escHtml(i.s)}</div>`).join('');
+  const txt = h.it.filter(i=>i.t==='t').map(i=>`<div style="position:absolute;${i.der ? `right:${(h.W-i.x).toFixed(1)}px` : `left:${i.x.toFixed(1)}px`};top:${(i.y - i.sz*0.82).toFixed(1)}px;font:${i.b?'700 ':''}${i.sz.toFixed(2)}px/1 Helvetica,Arial,sans-serif;color:${i.col ? 'rgb('+i.col.map(v=>Math.round(v*255)).join(',')+')' : (i.az?LIB_AZUL_CSS:'#000')};white-space:nowrap;">${escHtml(i.s)}</div>`).join('');
   return `<div style="width:${(h.W*s).toFixed(0)}px;height:${(h.H*s).toFixed(0)}px;flex:none;box-shadow:0 2px 10px rgba(0,0,0,.18);background:#fff;overflow:hidden;">
     <div style="position:relative;width:${h.W}px;height:${h.H}px;transform:scale(${s});transform-origin:0 0;background:#fff;color:#000;">
       <svg width="${h.W}" height="${h.H}" viewBox="0 0 ${h.W} ${h.H}" style="position:absolute;left:0;top:0;" aria-hidden="true">${svg}</svg>${txt}</div></div>`;
@@ -16201,8 +16326,10 @@ function libPdfBytes(pags){
   pags.forEach(h=>{
     const Y = y => (h.H - y).toFixed(2), ops = [];
     h.it.forEach(i=>{
-      if(i.t==='t'){ const x = i.der ? i.x - libMedir(i.s, i.sz, i.b) : i.x; ops.push(`BT ${i.az?az:'0 0 0'} rg /${i.b?'F2':'F1'} ${i.sz.toFixed(2)} Tf ${x.toFixed(2)} ${Y(i.y)} Td (${enc(i.s)}) Tj ET`); }
+      if(i.t==='t'){ const x = i.der ? i.x - libMedir(i.s, i.sz, i.b) : i.x; ops.push(`BT ${i.col ? i.col.join(' ') : (i.az?az:'0 0 0')} rg /${i.b?'F2':'F1'} ${i.sz.toFixed(2)} Tf ${x.toFixed(2)} ${Y(i.y)} Td (${enc(i.s)}) Tj ET`); }
       else if(i.t==='l') ops.push(`0 0 0 RG ${i.w} w ${i.x1.toFixed(2)} ${Y(i.y1)} m ${i.x2.toFixed(2)} ${Y(i.y2)} l S`);
+      else if(i.t==='r' && i.rgb) return; // las marcas rojas de «falta un dato» solo se ven en la app, no en el PDF
+      else if(i.t==='r') ops.push(`${(i.g==null ? 0.84 : i.g).toFixed(2)} g ${i.x.toFixed(2)} ${Y(i.y+i.h)} ${i.w.toFixed(2)} ${i.h.toFixed(2)} re f 0 g`);
       else if(i.t==='f'){ ops.push(`${az} RG 1.3 w 1 J 1 j`); libTrazosEnCaja(i).forEach(st=>{ if(st.length>1) ops.push(st.map((p,k)=>`${p[0].toFixed(2)} ${Y(p[1])} ${k?'l':'m'}`).join(' ') + ' S'); }); }
     });
     const cont = ops.join('\n'), cid = add(`<< /Length ${cont.length} >>\nstream\n${cont}\nendstream`);
@@ -16359,12 +16486,16 @@ async function libVerCompleto(){
   const cols = 'id,compania,desde,hasta,hojas,datos,estado,firma_tipo,firma_trazos,firma_nombre,firma_cargo,firma_hash,firmado_en';
   const { data, error } = await sb.from('libros_guardia').select(cols).eq('compania', libComp()).neq('estado', 'cancelado').order('desde').order('id').limit(400);
   if(error){ el.innerHTML = `<button class="small-btn" onclick="libVolverLista()">‹ Todos los libros</button><div class="notice closed" style="margin-top:10px;"><span>${escHtml(libErr(error))}</span></div>`; return; }
-  const libros = libFiltrarMandos(data || []);
+  const guardados = libFiltrarMandos(data || []);
+  // Los días con servicios nombrados que no están en ningún libro generado salen solos («automático»), sacados de Servicios
+  let auto = [];
+  try{ auto = await libDiasAutomaticos(libComp(), guardados); }catch(e){ console.warn('libro automático', e); }
+  const libros = guardados.concat(auto).sort((a,b)=> a.desde<b.desde ? -1 : a.desde>b.desde ? 1 : (String(a.id)<String(b.id) ? -1 : 1));
   LIB.completo = libros;
   const nPag = libros.reduce((a,l)=>a+libPaginas(l, null).length, 0);
   el.innerHTML = `<button class="small-btn" onclick="libVolverLista()">‹ Todos los libros</button>
     <h4 style="margin:12px 0 4px;">📖 Libro de guardias completo · ${escHtml(libComp())}ª Compañía</h4>
-    <div class="small-note" style="margin:0 0 8px;">${libros.length} libro${libros.length===1?'':'s'} · ${nPag} hoja${nPag===1?'':'s'}, por orden de fechas. Los borrados no salen.</div>
+    <div class="small-note" style="margin:0 0 8px;">${guardados.length} libro${guardados.length===1?'':'s'} generado${guardados.length===1?'':'s'}${auto.length ? ` y ${auto.length} día${auto.length===1?'':'s'} automático${auto.length===1?'':'s'}` : ''} · ${nPag} hoja${nPag===1?'':'s'}, por orden de fechas. Los borrados no salen. Los días «automáticos» se rellenan solos con los servicios nombrados y no están firmados: para firmarlos, genera el libro de esa semana.</div>
     ${libros.length ? `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:10px;">
       <div class="field" style="flex:1;min-width:200px;margin:0;"><label>Ir a</label><select onchange="libIrA(this.value)">${libros.map(l=>`<option value="${l.id}">${escHtml(libRango(l))} · ${(LIB_ESTADO[l.estado]||[l.estado])[0]}</option>`).join('')}</select></div>
       <button class="small-btn" onclick="libDescargarCompleto()">⬇️ PDF del libro completo</button></div>` : '<p class="small-note">Todavía no hay ningún libro.</p>'}
@@ -16378,6 +16509,28 @@ async function libVerCompleto(){
     setTimeout(paso, 0);
   };
   paso();
+}
+// Días con servicios nombrados que no están dentro de ningún libro generado: uno por día, con sus hojas, sin firmar
+async function libDiasAutomaticos(c, guardados){
+  const ext = await sb.from('servicios').select('fecha').eq('compania', c).order('fecha', { ascending:true }).limit(1);
+  const ult = await sb.from('servicios').select('fecha').eq('compania', c).order('fecha', { ascending:false }).limit(1);
+  if(ext.error || ult.error || !(ext.data||[]).length) return [];
+  const ini = ext.data[0].fecha, fin = ult.data[0].fecha;
+  const cubierto = f => guardados.some(l=>l.desde<=f && f<=l.hasta);
+  const out = [];
+  // por meses, para no pasar del máximo de filas por consulta
+  for(let a = ini; a <= fin; ){
+    const d0 = new Date(a+'T00:00:00'), b0 = ymd(new Date(d0.getFullYear(), d0.getMonth()+1, 0)), b = b0 < fin ? b0 : fin;
+    const datos = await libDatosDesdeServicios(c, a, b);
+    datos.dias.forEach(d=>{
+      if(cubierto(d.fecha)) return;
+      const o = d.orden, hay = Object.keys(o).some(k=>o[k]) || d.conGs;
+      if(!hay) return;
+      out.push({ id:'auto-'+d.fecha, compania:c, desde:d.fecha, hasta:d.fecha, hojas: d.conGs ? ['orden','imag','gs'] : ['orden','imag'], datos:{ v:1, dias:[d] }, estado:'auto' });
+    });
+    a = sumarDia(b, 1);
+  }
+  return out;
 }
 function libIrA(id){
   const go = () => { const s = document.getElementById('lib-sec-'+id); if(s){ s.scrollIntoView({ behavior:'smooth', block:'start' }); return true; } return false; };
@@ -16593,6 +16746,548 @@ async function libFirmar(){
   await libAbrir(L.id);
 }
 
+</script>
+<script>
+/* =====================================================================
+   CNOC (control nocturno), AUSENCIAS y ESTADILLOS (parche 136)
+   · CNOC: pestaña de la cuenta de cuartel y de mandos. Cuántos deben estar en formación esa noche (toda la compañía menos permisos, pases que cubren
+     la hora del control, ausencias, externados totales y los que duermen fuera según pernoctas), el cuartelero aparte (de servicio), los imprevistos
+     que apunte el servicio de cuartel (quedan guardados por noche) y la lectura de servicios de esa noche y de mañana.
+   · Ausencias: falta de más de un día que no es un permiso, o permiso con vuelta «indefinida». Activa hasta su último día o hasta que le den el alta.
+   · Estadillo: el parte del Alférez de Cuartel, igual que la hoja de papel (lo rellenado, en azul). Se calcula solo y se firma a mano en la app o en papel.
+   ===================================================================== */
+const cnVistaId = () => (CURRENT && CURRENT.mode==='admin') ? 'admin-cnoc-vista' : 'cuartel-vista';
+const cnCtrlId = () => (CURRENT && CURRENT.mode==='admin') ? 'admin-cnoc-controles' : 'cuartel-controles';
+// Estadillos: solo el Alférez de Cuartel (entró en el servicio de cuartel como CAC o DAC; los sargentos y cabos no) y el superadmin
+const cnEsAlferez = () => /^(CAC|DAC) /.test(String((typeof CUARTEL!=='undefined' && CUARTEL.nombre) || ''));
+const cnVeEstadillos = () => !!(CURRENT && ((CURRENT.mode==='cuartel' && !CURRENT.mandos && (cnEsAlferez() || CURRENT.vistaPrevia)) || (CURRENT.mode==='admin' && CURRENT.isSuperadmin)));
+const CN = { noche:null, hora:null, datos:null, inc:[], notas:'', sub:'cnoc', sucio:false, pern:null, pernNota:'', err:null };
+const cnErr = e => { const m = (e && e.message) || String(e || ''); return /cuartel_cnoc|cuartel_estadillo|cuartel_ausencia|ausencias|estadillos|cnoc_registros|cnoc_quien|schema cache|does not exist|Could not find the function/i.test(m) ? 'Falta ejecutar el parche SQL 136 (comidas-agm-schema-patch136-cnoc-y-ausencias.sql).' : m.replace(/^.*?:\s*/, '') || 'error'; };
+const cnExtra = () => ({ p_device_id:idDispositivo(), p_dispositivo:describirDispositivo(), p_compania:CURRENT.compania, ...cuNombreRpc() });
+const cnF = f => { if(!f) return ''; const [a,m,d] = String(f).slice(0,10).split('-'); return `${d}/${m}/${a}`; };
+const cnFC = f => { if(!f) return ''; const [,m,d] = String(f).slice(0,10).split('-'); return `${d}/${m}`; };
+const cnDiaNom = f => LIB_DIAS[new Date(f+'T12:00:00').getDay()];
+function cnNocheDefecto(){ const d = new Date(); if(d.getHours() < 6) d.setDate(d.getDate()-1); return ymd(d); }
+function cnHoraDefecto(f){ const w = new Date(f+'T12:00:00').getDay(); return (w===5 || w===6) ? '23:00' : '22:00'; } // viernes y sábado, 23:00; el resto, 22:00
+const cnNom = p => p ? `${p.apellidos}, ${p.nombre}` : '';
+const cnPers = id => ((CN.datos && CN.datos.personal) || []).find(p=>p.id===id);
+const cnSecCode = s => `${CURRENT.compania}${s}`;
+
+/* ---------- Pestaña CNOC (cuartel y mandos) ---------- */
+async function renderCnocTab(){
+  if(CURRENT.mode==='cuartel') ['cuartel-week-select','cuartel-controles','cuartel-notice'].forEach(id=>{ const e = document.getElementById(id); if(e) e.innerHTML = ''; });
+  const el = document.getElementById(cnVistaId()); if(!el) return;
+  if(!cnVeEstadillos() || !['cnoc','estadillo'].includes(CN.sub)) CN.sub = 'cnoc'; // los estadillos solo los ven el Alférez de Cuartel y el superadmin
+  const sub = CN.sub;
+  document.getElementById(cnCtrlId()).innerHTML = !cnVeEstadillos() ? '' : `<div class="semanas-toggle cu-vistas cnoc-sub" role="group" aria-label="Qué ver">
+    <button type="button" class="${sub==='cnoc'?'active':''}" onclick="cnSub('cnoc')">🌙 CNOC</button>
+    <button type="button" class="${sub==='estadillo'?'active':''}" onclick="cnSub('estadillo')">📋 Estadillos</button></div>`;
+  if(sub==='estadillo'){ await estAbrir(); return; }
+  if(!CN.noche) CN.noche = cnNocheDefecto();
+  if(!CN.hora) CN.hora = cnHoraDefecto(CN.noche);
+  el.innerHTML = '<p class="small-note">Cargando…</p>';
+  await cnCargar();
+  cnPintar();
+}
+async function cnSub(s){
+  if(CN.sucio && s!=='cnoc' && !confirm('Hay imprevistos sin guardar en el CNOC. ¿Salir sin guardarlos?')) return;
+  if(s!=='cnoc') CN.sucio = false;
+  CN.sub = s; await renderCnocTab();
+}
+async function cnCargar(){
+  CN.err = null;
+  const { data, error } = await sb.rpc('cuartel_cnoc_datos', { p_noche: CN.noche, ...cnExtra() });
+  if(error){ CN.err = cnErr(error); CN.datos = null; return; }
+  CN.datos = data;
+  const r = data.registro;
+  if(!CN.sucio){
+    CN.inc = (r && Array.isArray(r.incidencias)) ? r.incidencias.map(x=>({ persona_id:x.persona_id || null, nombre:x.nombre || '', motivo:x.motivo || '' })) : [];
+    CN.notas = (r && r.notas) || '';
+    if(r && r.hora) CN.hora = String(r.hora).slice(0,5);
+  }
+  try{ await cargarServPers(CURRENT.compania); }catch(e){}
+  await cnCargarPernoctas();
+}
+// Pernoctas de esa noche (solo si es una noche de fin de semana o de puente): quién duerme fuera
+async function cnCargarPernoctas(){
+  CN.pern = null; CN.pernNota = '';
+  const N = CN.noche, iw = WEEKS.findIndex(w=>w.days.some(d=>ymd(d)===N)); if(iw<0) return;
+  const antes = WEEKS.indexOf(ACTIVE_WEEK);
+  try{
+    setActiveWeek(iw);
+    let dia = -1; for(let i=0; i<pernoctaDiasCount(); i++){ if(ymd(diaPern(ACTIVE_WEEK, i))===N){ dia = i; break; } }
+    if(dia<0) return; // noche entre semana: no hay pernoctas
+    const ids = (CN.datos.personal||[]).map(p=>p.id);
+    const mapa = CURRENT.mode==='admin' ? await fetchPernoctaMapAdmin(ids, ACTIVE_WEEK.key) : await fetchPernoctaMapCuartel(ids, ACTIVE_WEEK.key);
+    CN.pern = {}; CN.pernMot = {};
+    (CN.datos.personal||[]).forEach(p=>{ const v = pernValor(p.id, dia, mapa); CN.pern[p.id] = v;
+      if(v===false){ let m = ''; try{ m = pernMotivoDe(p, dia, mapa); }catch(e){} const r = mapa[p.id+'|'+dia];
+        CN.pernMot[p.id] = m || (r && r.permiso ? 'Permiso extraordinario' : (dia===0 ? 'Concedido por el Furry' : 'Fin de semana libre')); } });
+  }catch(e){ CN.pernNota = 'No se pudieron leer las pernoctas de esta noche: '+((e && e.message) || e); CN.pern = null; }
+  finally{ if(antes>=0) setActiveWeek(antes); }
+}
+// Por qué falta una persona esa noche a la hora del control (o null si debe estar)
+function cnFalta(p){
+  const D = CN.datos, N = CN.noche, H = CN.hora || '22:00';
+  const [ed, eh] = H < '06:00' ? [sumarDia(N, 1), H] : [N, H]; // un control a las 00:00 es ya del día siguiente
+  const a = (D.ausencias||[]).find(x=>x.persona_id===p.id && x.estado==='activa' && x.desde<=N && (!x.hasta || x.hasta>=N));
+  if(a) return { k:'aus', t: a.hasta ? `Ausencia hasta el ${cnFC(a.hasta)}` : 'Ausencia indefinida', m:a.motivo };
+  for(const x of (D.pases||[])){
+    if(x.persona_id!==p.id || x.estado!=='aceptado' || x.fase==='realizado') continue;
+    const ini = x.fecha, fin = x.fecha_fin || x.fecha, hi = String(x.hora_inicio||'00:00').slice(0,5), hf = String(x.hora_fin||'23:59').slice(0,5);
+    const salio = ed > ini || (ed===ini && hi <= eh), fuera = ed < fin || (ed===fin && hf > eh);
+    if(salio && fuera) return { k: x.tipo==='permiso' ? 'perm' : 'pase', t: (x.tipo==='permiso' ? 'Permiso extraordinario' : 'Pase de horas') + ` · vuelve ${fin!==ed ? 'el '+cnFC(fin)+' ' : ''}a las ${hf}`, m:x.motivo };
+  }
+  if(p.externado_total) return { k:'ext', t:'Externado total' };
+  if(CN.pern && CN.pern[p.id]===false) return { k:'fuera', t:'Duerme fuera: ' + ((CN.pernMot && CN.pernMot[p.id]) || 'pernoctas') };
+  const i = CN.inc.find(x=>x.persona_id===p.id);
+  if(i) return { k:'imp', t:'Imprevisto', m:i.motivo };
+  return null;
+}
+function cnServNombre(s){
+  if(s.tipo==='imaginaria') return `${s.turno||''}ª Imaginaria`;
+  if(s.tipo==='otro'){ const pz = (SERV_PERS||[]).find(x=>x.siglas===s.codigo); return pz ? pz.nombre : (s.codigo || 'Otro servicio'); }
+  return TIPO_LABEL[s.tipo] || s.tipo;
+}
+function cnLecturaHtml(fecha, titulo){
+  const l = (CN.datos.servicios||[]).filter(s=>s.fecha===fecha).sort((a,b)=>(CU_ORDEN_TIPO[a.tipo]||9)-(CU_ORDEN_TIPO[b.tipo]||9) || (a.turno||0)-(b.turno||0));
+  return `<div class="cnoc-lect"><h4>${titulo} · ${cnDiaNom(fecha)} ${cnFC(fecha)}</h4>${l.length ? `<table class="roster" style="min-width:0;"><tbody>${l.map(s=>`<tr${s.tipo==='cuartelero' ? ' class="cnoc-cuart-fila"' : ''}><td class="name-cell">${escHtml(cnServNombre(s))}${s.estimado ? ' <small>(estimado)</small>' : ''}</td><td>${escHtml(cnNom(s))} <small>(${cnSecCode(s.seccion)})</small></td></tr>`).join('')}</tbody></table>` : '<p class="small-note" style="margin:0;">No hay servicios nombrados.</p>'}</div>`;
+}
+function cnPintar(){
+  const el = document.getElementById(cnVistaId()); if(!el) return;
+  if(CN.err){ el.innerHTML = `<div class="notice closed"><span>${escHtml(CN.err)}</span></div>`; return; }
+  const D = CN.datos, N = CN.noche, pers = D.personal || [];
+  const faltan = pers.map(p=>({ p, f:cnFalta(p) })).filter(x=>x.f);
+  const cuartelero = (D.servicios||[]).find(s=>s.fecha===N && s.tipo==='cuartelero');
+  const cuartEnAgm = cuartelero && !faltan.some(x=>x.p.id===cuartelero.persona_id);
+  const presentes = pers.length - faltan.length, formacion = presentes - (cuartEnAgm ? 1 : 0);
+  const secs = [...new Set(pers.map(p=>p.seccion))].sort((a,b)=>a-b);
+  const filasSec = secs.map(s=>{ const t = pers.filter(p=>p.seccion===s), f = faltan.filter(x=>x.p.seccion===s).length, c = cuartEnAgm && cuartelero.seccion===s ? 1 : 0;
+    return `<tr><td class="name-cell">${cnSecCode(s)}</td><td class="mono">${t.length}</td><td class="mono">${f}</td><td class="mono"><b>${t.length - f - c}</b>${c ? ` <small>(${t.length - f} con cuartelero)</small>` : ''}</td></tr>`; }).join('');
+  const grupos = [['aus','🚷 Ausencias'],['perm','🧳 Permisos extraordinarios'],['pase','🕒 Pases de horas'],['ext','🏠 Externados totales'],['fuera','🛏️ Duermen fuera (pernoctas)'],['imp','⚠️ Imprevistos']];
+  const listaFaltan = grupos.map(([k, t])=>{ const l = faltan.filter(x=>x.f.k===k); if(!l.length) return '';
+    return `<div class="cnoc-grupo"><b>${t} (${l.length})</b>${l.map(x=>`<div class="cnoc-falta"><span>${escHtml(cnNom(x.p))} <small>(${cnSecCode(x.p.seccion)})</small></span><small>${escHtml(x.f.t)}${x.f.m ? ' · '+escHtml(x.f.m) : ''}</small>${k==='imp' ? `<button type="button" class="small-btn danger" onclick="cnQuitarImp('${escHtml(x.p.id)}')">Quitar</button>` : ''}</div>`).join('')}</div>`; }).join('');
+  const sueltos = CN.inc.filter(x=>!x.persona_id); // imprevistos sin persona de la lista (por si acaso)
+  const reg = D.registro, mandos = !!CURRENT.mandos;
+  el.innerHTML = `<div class="cnoc">
+    <div class="cnoc-cab">
+      <button type="button" class="small-btn" onclick="cnMover(-1)" aria-label="Noche anterior">‹</button>
+      <div class="cnoc-noche"><b>Noche del ${cnDiaNom(N)} ${cnF(N)}</b>${N===cnNocheDefecto() ? '<small>Esta noche</small>' : ''}</div>
+      <button type="button" class="small-btn" onclick="cnMover(1)" aria-label="Noche siguiente">›</button>
+      <div class="field cnoc-hora"><label for="cnoc-hora">Hora del CNOC</label><input type="time" id="cnoc-hora" value="${escHtml(CN.hora)}" onchange="cnCambiarHora(this.value)"></div>
+    </div>
+    <div class="cnoc-grande">
+      ${cuartelero ? `<div class="cnoc-cuart"><span>🪖 Cuartelero (de servicio, no forma)</span><b>${escHtml(cnNom(cuartelero))}</b><small>${cnSecCode(cuartelero.seccion)}${cuartEnAgm ? '' : ' · ⚠️ está fuera'}</small></div>` : '<div class="cnoc-cuart vacio"><span>🪖 Cuartelero</span><small>No hay cuartelero nombrado esta noche</small></div>'}
+      <div class="cnoc-form"><span>Total en formación</span><b>${formacion}${cuartEnAgm ? ` <small class="cnoc-con-c">(${formacion+1} con cuartelero)</small>` : ''}</b></div>
+      <div><span>Total compañía</span><b>${pers.length}</b><small>${faltan.length} fuera · ${presentes} en la AGM</small></div>
+    </div>
+    ${CN.pernNota ? `<div class="notice"><span>${escHtml(CN.pernNota)}</span></div>` : ''}
+    <div class="table-scroll"><table class="roster" style="min-width:0;"><thead><tr><th class="name-cell">Sección</th><th>Total</th><th>Fuera</th><th>En formación</th></tr></thead><tbody>${filasSec}</tbody>
+      <tfoot><tr><td class="name-cell">TOTAL ${CURRENT.compania}ª CÍA</td><td class="mono">${pers.length}</td><td class="mono">${faltan.length}</td><td class="mono"><b>${formacion}</b>${cuartEnAgm ? ` <small>(${formacion+1} con cuartelero)</small>` : ''}</td></tr></tfoot></table></div>
+    <h3 class="section-title">Quién falta y por qué</h3>
+    ${listaFaltan || '<p class="small-note">No falta nadie.</p>'}
+    ${sueltos.length ? `<div class="cnoc-grupo"><b>⚠️ Otros imprevistos</b>${sueltos.map((x,i)=>`<div class="cnoc-falta"><span>${escHtml(x.nombre)}</span><small>${escHtml(x.motivo)}</small></div>`).join('')}</div>` : ''}
+    <div class="pe-btns" style="margin:10px 0;">
+      <button type="button" class="small-btn active" onclick="cnNuevoImp()">➕ Añadir imprevisto</button></div>
+    <div class="field"><label for="cnoc-notas">Novedades u observaciones de la noche</label><textarea id="cnoc-notas" rows="2" maxlength="1000" oninput="CN.notas=this.value;CN.sucio=true;cnMarcarSucio()" placeholder="Opcional">${escHtml(CN.notas)}</textarea></div>
+    <div class="cnoc-guardar"><button type="button" class="primary-btn" id="cnoc-guardar" onclick="cnGuardar()">💾 Guardar el CNOC</button>
+      <span class="small-note" id="cnoc-estado">${CN.sucio ? '⚠️ Hay cambios sin guardar' : (reg ? `Guardado por ${escHtml(cnQuienTxt(reg.guardado_por))} · ${new Date(reg.actualizado_en).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}` : 'Todavía no se ha guardado esta noche')}</span></div>
+    <h3 class="section-title">📢 Lectura de servicios</h3>
+    <div class="cnoc-lects">${cnLecturaHtml(N, 'Esta noche')}${cnLecturaHtml(sumarDia(N, 1), 'Mañana')}</div>
+  </div>`;
+  CN.ultimo = { debe: pers.length - faltan.filter(x=>x.f.k!=='imp').length - (cuartEnAgm ? 1 : 0), presentes: formacion };
+}
+function cnMarcarSucio(){ const e = document.getElementById('cnoc-estado'); if(e) e.textContent = '⚠️ Hay cambios sin guardar'; }
+async function cnMover(n){
+  if(CN.sucio && !confirm('Hay imprevistos sin guardar. ¿Cambiar de noche sin guardarlos?')) return;
+  CN.sucio = false; CN.noche = sumarDia(CN.noche, n); CN.hora = cnHoraDefecto(CN.noche);
+  document.getElementById(cnVistaId()).innerHTML = '<p class="small-note">Cargando…</p>';
+  await cnCargar(); cnPintar();
+}
+function cnCambiarHora(v){ if(/^\d{2}:\d{2}$/.test(v)){ CN.hora = v; CN.sucio = true; cnPintar(); } }
+function cnNuevoImp(){
+  const pers = (CN.datos && CN.datos.personal) || [];
+  window._cnPers = pers.slice().sort((a,b)=>String(a.apellidos).localeCompare(String(b.apellidos),'es'));
+  abrirModalGlobal(`<h3>⚠️ Añadir imprevisto</h3>
+    <p class="modal-nota" style="margin-top:0;">Quien debería estar en formación y no está. Queda apuntado en el CNOC de esta noche cuando lo guarde.</p>
+    <div class="field"><label for="cni-q">Persona</label><input type="search" id="cni-q" class="pf-in" placeholder="Escriba el apellido o el nombre…" autocomplete="off" oninput="cnFiltrar('cni')"><select id="cni-persona" class="pf-in" size="5" style="margin-top:6px;"></select></div>
+    <div class="field"><label for="cni-motivo">Por qué falta</label><input type="text" id="cni-motivo" class="pf-in" maxlength="200" placeholder="Ej.: enfermería, retraso del autobús…"></div>
+    <div class="modal-botones"><button type="button" class="small-btn" onclick="cerrarModalGlobal()">Cancelar</button><button type="button" class="primary-btn" onclick="cnAnadirImp()">Añadir</button></div>`);
+  cnFiltrar('cni'); const q = document.getElementById('cni-q'); if(q) q.focus();
+}
+function cnFiltrar(pre){
+  const sel = document.getElementById(pre+'-persona'); if(!sel) return;
+  const w = cuartelNorm((document.getElementById(pre+'-q')||{}).value||'').split(' ').filter(Boolean);
+  const l = (window._cnPers||[]).filter(p=>w.every(x=>cuartelNorm(p.apellidos+' '+p.nombre).includes(x))).slice(0, 40);
+  sel.innerHTML = l.length ? l.map(p=>`<option value="${escHtml(p.id)}">${escHtml(p.apellidos)}, ${escHtml(p.nombre)} (${cnSecCode(p.seccion)})</option>`).join('') : '<option value="" disabled>Nadie coincide</option>';
+  if(l.length) sel.value = l[0].id;
+}
+function cnAnadirImp(){
+  const id = (document.getElementById('cni-persona')||{}).value, motivo = ((document.getElementById('cni-motivo')||{}).value||'').trim().replace(/[<>"]/g,'');
+  if(!id){ showToast('Elija a la persona.'); return; }
+  if(motivo.length < 2){ showToast('Escriba por qué falta.'); return; }
+  const p = cnPers(id); CN.inc = CN.inc.filter(x=>x.persona_id!==id); CN.inc.push({ persona_id:id, nombre:cnNom(p), motivo });
+  CN.sucio = true; cerrarModalGlobal(); cnPintar(); showToast('Añadido. Recuerde pulsar «Guardar el CNOC».');
+}
+function cnQuitarImp(id){ CN.inc = CN.inc.filter(x=>x.persona_id!==id); CN.sucio = true; cnPintar(); }
+async function cnGuardar(){
+  const b = document.getElementById('cnoc-guardar'); if(b) b.disabled = true;
+  const u = CN.ultimo || {};
+  const { data, error } = await sb.rpc('cuartel_cnoc_guardar', { p_noche:CN.noche, p_hora:CN.hora, p_debe:u.debe==null ? null : u.debe, p_presentes:u.presentes==null ? null : u.presentes,
+    p_incidencias:CN.inc, p_notas:CN.notas || null, ...cnExtra() });
+  if(b) b.disabled = false;
+  if(error){ showToast('No se pudo guardar: '+cnErr(error)); return; }
+  CN.sucio = false; showToast('✅ CNOC guardado.');
+  await cnCargar(); cnPintar();
+}
+
+/* ---------- Ausencias ---------- */
+// Lista de ausencias (cuartel / mandos): activas con «Dar el alta» y solicitadas por alumnos
+const cnQuienTxt = t => String(t||'').replace(/super\s*admin/ig, 'Admin');
+function ausItemHtml(a, quien, puedeAlta, botonesFurry){
+  const solic = a.estado==='solicitada';
+  return `<div class="cnoc-falta aus-item"><span><b>${escHtml(quien)}</b></span>
+    <small>Desde el ${cnF(a.desde)} ${a.hasta ? 'hasta el '+cnF(a.hasta) : '· <b>indefinida</b>'}${a.origen==='permiso' ? ' · permiso con vuelta indefinida' : ''} · ${escHtml(a.motivo)}${a.creado_por ? ' · apuntada por '+escHtml(cnQuienTxt(a.creado_por)) : ''}</small>
+    ${solic ? '<small class="aus-pend">📨 Pedida por el alumno: falta que la acepte el Furry</small>' : ''}
+    <span class="pe-btns">${botonesFurry || ''}${puedeAlta && a.estado==='activa' ? `<button type="button" class="small-btn active" onclick="ausAlta(${a.id})">✅ Dar el alta</button>` : ''}</span></div>`;
+}
+async function ausPintarCuartel(){
+  const el = document.getElementById('cup-aus'); if(!el) return;
+  const { data, error } = await sb.rpc('cuartel_ausencias', { p_compania:CURRENT.compania });
+  if(error){ el.innerHTML = /parche|136/.test(cnErr(error)) ? '' : `<p class="small-note">No se pudieron cargar las ausencias: ${escHtml(cnErr(error))}</p>`; return; }
+  const l = data || [];
+  el.innerHTML = l.length ? `<div class="pe-card" style="margin:10px 0;"><h4>🚷 Ausencias (${l.length})</h4>${l.map(a=>ausItemHtml(a, `${a.apellidos}, ${a.nombre} (${cnSecCode(a.seccion)})`, true)).join('')}</div>` : '';
+}
+function ausNueva(personaId){
+  const furry = CURRENT.mode==='admin', alumno = CURRENT.mode==='alumno';
+  const pers = furry ? ((PE.personas && PE.personas.length) ? PE.personas : []) : ((typeof CUP!=='undefined' && CUP.base && CUP.base.personal) || (typeof CUP!=='undefined' && CUP.personas) || (CN.datos && CN.datos.personal) || []);
+  window._cnPers = pers.slice().sort((a,b)=>String(a.apellidos).localeCompare(String(b.apellidos),'es'));
+  const hoy = ymd(new Date());
+  abrirModalGlobal(`<h3>🚷 Añadir ausencia</h3>
+    <p class="modal-nota" style="margin-top:0;">Para ${alumno ? 'cuando faltas' : 'quien falta'} más de un día de forma justificada y no es un permiso extraordinario. Puede ser indefinida: cuenta como ausente hasta que le den el alta.${alumno ? ' Tu Furry la tendrá que aceptar.' : ''}</p>
+    ${alumno ? '' : `<div class="field"><label for="aun-q">Persona</label><input type="search" id="aun-q" class="pf-in" placeholder="Escriba el apellido o el nombre…" autocomplete="off" oninput="cnFiltrar('aun')"><select id="aun-persona" class="pf-in" size="5" style="margin-top:6px;"></select></div>`}
+    <div class="pf-fila"><div class="field"><label for="aun-desde">Desde el día</label><input type="date" id="aun-desde" class="pf-in" value="${hoy}"></div>
+      <div class="field"><label for="aun-hasta">Hasta el día</label><input type="date" id="aun-hasta" class="pf-in" value="${sumarDia(hoy, 1)}"></div></div>
+    <label class="pf-indef"><input type="checkbox" id="aun-indef" onchange="document.getElementById('aun-hasta').disabled=this.checked"> Indefinida (hasta que le den el alta)</label>
+    <div class="field"><label for="aun-motivo">Motivo</label><textarea id="aun-motivo" class="pf-in" rows="2" maxlength="300" placeholder="Escriba el motivo…"></textarea></div>
+    <div class="modal-botones"><button type="button" class="small-btn" onclick="cerrarModalGlobal()">Cancelar</button><button type="button" class="primary-btn" id="aun-ok" onclick="ausGuardarNueva()">Guardar</button></div>`);
+  if(!alumno){ cnFiltrar('aun'); if(personaId){ const s = document.getElementById('aun-persona'); if(s) s.value = personaId; } }
+}
+async function ausCrear(persona_id, desde, hasta, motivo, origen){
+  motivo = String(motivo||'').replace(/\s+/g,' ').trim();
+  if(!persona_id) return 'Elija a la persona.';
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(desde||'')) return 'Elija el primer día.';
+  if(hasta && hasta < desde) return 'El último día no puede ser anterior al primero.';
+  if(motivo.length < 3) return 'Escriba el motivo.';
+  if(/[<>"]/.test(motivo)) return 'El texto no puede llevar los símbolos  <  >  " .';
+  if(CURRENT.mode==='cuartel'){
+    const { error } = await sb.rpc('cuartel_ausencia_crear', { p_persona:persona_id, p_desde:desde, p_hasta:hasta || null, p_motivo:motivo.slice(0,300), p_origen:origen || 'manual', ...cnExtra() });
+    return error ? cnErr(error) : null;
+  }
+  const fila = { persona_id, compania: CURRENT.mode==='alumno' ? CURRENT.persona.compania : CURRENT.compania, desde, hasta: hasta || null, motivo:motivo.slice(0,300), origen: origen || 'manual' };
+  if(CURRENT.mode==='admin'){ fila.estado = 'activa'; fila.creado_por = CURRENT.isSuperadmin ? 'Admin' : 'Furry'; }
+  const { error } = await sb.from('ausencias').insert(fila);
+  return error ? cnErr(error) : null;
+}
+async function ausGuardarNueva(){
+  const v = id => ((document.getElementById(id)||{}).value||'').trim(), indef = !!(document.getElementById('aun-indef')||{}).checked;
+  const b = document.getElementById('aun-ok'); if(b) b.disabled = true;
+  const err = await ausCrear(CURRENT.mode==='alumno' ? CURRENT.persona.id : v('aun-persona'), v('aun-desde'), indef ? null : v('aun-hasta'), v('aun-motivo'), 'manual');
+  if(b) b.disabled = false;
+  if(err){ showToast(err); return; }
+  cerrarModalGlobal(); showToast(CURRENT.mode==='alumno' ? '✅ Ausencia pedida. Tu Furry la tiene que aceptar.' : '✅ Ausencia apuntada.');
+  await ausRefrescar();
+}
+async function ausAlta(id){
+  if(!confirm('¿Dar el alta a esta persona? Deja de contar como ausente desde ahora.')) return;
+  let error;
+  if(CURRENT.mode==='cuartel') ({ error } = await sb.rpc('cuartel_ausencia_alta', { p_id:id, ...cnExtra() }));
+  else ({ error } = await sb.from('ausencias').update({ estado:'alta', alta_por: CURRENT.mode==='alumno' ? 'El propio alumno' : (CURRENT.isSuperadmin ? 'Admin' : 'Furry') }).eq('id', id));
+  if(error){ showToast('No se pudo dar el alta: '+cnErr(error)); return; }
+  showToast('✅ Alta dada.');
+  await ausRefrescar();
+}
+async function ausRefrescar(){
+  if(CURRENT.mode==='cuartel'){
+    if(CUARTEL.modulo==='cnoc'){ await cnCargar(); cnPintar(); }
+    else if(CURRENT.mandos) await ausPintarPe(); else await ausPintarCuartel();
+  }
+  else if(CURRENT.mode==='admin'){ if(currentModule==='cnoc'){ await cnCargar(); cnPintar(); } else await ausPintarPe(); }
+  else if(CURRENT.mode==='alumno') await ausPintarAlumno();
+}
+// Permiso extraordinario con «vuelta indefinida»: se guarda como ausencia (el alumno solo la pide)
+function pfIndefCambio(chk){ ['pf-hasta','pf-hfin'].forEach(id=>{ const e = document.getElementById(id); if(e) e.disabled = chk.checked; }); }
+const pfIndefHtml = () => `<label class="pf-indef"><input type="checkbox" id="pf-indef" onchange="pfIndefCambio(this)"> Vuelta <b>indefinida</b>: cuenta como ausencia hasta que le den el alta (el servicio de cuartel, los mandos, el Furry o él mismo)</label>`;
+async function pfGuardarIndefinido(persona_id){
+  const v = id => ((document.getElementById(id)||{}).value||'').trim();
+  const mando = v('pf-mando'), motivo = `Permiso extraordinario (vuelta indefinida)${mando ? ' · Autoriza: '+mando : ''} · ${v('pf-motivo')}`;
+  if(v('pf-motivo').length < 3){ showToast('Escriba el motivo.'); return; }
+  const btn = document.getElementById('pf-ok'); if(btn) btn.disabled = true;
+  const err = await ausCrear(persona_id, v('pf-fecha'), null, motivo, 'permiso');
+  if(btn) btn.disabled = false;
+  if(err){ showToast('No se pudo guardar: '+err); return; }
+  cerrarModalGlobal();
+  showToast(CURRENT.mode==='alumno' ? '✅ Pedido. Tu Furry lo tiene que aceptar; cuenta como ausencia hasta que te den el alta.' : '✅ Guardado como ausencia hasta que le den el alta.');
+  await ausRefrescar();
+}
+// Furry y mandos: ausencias abiertas dentro de «Pases y permisos» (el Furry acepta las pedidas; todos pueden dar el alta)
+async function ausPintarPe(){
+  const el = document.getElementById('pe-ausencias'); if(!el) return;
+  const c = CURRENT.compania, furry = CURRENT.mode==='admin';
+  const { data, error } = await sb.from('ausencias').select('*').eq('compania', c).in('estado', ['activa','solicitada']).order('desde').limit(300);
+  if(error){ el.innerHTML = furry ? `<p class="small-note">🚷 Ausencias: ${escHtml(cnErr(error))}</p>` : ''; return; }
+  const nom = id => { const p = (typeof pePersona==='function' ? pePersona(id) : null); return p ? `${p.apellidos}, ${p.nombre} (${c}${p.seccion})` : 'Persona'; };
+  const l = data || [], pend = l.filter(a=>a.estado==='solicitada').length;
+  el.innerHTML = `<details class="caja-det" data-pk="pe-aus" ${pkOpen('pe-aus', !!l.length) ? 'open' : ''}><summary>🚷 Ausencias (${l.length})${pend ? ` <span class="mod-badge">${pend}</span>` : ''}</summary><div class="caja-sub-body">
+    ${l.length ? l.map(a=>ausItemHtml(a, nom(a.persona_id), true, furry && a.estado==='solicitada' ? `<button type="button" class="small-btn active" onclick="ausResolver(${a.id},'activa')">✅ Aceptar</button><button type="button" class="small-btn danger" onclick="ausResolver(${a.id},'rechazada')">✖ Rechazar</button>` : '')).join('') : '<p class="small-note" style="margin:0;">No hay ninguna ausencia abierta.</p>'}</div></details>`;
+}
+// CNOC guardados de las últimas noches (Furry y superadmin) y, solo el superadmin, los estadillos
+async function cnocAbrirFurry(){
+  abrirModalGlobal(`<h3>🌙 CNOC de las últimas noches</h3><div id="cnoc-furry"><p class="small-note">Cargando…</p></div><div class="modal-botones"><button class="small-btn" onclick="cerrarModalGlobal()">Cerrar</button></div>`);
+  const b = document.querySelector('#global-modal .modal-box'); if(b){ b.style.maxWidth = 'min(760px, 96vw)'; }
+  const el = document.getElementById('cnoc-furry'), c = CURRENT.compania, desde = sumarDia(ymd(new Date()), -14);
+  const rc = await sb.from('cnoc_registros').select('noche,hora,debe,presentes,incidencias,notas,guardado_por,actualizado_en').eq('compania', c).gte('noche', desde).order('noche', { ascending:false }).limit(30);
+  const re = CURRENT.isSuperadmin ? await sb.from('estadillos').select('fecha,firmado,firma_nombre,firmado_en,guardado_por,actualizado_en').eq('compania', c).gte('fecha', desde).order('fecha', { ascending:false }).limit(30) : null;
+  const cn = rc.data || [], es = (re && re.data) || [];
+  if(!el) return;
+  el.innerHTML = `${cn.length ? cn.map(r=>`<details class="caja-det"><summary>${cnDiaNom(r.noche)} ${cnF(r.noche)}${r.hora ? ' · '+String(r.hora).slice(0,5) : ''} · en formación <b>${r.presentes==null ? '—' : r.presentes}</b>${(r.incidencias||[]).length ? ` · ⚠️ ${(r.incidencias||[]).length} imprevisto${(r.incidencias||[]).length===1?'':'s'}` : ''}</summary><div class="caja-sub-body">
+      ${(r.incidencias||[]).map(x=>`<div class="cnoc-falta"><span>${escHtml(x.nombre||'')}</span><small>${escHtml(x.motivo||'')}</small></div>`).join('') || '<p class="small-note" style="margin:0;">Sin imprevistos.</p>'}
+      ${r.notas ? `<p class="small-note">📝 ${escHtml(r.notas)}</p>` : ''}<p class="small-note" style="margin:4px 0 0;">Guardado por ${escHtml(r.guardado_por||'')}</p></div></details>`).join('') : `<p class="small-note">${rc.error ? escHtml(cnErr(rc.error)) : 'Todavía no hay ninguno.'}</p>`}
+    ${CURRENT.isSuperadmin ? `<h4 style="margin:16px 0 6px;">📋 Estadillos <small style="font-weight:400;">(solo los ve usted y el Alférez de Cuartel)</small></h4>
+    ${es.length ? es.map(r=>`<div class="cnoc-falta"><span><b>${cnDiaNom(r.fecha)} ${cnF(r.fecha)}</b></span><small>${r.firmado ? `✍️ Firmado por ${escHtml(r.firma_nombre||'')}` : 'Sin firmar'} · ${escHtml(r.guardado_por||'')}</small><span class="pe-btns"><button type="button" class="small-btn" onclick="estDescargarGuardado('${r.fecha}')">⬇️ PDF</button></span></div>`).join('') : `<p class="small-note">${re && re.error ? escHtml(cnErr(re.error)) : 'Todavía no hay ninguno.'}</p>`}` : ''}`;
+}
+async function ausResolver(id, estado){
+  const { error } = await sb.from('ausencias').update({ estado }).eq('id', id);
+  if(error){ showToast('No se pudo guardar: '+cnErr(error)); return; }
+  showToast(estado==='activa' ? '✅ Aceptada.' : '✖ Rechazada.'); await ausPintarPe();
+}
+// Alumno: sus ausencias (y darse el alta cuando vuelve)
+async function ausPintarAlumno(){
+  const els = document.querySelectorAll('.alumno-aus'); if(!els.length || !CURRENT || CURRENT.mode!=='alumno') return;
+  const { data, error } = await sb.from('ausencias').select('*').eq('persona_id', CURRENT.persona.id).in('estado', ['activa','solicitada']).order('desde');
+  const h = (error || !(data||[]).length) ? '' : `<div class="pe-card" style="margin:10px 0;"><h4>🚷 Tus ausencias</h4>${data.map(a=>ausItemHtml(a, a.estado==='activa' ? 'Ausencia (cuando vuelvas, date el alta)' : 'Ausencia pedida', true)).join('')}</div>`;
+  els.forEach(e=>{ e.innerHTML = h; });
+}
+
+/* ---------- ESTADILLO ---------- */
+const EST = { fecha:null, d:null, base:null, trazos:[], firmando:false, sucio:false, err:null, guardado:null };
+const EST_FILAS = [['fr','FUERZA EN REVISTA'],['agr','AGREGADOS'],['total','TOTAL'],['tenia','TENIA EL DIA'],['altas','ALTAS'],['bajas','BAJAS'],['aus','AUSENCIAS'],['quedan','QUEDAN']];
+const EST_EMPLEOS_RE = /^(alf[ée]rez|teniente|tte\.?|capit[áa]n|cap\.?|comandante|cte\.?|sargento|sgto\.?|cabo|cac|dac|cc sgto|dc sgto|cc cabo|dc cabo|cc|dc)\s+/i;
+function estFirmante(){
+  let n = String((typeof CUARTEL!=='undefined' && CUARTEL.nombre) || '').trim();
+  for(let i=0; i<3; i++) n = n.replace(EST_EMPLEOS_RE, '').trim();
+  const m = n.split(','); n = m.length>1 ? `${m.slice(1).join(',').trim()} ${m[0].trim()}` : n;
+  return n.toUpperCase();
+}
+// Quién falta un día X (permisos extraordinarios aceptados y ausencias): { persona_id: { ini, fin, obs } }
+function estFaltan(B, X){
+  const m = {};
+  (B.ausencias||[]).forEach(a=>{
+    const vale = a.desde<=X && (!a.hasta || a.hasta>=X) && (a.estado==='activa' || (a.estado==='alta' && a.alta_dia && a.alta_dia > X));
+    if(vale) m[a.persona_id] = { ini:a.desde, fin:a.hasta || '', obs:a.motivo };
+  });
+  (B.permisos||[]).forEach(x=>{
+    const vuelta = (x.fase==='realizado' && x.fase_dia && x.fase_dia < x.fecha_fin) ? x.fase_dia : x.fecha_fin;
+    if(x.fecha<=X && X<vuelta && !m[x.persona_id]) m[x.persona_id] = { ini:x.fecha, fin:x.fecha_fin, obs:'Permiso: '+x.motivo };
+  });
+  return m;
+}
+function estCalcular(B, fecha){
+  const comp = B.compania, pers = B.personal || [], secs = [...new Set(pers.map(p=>p.seccion))].sort((a,b)=>a-b).map(s=>String(comp)+s);
+  const ayer = estFaltan(B, sumarDia(fecha, -1)), hoy = estFaltan(B, fecha);
+  const f = { fr:{}, agr:{}, tenia:{}, altas:{}, bajas:{}, aus:{} }, altasL = [], bajasL = [];
+  const ant = B.anterior && B.anterior.datos && B.anterior.datos.filas;
+  secs.forEach(sc=>{
+    const ps = pers.filter(p=>String(comp)+p.seccion===sc);
+    f.fr[sc] = ps.length; f.agr[sc] = 0;
+    f.altas[sc] = ps.filter(p=>ayer[p.id] && !hoy[p.id]).length;
+    f.bajas[sc] = ps.filter(p=>hoy[p.id] && !ayer[p.id]).length;
+    f.aus[sc] = ps.filter(p=>hoy[p.id] && ayer[p.id]).length;
+    const qAnt = ant && ant.quedan_calc && ant.quedan_calc[sc];
+    f.tenia[sc] = (qAnt!=null && qAnt!=='') ? Number(qAnt) : ps.length - ps.filter(p=>ayer[p.id]).length; // el «Quedan» del estadillo de ayer, o calculado
+  });
+  const fila = (p, x) => ({ ud:String(comp)+p.seccion, nombre:`${p.apellidos}, ${p.nombre}`.toUpperCase(), lugar:'', inicio:cnF(x.ini), fin:x.fin ? cnF(x.fin) : 'INDEFINIDA', obs:x.obs || '' });
+  pers.forEach(p=>{ if(ayer[p.id] && !hoy[p.id]) altasL.push(fila(p, ayer[p.id])); if(hoy[p.id] && !ayer[p.id]) bajasL.push(fila(p, hoy[p.id])); });
+  return { v:1, fecha, comp, secs, filas:f, altasL, bajasL, firmante: estFirmante() };
+}
+// Total y Quedan salen de la fórmula del manual: Total = FR + Agregados; Quedan = Tenía + Altas − Bajas
+function estTotales(d){
+  const n = v => Number(v)||0, tot = {}, q = {}, T = { fr:0, agr:0, total:0, tenia:0, altas:0, bajas:0, aus:0, quedan:0 };
+  d.secs.forEach(s=>{ tot[s] = n(d.filas.fr[s]) + n(d.filas.agr[s]); q[s] = n(d.filas.tenia[s]) + n(d.filas.altas[s]) - n(d.filas.bajas[s]);
+    ['fr','agr','tenia','altas','bajas','aus'].forEach(k=>T[k] += n(d.filas[k][s])); T.total += tot[s]; T.quedan += q[s]; });
+  return { tot, q, T, cuadra: d.secs.every(s=>q[s] + n(d.filas.bajas[s]) + n(d.filas.aus[s])===tot[s]) };
+}
+// La hoja, igual que la de papel (A4 apaisado; medidas sacadas de la hoja original). Lo que se rellena va en azul oscuro.
+const EST_AZ = [0.06, 0.17, 0.52];
+const EST_OBLIG = ['ud','nombre','lugar','inicio','fin']; // OBSERVACIONES es opcional
+const EST_CAMPO_NOM = { ud:'UD', nombre:'apellidos y nombre', lugar:'lugar', inicio:'inicio', fin:'fin' };
+function estDatosQueFaltan(d){
+  const out = [];
+  [['altasL','Altas'],['bajasL','Bajas']].forEach(([l, t])=>(d[l]||[]).forEach((f, i)=>{ const fal = EST_OBLIG.filter(c=>!String(f[c]||'').trim()); if(fal.length) out.push(`${t}, fila ${i+1}${f.nombre ? ' ('+f.nombre+')' : ''}: falta ${fal.map(c=>EST_CAMPO_NOM[c]).join(', ')}`); }));
+  return out;
+}
+function estHoja(d, firma, marcar){
+  const h = libHoja(842, 595), { T, L } = h, A = (o) => Object.assign({ az:true, col:EST_AZ }, o || {});
+  const R = (x, y, w, hh, g) => h.it.push({ t:'r', x, y, w, h:hh, g: g==null ? 0.82 : g });
+  const C = (xc, y, s, o) => { o = o || {}; const sz = o.sz || 10; let w = libMedir(s, sz, o.b); if(o.max && w > o.max) w = o.max; return T(xc - w/2, y, s, o); };
+  const caja = (x1, y1, x2, y2, w) => { L(x1, y1, x2, y1, w); L(x2, y1, x2, y2, w); L(x2, y2, x1, y2, w); L(x1, y2, x1, y1, w); };
+  const sub = (x, y, s, sz, b, der) => { const w = libMedir(s, sz, b); if(der) L(x - w, y+2, x, y+2, 0.8); else L(x, y+2, x+w, y+2, 0.8); };
+  const tt = estTotales(d), secs = d.secs;
+  // cabecera
+  T(37, 38, 'ACADEMIA GENERAL MILITAR', { sz:12, b:true }); sub(37, 38, 'ACADEMIA GENERAL MILITAR', 12, true);
+  T(800, 38, 'ALFÉREZ DE CUARTEL', { sz:12, b:true, der:true }); sub(800, 38, 'ALFÉREZ DE CUARTEL', 12, true, true);
+  { const wC = libMedir('CIA ', 12, true), wn = libMedir(String(d.comp), 12), x0 = 800 - wC - wn; T(x0, 53, 'CIA ', { sz:12, b:true }); T(x0+wC, 53, String(d.comp), A({ sz:12 })); L(x0, 55, 800, 55, 0.8); }
+  T(44, 84, 'A Ud. da parte el Alférez de Cuartel que suscribe, de haber pasado la Lista de Ordenanza, en la Compañía expresada, con las novedades', { sz:10.5 });
+  T(44, 96, 'que se citan:', { sz:10.5 });
+  // tabla de números: etiquetas, una columna por sección y el total (más estrecha)
+  const x0 = 32, lw = 144, tw = 38, cw = secs.length ? Math.min(62, 220/secs.length) : 55, xS = x0 + lw, xT = xS + cw*secs.length, xE = xT + tw;
+  const yH = 104, hH = 20, rh = 14.6, y0 = yH + hH, yE = y0 + rh*EST_FILAS.length;
+  R(xS, yH, xE - xS, hH, 0.80);
+  EST_FILAS.forEach(([k], i)=>{ if(k!=='total' && k!=='quedan') R(x0, y0 + i*rh, lw, rh, 0.80); });
+  caja(xS, yH, xE, y0, 1.5); caja(x0, y0, xE, yE, 1.5);
+  L(xS, yH, xS, yE, 1.5); L(xT, yH, xT, yE, 1.5);
+  secs.forEach((sc, j)=>{ if(j) L(xS + j*cw, yH, xS + j*cw, yE, 1.1); });
+  EST_FILAS.forEach((r, i)=>{ if(i) L(x0, y0 + i*rh, xE, y0 + i*rh, 1.1); });
+  secs.forEach((sc, j)=>{ C(xS + j*cw + cw/2, yH + 14, sc, A({ sz:11 })); });
+  { const xc = xT + tw/2; C(xc, yH + 8.5, 'TOTAL', { sz:7.5, b:true }); const a = String(d.comp)+' ', wA = libMedir(a, 7.5), wB = libMedir('CIA', 7.5, true), xs = xc - (wA+wB)/2; T(xs, yH + 17, a, A({ sz:7.5 })); T(xs+wA, yH + 17, 'CIA', { sz:7.5, b:true }); }
+  EST_FILAS.forEach(([k, t], i)=>{
+    const y = y0 + i*rh + 10.8;
+    C(x0 + lw/2, y, t, { sz:10, b:true });
+    secs.forEach((sc, j)=>{ const v = k==='total' ? tt.tot[sc] : k==='quedan' ? tt.q[sc] : d.filas[k][sc]; C(xS + j*cw + cw/2, y, v==null || v==='' ? '' : String(v), A({ sz:11 })); });
+    C(xT + tw/2, y, String(tt.T[k]), A({ sz:11 }));
+  });
+  // ALTAS y BAJAS: título, cabecera y un cuerpo sin rayas horizontales (como la hoja)
+  const cab = ['UD', 'APELLIDOS, NOMBRE', 'LUGAR', 'INICIO', 'FIN', 'OBSERVACIONES'];
+  const tabla = (xL, anchos, titulo, filas, yF) => {
+    const yT = 262, yC = 275, yB = 291, xR = xL + anchos.reduce((a,b)=>a+b, 0);
+    caja(xL, yT, xR, yF, 1.5); L(xL, yC, xR, yC, 1.1); L(xL, yB, xR, yB, 1.5);
+    C((xL+xR)/2, yT + 10, titulo, { sz:9.5, b:true });
+    let x = xL; anchos.forEach((w, i)=>{ C(x + w/2, yC + 11, cab[i], { sz:7.5, b:true, max:w-3 }); if(i) L(x, yC, x, yF, 1.1); x += w; });
+    (filas||[]).slice(0, Math.floor((yF - yB - 4) / 14)).forEach((f, r)=>{
+      const y = yB + 11 + r*14; let x = xL;
+      ['ud','nombre','lugar','inicio','fin','obs'].forEach((c, i)=>{ const v = f[c];
+        if(marcar && EST_OBLIG.includes(c) && !String(v||'').trim()) h.it.unshift({ t:'r', x:x+1, y:y-10, w:anchos[i]-2, h:13, rgb:[220,40,40,0.35] });
+        if(v) T(x + 2.5, y, String(v), A({ sz:8.5, max:anchos[i]-5 })); x += anchos[i]; });
+    });
+  };
+  tabla(39, [20, 122, 52, 52, 52, 90], 'ALTAS', d.altasL, 470);
+  tabla(430, [20, 116, 52, 52, 52, 79], 'BAJAS', d.bajasL, 470);
+  // lugar, fecha y firma: debajo de la tabla de BAJAS
+  const fe = new Date(d.fecha+'T12:00:00'), yZ = 492, xc = 615;
+  { const piezas = [['Zaragoza a,',0],[String(fe.getDate()).padStart(2,'0'),22],['de',0],[LIB_MES[fe.getMonth()],72],['de 20',0]];
+    const anchoTot = piezas.reduce((a,[t,w])=>a + (w || libMedir(t, 10.5)) + 3, 0) + 14; let xz = xc - anchoTot/2;
+    piezas.forEach(([t, w])=>{ if(w){ L(xz, yZ+2, xz+w, yZ+2, 0.7); C(xz+w/2, yZ, t, A({ sz:10, max:w-2 })); xz += w + 3; } else { xz += T(xz, yZ, t, { sz:10.5 }); } });
+    T(xz, yZ, String(fe.getFullYear()).slice(2), A({ sz:10.5 })); L(xz, yZ+2, xz+13, yZ+2, 0.7); }
+  C(xc, 507, 'El Alférez', { sz:10.5 });
+  if(firma && firma.trazos && firma.trazos.length) h.F(xc-80, 510, 160, 46, firma.trazos);
+  { const x1 = 500; T(x1, 558, 'fdo.', { sz:10.5 }); T(x1 + libMedir('fdo.', 10.5) + 6, 558, d.firmante || '', A({ sz:10.5, max:240 })); }
+  if(firma && firma.fecha) T(500, 567, `Firmado en Portal AGM · ${libFechaHora(firma.fecha)}`, A({ sz:5.5 }));
+  T(25, 582, 'ALFÉREZ DE CUARTEL I BON', { sz:10.5, b:true }); sub(25, 582, 'ALFÉREZ DE CUARTEL I BON', 10.5, true);
+  T(813, 582, 'CENTRO', { sz:10.5, b:true, der:true }); sub(813, 582, 'CENTRO', 10.5, true, true);
+  return h;
+}
+const estFirmaObj = g => g && g.firmado ? { trazos:g.firma_trazos, fecha:g.firmado_en } : null;
+const estNombreArchivo = (d, firm) => `Estadillo_${d.comp}Cia_${d.fecha}${firm ? '_firmado' : ''}.pdf`;
+// Abrir (al pulsar «Estadillos» queda registrado en el servidor)
+async function estAbrir(fecha){
+  const el = document.getElementById(cnVistaId()); if(!el) return;
+  EST.fecha = fecha || EST.fecha || ymd(new Date()); EST.trazos = []; EST.firmando = false; EST.sucio = false;
+  el.innerHTML = '<p class="small-note">Cargando el estadillo…</p>';
+  const { data, error } = await sb.rpc('cuartel_estadillo_datos', { p_fecha:EST.fecha, ...cnExtra() });
+  if(error){ EST.err = cnErr(error); el.innerHTML = `<div class="notice closed"><span>${escHtml(EST.err)}</span></div>`; return; }
+  EST.base = data; EST.guardado = data.guardado || null;
+  EST.d = (data.guardado && data.guardado.datos && data.guardado.datos.filas) ? data.guardado.datos : estCalcular(data, EST.fecha);
+  if(!(data.guardado && data.guardado.firmado) || !EST.d.firmante) EST.d.firmante = estFirmante(); // el Alférez que ha entrado en la sesión
+  estPintar();
+}
+function estPintar(){
+  const el = document.getElementById(cnVistaId()); if(!el || !EST.d) return;
+  const d = EST.d, g = EST.guardado, tt = estTotales(d), firm = !!(g && g.firmado && !EST.sucio);
+  const inp = (k, s) => `<input type="number" min="0" max="999" inputmode="numeric" class="est-num" value="${d.filas[k][s]==null ? '' : escHtml(String(d.filas[k][s]))}" onchange="estSetNum('${k}','${s}',this.value)">`;
+  const filaEd = (lista, i, f) => `<tr>${['ud','nombre','lugar','inicio','fin','obs'].map(c=>`<td><input type="text" class="est-txt est-${c}${EST_OBLIG.includes(c) && !String(f[c]||'').trim() ? ' est-falta' : ''}" maxlength="${c==='obs' ? 120 : 60}" placeholder="${c==='lugar' ? 'Ciudad' : ''}" value="${escHtml(f[c]||'')}" oninput="${EST_OBLIG.includes(c) ? "this.classList.toggle('est-falta', !this.value.trim())" : ''}" onchange="estSetFila('${lista}',${i},'${c}',this.value)"></td>`).join('')}<td><button type="button" class="small-btn danger" onclick="estQuitarFila('${lista}',${i})" aria-label="Quitar">✕</button></td></tr>`;
+  const tablaEd = (lista, t) => `<h4 style="margin:14px 0 4px;">${t}</h4><div class="table-scroll"><table class="roster est-ed"><thead><tr><th>UD</th><th>Apellidos, nombre</th><th>Lugar</th><th>Inicio</th><th>Fin</th><th>Observaciones</th><th></th></tr></thead><tbody>${(d[lista]||[]).map((f,i)=>filaEd(lista, i, f)).join('') || '<tr><td colspan="7" class="small-note">Nadie.</td></tr>'}</tbody></table></div>
+    <button type="button" class="small-btn" onclick="estAnadirFila('${lista}')">➕ Añadir fila</button>`;
+  el.innerHTML = `<div class="cnoc">
+    <div class="cnoc-cab"><button type="button" class="small-btn" onclick="estMover(-1)" aria-label="Día anterior">‹</button>
+      <div class="cnoc-noche"><b>Estadillo del ${cnDiaNom(d.fecha)} ${cnF(d.fecha)}</b><small>${firm ? `✍️ Firmado${g.firma_nombre ? ' por '+escHtml(g.firma_nombre) : ''} · ${libFechaHora(g.firmado_en)}` : (g ? `Guardado sin firmar · ${escHtml(g.guardado_por||'')}` : 'Sin guardar todavía')}</small></div>
+      <button type="button" class="small-btn" onclick="estMover(1)" aria-label="Día siguiente">›</button></div>
+    <p class="small-note" style="margin:4px 0 10px;">Se rellena solo con los permisos extraordinarios y las ausencias: el primer día que alguien falta es <b>Baja</b>, desde el segundo día es <b>Ausencia</b> y cuando vuelve es <b>Alta</b>. «Tenía el día» es el «Quedan» de ayer. Revíselo y cambie lo que haga falta antes de firmar.</p>
+    ${tt.cuadra ? '' : '<div class="notice closed"><span>⚠️ No cuadra: Quedan + Bajas + Ausencias tiene que ser igual al Total en cada sección. Revise los números.</span></div>'}
+    <div id="est-faltan"></div>
+    <div class="table-scroll"><table class="roster est-ed"><thead><tr><th class="name-cell"></th>${d.secs.map(s=>`<th>${s}</th>`).join('')}<th>TOTAL ${d.comp} CIA</th></tr></thead><tbody>
+      ${EST_FILAS.map(([k, t])=>`<tr><td class="name-cell"><b>${t}</b></td>${d.secs.map(s=>`<td>${k==='total' ? `<b>${tt.tot[s]}</b>` : k==='quedan' ? `<b>${tt.q[s]}</b>` : inp(k, s)}</td>`).join('')}<td class="mono"><b>${tt.T[k]}</b></td></tr>`).join('')}
+    </tbody></table></div>
+    ${tablaEd('altasL', 'Altas')}${tablaEd('bajasL', 'Bajas')}
+    <div class="field" style="margin-top:12px;"><label for="est-firmante">Firma (fdo.)</label><input type="text" id="est-firmante" class="pf-in" maxlength="80" value="${escHtml(d.firmante||'')}" onchange="EST.d.firmante=this.value.replace(/[<>&quot;]/g,'');estSucio()"></div>
+    <div class="pe-btns" style="margin:12px 0;">
+      <button type="button" class="small-btn" onclick="estRecalcular()">🔄 Volver a calcular</button>
+      <button type="button" class="primary-btn" style="width:auto;padding:10px 16px;" onclick="estGuardar(false)">💾 Guardar</button>
+      <button type="button" class="small-btn active" onclick="estFirmarAbrir()">✍️ Firmar en la app</button>
+      <button type="button" class="small-btn" onclick="estPdf()">⬇️ PDF ${firm ? 'firmado' : 'para imprimir y firmar a mano'}</button></div>
+    <div id="est-firma"></div>
+    <h3 class="section-title">Así queda la hoja</h3>
+    <div id="est-hoja" style="display:flex;justify-content:center;background:#e6e8e3;border-radius:12px;padding:12px;overflow-x:auto;">${libPagHtml(estHoja(d, firm ? estFirmaObj(g) : null, true))}</div>
+  </div>`;
+  estAvisoFaltan();
+}
+function estSucio(){ EST.sucio = true; const h = document.getElementById('est-hoja'); if(h) h.innerHTML = libPagHtml(estHoja(EST.d, null, true)); estAvisoFaltan(); }
+function estAvisoFaltan(){ const e = document.getElementById('est-faltan'); if(!e) return; const f = estDatosQueFaltan(EST.d); e.innerHTML = f.length ? `<div class="notice closed"><span>🔴 Faltan datos (en rojo): ${f.map(escHtml).join(' · ')}</span></div>` : ''; }
+function estSetNum(k, s, v){ EST.d.filas[k][s] = v==='' ? '' : Math.max(0, parseInt(v, 10) || 0); EST.sucio = true; estPintar(); }
+function estSetFila(l, i, c, v){ const f = (EST.d[l]||[])[i]; if(!f) return; f[c] = String(v||'').replace(/[<>"]/g,'').slice(0, c==='obs' ? 120 : 60); estSucio(); }
+function estAnadirFila(l){ (EST.d[l] = EST.d[l] || []).push({ ud:'', nombre:'', lugar:'', inicio:'', fin:'', obs:'' }); EST.sucio = true; estPintar(); }
+function estQuitarFila(l, i){ (EST.d[l]||[]).splice(i, 1); EST.sucio = true; estPintar(); }
+function estRecalcular(){ if(!confirm('Se vuelven a calcular los números y las listas con los permisos y ausencias de ahora. Se pierde lo que haya cambiado a mano. ¿Seguir?')) return; const f = EST.d.firmante; EST.d = estCalcular(EST.base, EST.fecha); EST.d.firmante = f || estFirmante(); EST.sucio = true; estPintar(); }
+async function estMover(n){ if(EST.sucio && !confirm('Hay cambios sin guardar en este estadillo. ¿Cambiar de día sin guardarlos?')) return; await estAbrir(sumarDia(EST.fecha, n)); }
+function estDatosGuardar(){ const d = JSON.parse(JSON.stringify(EST.d)), tt = estTotales(d); d.filas.quedan_calc = tt.q; d.filas.total_calc = tt.tot; return d; }
+async function estGuardar(firmar){
+  if(EST.guardado && EST.guardado.firmado && !firmar && !confirm('Este estadillo ya está firmado. Si lo guarda con cambios, la firma se quita y habrá que firmarlo otra vez. ¿Guardar?')) return false;
+  const p = { p_fecha:EST.fecha, p_datos:estDatosGuardar(), p_firmar:!!firmar, p_trazos: firmar ? EST.trazos.filter(t=>t.length).map(t=>t.map(q=>[+q[0].toFixed(4), +q[1].toFixed(4)])) : null, p_firma_nombre: firmar ? (EST.d.firmante||'') : null, ...cnExtra() };
+  const { error } = await sb.rpc('cuartel_estadillo_guardar', p);
+  if(error){ showToast('No se pudo guardar: '+cnErr(error)); return false; }
+  showToast(firmar ? '✅ Estadillo firmado.' : '💾 Estadillo guardado.');
+  await estAbrir(EST.fecha); return true;
+}
+function estFirmarAbrir(){
+  const c = document.getElementById('est-firma'); if(!c) return;
+  EST.trazos = [];
+  c.innerHTML = `<div class="pe-card"><h4>✍️ Firma del Alférez: ${escHtml(EST.d.firmante||'')}</h4>
+    <div style="position:relative;border:1.5px dashed #9aa59d;border-radius:12px;background:#fff;overflow:hidden;max-width:520px;">
+      <canvas id="est-canvas" style="display:block;width:100%;aspect-ratio:2.5/1;touch-action:none;cursor:crosshair;"></canvas>
+      <div style="position:absolute;left:14px;right:14px;bottom:22%;border-top:1px solid #c9cfc9;pointer-events:none;"></div></div>
+    <div class="pe-btns" style="margin-top:8px;"><button type="button" class="small-btn" onclick="EST.trazos=[];estCanvas()">Borrar</button><button type="button" class="primary-btn" style="width:auto;padding:9px 16px;" onclick="estFirmar()">Firmar estadillo</button></div></div>`;
+  requestAnimationFrame(estCanvas); c.scrollIntoView({ behavior:'smooth', block:'center' });
+}
+function estCanvas(){
+  const cv = document.getElementById('est-canvas'); if(!cv) return;
+  const r0 = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(r0.width*dpr); cv.height = Math.round(r0.width/2.5*dpr);
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = LIB_AZUL_CSS;
+  let act = null;
+  const pt = e => { const r = cv.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX-r.left)/r.width)), Math.min(0.4, Math.max(0, (e.clientY-r.top)/r.width))]; };
+  cv.onpointerdown = e => { e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(x){} act = [pt(e)]; EST.trazos.push(act); };
+  cv.onpointermove = e => { if(!act) return; e.preventDefault(); const p = pt(e), q = act[act.length-1], w = cv.getBoundingClientRect().width; act.push(p); ctx.beginPath(); ctx.moveTo(q[0]*w, q[1]*w); ctx.lineTo(p[0]*w, p[1]*w); ctx.stroke(); };
+  cv.onpointerup = cv.onpointercancel = cv.onpointerleave = () => { act = null; };
+}
+async function estFirmar(){
+  if(EST.trazos.reduce((a,t)=>a+t.length, 0) < 8){ showToast('Haga la firma dentro del recuadro.'); return; }
+  if(!estTotales(EST.d).cuadra && !confirm('Los números no cuadran (Quedan + Bajas + Ausencias ≠ Total). ¿Firmar igualmente?')) return;
+  if(!await estAvisarFaltan('¿Firmar igualmente?')) return;
+  await estGuardar(true);
+}
+async function estAvisarFaltan(que){
+  const f = estDatosQueFaltan(EST.d); if(!f.length) return true;
+  return await confirmarApp(`Faltan datos en el estadillo:\n\n${f.join('\n')}\n\n${que}`, { si:'Enterado', no:'Volver y rellenarlo' });
+}
+async function estPdf(){
+  if(!await estAvisarFaltan('Si lo imprime, puede rellenarlos a mano.')) return;
+  const g = EST.guardado, firm = !!(g && g.firmado && !EST.sucio);
+  descargarArchivo(new Blob([libPdfBytes([estHoja(EST.d, firm ? estFirmaObj(g) : null)])], { type:'application/pdf' }), estNombreArchivo(EST.d, firm));
+}
+async function estDescargarGuardado(fecha){
+  const { data, error } = await sb.from('estadillos').select('*').eq('compania', CURRENT.compania).eq('fecha', fecha).maybeSingle();
+  if(error || !data){ showToast('No se pudo leer: '+cnErr(error)); return; }
+  descargarArchivo(new Blob([libPdfBytes([estHoja(data.datos, estFirmaObj(data))])], { type:'application/pdf' }), estNombreArchivo(data.datos, data.firmado));
+}
 </script>
 </body>
 </html>
