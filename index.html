@@ -2333,7 +2333,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // texto distinto al anterior) junto a él en el repo. La app comprueba ese
 // archivo cada 2 minutos y, si cambió, recarga la página sola — así nadie
 // se queda usando una versión vieja sin darse cuenta.
-const APP_VERSION = "2026-12-12T12:00:00";
+const APP_VERSION = "2026-12-14T20:00:00";
 document.querySelectorAll('.ver-tag').forEach(e=>{ e.textContent = 'v'+APP_VERSION; }); // la versión se ve pequeña, arriba a la derecha de la cabecera
 // Devuelve true si hay versión nueva (y en ese caso recarga la página).
 let _verTs = 0;
@@ -2380,7 +2380,11 @@ function companiasOptionsHtml(sel){
 const SECTIONS_PER_COMPANY = 4;
 const DAY_NAMES = ["Vie","Sáb","Dom","Lun","Mar","Mié","Jue"];
 // Fecha del día n contando desde el viernes de la semana (vale también para semanas especiales de más de 7 días)
-function diaPern(week, n){ const x = new Date(week.days[0]); x.setDate(x.getDate()+n); return x; }
+function diaCom(week, n){ const x = new Date(week.days[0]); x.setDate(x.getDate()+n); return x; } // Comidas: el día n de la semana (0 = viernes)
+// Pernoctas: la noche n. Un bloque (vacaciones) puede empezar unos días ANTES de su viernes («dias_antes», parche 136): entonces la noche 0 es ese día
+function diaPern(week, n){ let pre = 0; try{ const esp = PERNOCTA_SEMANAS_ESPECIALES[week.key]; pre = (esp && esp.pre) || 0; }catch(e){} return diaCom(week, n - pre); }
+const dnP = (week, n) => DAY_NAMES[(diaPern(week, n).getDay()+2)%7];        // «Vie», «Mar»… de la noche n (vale también si el bloque no empieza en viernes)
+const dnPF = (week, n) => DAY_NAMES_FULL[(diaPern(week, n).getDay()+2)%7];
 const DAY_NAMES_FULL = ["viernes","sábado","domingo","lunes","martes","miércoles","jueves"];
 function diaDeHoyEnSemana(week){
   const hoy = new Date(); hoy.setHours(0,0,0,0);
@@ -2576,7 +2580,7 @@ function weekSelectHtmlWeekend(handlerName, horaCorte, filterHidden, soloIndices
     const oculta = (!filterHidden && SEMANAS_OCULTAS.has(w.key)) ? ' — oculta a alumnos' : '';
     const pasada = weekHasElapsed(w) ? ' — pasada' : '';
     const esp = PERNOCTA_SEMANAS_ESPECIALES[w.key];
-    return `<option value="${i}" ${i===weekIndex?'selected':''}>${esp ? '⭐ '+esp.nombre+': ' : ''}Vie ${fmt(w.days[0])} – ${DAY_NAMES[(n-1)%7]} ${fmt(diaPern(w,n-1))} (${status})${oculta}${pasada}${maniobrasDe(w,true)?' ⛺ maniobras':''}</option>`;
+    return `<option value="${i}" ${i===weekIndex?'selected':''}>${esp ? '⭐ '+esp.nombre+': ' : ''}${dnP(w,0)} ${fmt(diaPern(w,0))} – ${dnP(w,n-1)} ${fmt(diaPern(w,n-1))} (${status})${oculta}${pasada}${maniobrasDe(w,true)?' ⛺ maniobras':''}</option>`;
   }).join('');
   return `<div class="field week-field" style="max-width:520px;"><label>Fin de semana a ver / editar</label><select onchange="${handlerName}(this.value)">${options}</select></div>`;
 }
@@ -2588,9 +2592,9 @@ const DIAS_COMIDA_OPCIONAL   = [0, 1, 2];   // viernes, sábado y domingo: comid
 function buildColumnsForWeek(week){
   const cols = [];
   for(let d=0; d<7; d++){
-    cols.push({type:'desayuno', day:d, label:'Desayuno', obligatorio: !DIAS_DESAYUNO_OPCIONAL.includes(d), sub:DAY_NAMES[(d)%7]+' '+fmt(diaPern(week,d))});
-    cols.push({type:'comida', day:d, label:'Comida', obligatorio: !DIAS_COMIDA_OPCIONAL.includes(d), sub:DAY_NAMES[(d)%7]+' '+fmt(diaPern(week,d))});
-    cols.push({type:'cena', day:d, label:'Cena', obligatorio:false, sub:DAY_NAMES[(d)%7]+' '+fmt(diaPern(week,d))});
+    cols.push({type:'desayuno', day:d, label:'Desayuno', obligatorio: !DIAS_DESAYUNO_OPCIONAL.includes(d), sub:DAY_NAMES[(d)%7]+' '+fmt(diaCom(week,d))});
+    cols.push({type:'comida', day:d, label:'Comida', obligatorio: !DIAS_COMIDA_OPCIONAL.includes(d), sub:DAY_NAMES[(d)%7]+' '+fmt(diaCom(week,d))});
+    cols.push({type:'cena', day:d, label:'Cena', obligatorio:false, sub:DAY_NAMES[(d)%7]+' '+fmt(diaCom(week,d))});
   }
   return cols;
 }
@@ -3720,7 +3724,7 @@ function descargarIcsComidas(){
   if(!u){ showToast('Espera a que carguen tus comidas.'); return; }
   const NOM = { desayuno:'Desayuno', comida:'Comida', cena:'Cena' };
   const eventos = u.cols.filter(c=>getVal(persona.id, c, u.map)).map(c=>{
-    const fecha = icsFecha(ymd(diaPern(ACTIVE_WEEK, c.day)));
+    const fecha = icsFecha(ymd(diaCom(ACTIVE_WEEK, c.day)));
     return { uid:`${persona.id}-${ACTIVE_WEEK.key}-${c.type}-${c.day}`, fecha, hora:ICS_HORAS[c.type], minutos:30, titulo:'🍽️ '+NOM[c.type]+' (AGM)', desc:ICS_AVISO };
   });
   if(!eventos.length){ showToast('No tienes ninguna comida marcada esta semana.'); return; }
@@ -4241,7 +4245,7 @@ function calPlegadoHtml(){
   const esPern = CAL_CFG.tipo==='pernoctas', w = ACTIVE_WEEK, n = esPern ? pernoctaDiasCount() : 7;
   const lista = semanasSeleccionables(CAL_CFG.tipo, CAL_CFG.filterHidden), pos = lista.indexOf(weekIndex);
   const hayAnt = pos>0 || (pos<0 && lista.some(i=>i<weekIndex)), haySig = pos>=0 ? pos<lista.length-1 : lista.some(i=>i>weekIndex);
-  const ini = w.days[0], fin = esPern ? diaPern(w, n-1) : w.days[6];
+  const ini = esPern ? diaPern(w, 0) : w.days[0], fin = esPern ? diaPern(w, n-1) : w.days[6];
   const mes = d => MESES_ES[d.getMonth()].slice(0,3).toLowerCase();
   const titulo = `${ini.getDate()}${ini.getMonth()!==fin.getMonth() ? ' '+mes(ini) : ''} – ${fin.getDate()} ${mes(fin)}`;
   const enCurso = semanaEnCursoIndex(), etiqueta = weekIndex===enCurso ? 'Esta semana' : (lista.indexOf(weekIndex) - lista.indexOf(enCurso))===1 ? 'La próxima' : weekIndex<enCurso ? 'Semana pasada' : 'Más adelante';
@@ -4268,7 +4272,7 @@ function pintarCalendario(){
   if(!CAL_ABIERTO){ el.innerHTML = calPlegadoHtml(); return; }
   const esPern = CAL_CFG.tipo==='pernoctas';
   const nMeses = calNumMeses(el);
-  const ini = ACTIVE_WEEK.days[0], fin = esPern ? diaPern(ACTIVE_WEEK, pernoctaDiasCount()-1) : ACTIVE_WEEK.days[6];
+  const ini = esPern ? diaPern(ACTIVE_WEEK, 0) : ACTIVE_WEEK.days[0], fin = esPern ? diaPern(ACTIVE_WEEK, pernoctaDiasCount()-1) : ACTIVE_WEEK.days[6];
   // Solo se vuelve al mes de la semana elegida cuando ESA semana cambia; si no, se respeta el mes que el usuario esté mirando con las flechas
   const semanaCambio = calSemanaSync !== ACTIVE_WEEK.key;
   calSemanaSync = ACTIVE_WEEK.key;
@@ -4767,7 +4771,7 @@ function noticeHtmlWeekendBase(week, horaCorte){
   const n = pernoctaDiasCountFor(week);
   const esp = PERNOCTA_SEMANAS_ESPECIALES[week.key];
   const extra = esp ? ` — ⭐ ${esp.nombre}` : (n>2 ? ' — puente' : '');
-  if(weekIsOpen(week, horaCorte)) return `<div class="plazo-banner abierto"><div class="titulo">🟢 PLAZO ABIERTO — puedes marcar dónde duermes</div><span class="sub">${esp?'Noches':'Fin de semana'} del ${fmt(week.days[0])} al ${fmt(diaPern(week,n-1))}${extra}${esp && (esp.forzarAgm||[]).length ? '<br>Obligatorio dormir en la AGM: '+esp.forzarAgm.map(d=>DAY_NAMES_FULL[d%7]+' '+fmt(diaPern(week,d))).join(', ') : ''}<br>Cierra el <b>${fmtCutoff(week, horaCorte)}</b> · Quedan <b>${countdownSpanHtml(week, horaCorte)}</b></span></div>`;
+  if(weekIsOpen(week, horaCorte)) return `<div class="plazo-banner abierto"><div class="titulo">🟢 PLAZO ABIERTO — puedes marcar dónde duermes</div><span class="sub">${esp?'Noches':'Fin de semana'} del ${fmt(diaPern(week,0))} al ${fmt(diaPern(week,n-1))}${extra}${esp && (esp.forzarAgm||[]).length ? '<br>Obligatorio dormir en la AGM: '+esp.forzarAgm.map(d=>dnPF(week,d)+' '+fmt(diaPern(week,d))).join(', ') : ''}<br>Cierra el <b>${fmtCutoff(week, horaCorte)}</b> · Quedan <b>${countdownSpanHtml(week, horaCorte)}</b></span></div>`;
   return `<div class="plazo-banner cerrado"><div class="titulo">🔴 PLAZO CERRADO — ya no se puede editar</div><span class="sub">Se cerró el <b>${fmtCutoff(week, horaCorte)}</b></span></div>`;
 }
 
@@ -4969,7 +4973,7 @@ let PERNOCTA_SABADO_FUERA = new Set(); // quiénes han marcado explícitamente q
 let PERNOCTA_VIERNES_FUERA = new Set(); // quiénes duermen FUERA el viernes de la semana que se está viendo (según Pernoctas)
 // week: la semana a la que pertenece la columna (por defecto, la que se está viendo). Las reglas que dependen de la pernocta del viernes solo valen para la semana cargada.
 function effectiveObligatorio(personaId, col, week){
-  { const wk = week || ACTIVE_WEEK; if(wk && ARRESTOS.size && arrestado(personaId, ymd(diaPern(wk, col.day)))) return true; } // arrestado: TODAS las comidas son obligatorias
+  { const wk = week || ACTIVE_WEEK; if(wk && ARRESTOS.size && arrestado(personaId, ymd(diaCom(wk, col.day)))) return true; } // arrestado: TODAS las comidas son obligatorias
   // Externado TOTAL: no tiene desayunos, comidas ni cenas obligatorios, salvo las que el superadmin haya configurado (las maniobras se asignan aparte)
   if(EXTERNADOS_TOTAL.has(personaId)) return PERSONAL_CFG.obl.has(col.type+'|'+col.day);
   if(col.type==='desayuno' && col.day===1 && EXTERNADOS.has(personaId)) return false; // externado: sábado no obligatorio
@@ -5017,7 +5021,7 @@ async function cargarFueraComidas(c){
 }
 function fueraEnComida(id, col){
   if(!ACTIVE_WEEK || FUERA_COM.key!==ACTIVE_WEEK.key) return null;
-  const F = ymd(diaPern(ACTIVE_WEEK, col.day)), t = F + 'T' + (col.type==='desayuno' ? '08:00' : col.type==='comida' ? '14:00' : '20:00');
+  const F = ymd(diaCom(ACTIVE_WEEK, col.day)), t = F + 'T' + (col.type==='desayuno' ? '08:00' : col.type==='comida' ? '14:00' : '20:00');
   const a = FUERA_COM.aus.find(x=>x.persona_id===id && x.desde<=F && (!x.hasta || x.hasta>=F));
   if(a) return 'Ausencia: ' + (a.motivo || '');
   const x = FUERA_COM.pases.find(x=>{ if(x.persona_id!==id) return false;
@@ -5028,7 +5032,7 @@ function fueraEnComida(id, col){
 }
 const comeReal = (id, col, map) => !!getVal(id, col, map) && !fueraEnComida(id, col);
 function getVal(personaId, col, apuntesMap){
-  if(ACTIVE_WEEK && ARRESTOS.size && arrestado(personaId, ymd(diaPern(ACTIVE_WEEK, col.day)))) return true; // arrestado: siempre en la AGM, aunque hubiera algo guardado antes
+  if(ACTIVE_WEEK && ARRESTOS.size && arrestado(personaId, ymd(diaCom(ACTIVE_WEEK, col.day)))) return true; // arrestado: siempre en la AGM, aunque hubiera algo guardado antes
   const key = personaId+'|'+col.type+'|'+col.day;
   if(apuntesMap.hasOwnProperty(key)) return apuntesMap[key];
   if(ACTIVE_WEEK && ACTIVE_WEEK.key < SEMANA_SIN_DEFECTO_DESDE) return true; // semanas antiguas: todo marcado por defecto
@@ -5420,7 +5424,7 @@ async function cargarCuartel(){
   if(CURRENT.mandos) pintarSelectorSemanas(esCom ? 'comidas' : 'pernoctas', 'cuartel', 'mandosElegirSemanaCuartel', hora, false);
   const semTit = `<h3 class="section-title" style="margin-top:14px;">${esCom
     ? `Comidas del viernes ${fmt(ACTIVE_WEEK.days[0])} al jueves ${fmt(ACTIVE_WEEK.days[6])}`
-    : `${PERNOCTA_SEMANAS_ESPECIALES[ACTIVE_WEEK.key] ? '⭐ '+PERNOCTA_SEMANAS_ESPECIALES[ACTIVE_WEEK.key].nombre : 'Pernoctas del fin de semana'}: noches del ${DAY_NAMES_FULL[0]} ${fmt(ACTIVE_WEEK.days[0])} al ${DAY_NAMES_FULL[(nP-1)%7]} ${fmt(diaPern(ACTIVE_WEEK,nP-1))}`}</h3>`;
+    : `${PERNOCTA_SEMANAS_ESPECIALES[ACTIVE_WEEK.key] ? '⭐ '+PERNOCTA_SEMANAS_ESPECIALES[ACTIVE_WEEK.key].nombre : 'Pernoctas del fin de semana'}: noches del ${dnPF(ACTIVE_WEEK,0)} ${fmt(diaPern(ACTIVE_WEEK,0))} al ${dnPF(ACTIVE_WEEK,nP-1)} ${fmt(diaPern(ACTIVE_WEEK,nP-1))}`}</h3>`;
   const selSem = document.getElementById('cuartel-week-select');
   if(CURRENT.mandos) selSem.insertAdjacentHTML('beforeend', semTit); else selSem.innerHTML = semTit;
   const abierta = weekIsOpen(ACTIVE_WEEK, hora);
@@ -5443,7 +5447,7 @@ async function cargarCuartel(){
     }
     CUARTEL.data = data;
     if(CUARTEL.dia===null){
-      let hoy = null; const hoyStr = ymd(new Date()); for(let i=0;i<(esCom?7:data.nDias);i++){ if(ymd(diaPern(ACTIVE_WEEK,i))===hoyStr){ hoy = i; break; } }
+      let hoy = null; const hoyStr = ymd(new Date()); for(let i=0;i<(esCom?7:data.nDias);i++){ if(ymd((esCom?diaCom:diaPern)(ACTIVE_WEEK,i))===hoyStr){ hoy = i; break; } }
       const max = esCom ? 7 : data.nDias;
       CUARTEL.dia = (hoy!==null && hoy<max) ? hoy : 0;
     }
@@ -5719,7 +5723,7 @@ function cuartelExportar(formato){
   CUARTEL_EXP_FORMATO = formato;
   const esCom = CUARTEL.modulo==='comidas', d = Math.max(0, CUARTEL.dia||0);
   const nDias = esCom ? 7 : CUARTEL.data.nDias;
-  const diasOpts = Array.from({length:nDias},(_,i)=>`<option value="${i}" ${i===d?'selected':''}>${esCom ? '' : 'Noche del '}${DAY_NAMES_FULL[i%7]} ${fmt(diaPern(ACTIVE_WEEK,i))}</option>`).join('');
+  const diasOpts = Array.from({length:nDias},(_,i)=>`<option value="${i}" ${i===d?'selected':''}>${esCom ? '' : 'Noche del '}${esCom ? DAY_NAMES_FULL[i%7] : dnPF(ACTIVE_WEEK,i)} ${fmt((esCom?diaCom:diaPern)(ACTIVE_WEEK,i))}</option>`).join('');
   abrirModalGlobal(`<h3>${formato==='pdf'?'📕 Exportar a PDF':'📄 Exportar a Excel'}</h3>
     <p class="modal-nota" style="margin-top:0;">¿Qué desea exportar?</p>
     <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:12px;">
@@ -5758,10 +5762,10 @@ async function cuartelExpConfirmar(){
   cerrarModalGlobal();
   if(!CUARTEL.data || (esCom ? !Array.isArray(CUARTEL.data.cols) : CUARTEL.data.nDias==null)){ showToast('Todavía se están cargando los datos. Espera un momento y vuelve a intentarlo.'); return; }
   if(!pdf && typeof XLSX==='undefined'){ showToast('No se pudo cargar la librería de Excel. Recarga la página.'); return; }
-  const cuando = alc==='semana' ? 'semana entera' : `${alc==='comida' ? tipoNombre(tipo).toLowerCase()+' ' : (esCom ? 'día ' : 'noche ')}${DAY_NAMES_FULL[dia%7]} ${fmt(diaPern(ACTIVE_WEEK,dia))}`;
+  const cuando = alc==='semana' ? 'semana entera' : `${alc==='comida' ? tipoNombre(tipo).toLowerCase()+' ' : (esCom ? 'día ' : 'noche ')}${esCom ? DAY_NAMES_FULL[dia%7] : dnPF(ACTIVE_WEEK,dia)} ${fmt((esCom?diaCom:diaPern)(ACTIVE_WEEK,dia))}`;
   if(!(await cuartelLogDescarga(`${pdf?'PDF':'Excel'} de ${esCom?'Comidas':'Pernoctas'} · ${cuando}`))) return;
   // Excel de la semana entera de comidas: el de siempre (una hoja por sección, listo para imprimir)
-  if(!pdf && esCom) return cuartelExcelComidas(CUARTEL.data.cols.filter(col=> alc==='semana' || (col.day===dia && (alc==='dia' || col.type===tipo))), alc==='semana' ? 'semana_'+fmt(ACTIVE_WEEK.days[0]).replace('/','-') : (alc==='dia' ? DAY_NAMES[dia%7]+'_'+fmt(diaPern(ACTIVE_WEEK,dia)).replace('/','-') : tipoNombre(tipo)+'_'+DAY_NAMES[dia%7]+'_'+fmt(diaPern(ACTIVE_WEEK,dia)).replace('/','-')));
+  if(!pdf && esCom) return cuartelExcelComidas(CUARTEL.data.cols.filter(col=> alc==='semana' || (col.day===dia && (alc==='dia' || col.type===tipo))), alc==='semana' ? 'semana_'+fmt(ACTIVE_WEEK.days[0]).replace('/','-') : (alc==='dia' ? DAY_NAMES[dia%7]+'_'+fmt(diaCom(ACTIVE_WEEK,dia)).replace('/','-') : tipoNombre(tipo)+'_'+DAY_NAMES[dia%7]+'_'+fmt(diaCom(ACTIVE_WEEK,dia)).replace('/','-')));
   if(!pdf && !esCom) return cuartelExcelPernoctas(alc==='semana' ? Array.from({length:CUARTEL.data.nDias}, (_,i)=>i) : [Math.min(dia, CUARTEL.data.nDias-1)]);
   const doc = esCom ? cuartelDocComidas(alc, dia, tipo) : cuartelDocPernoctas(alc, dia);
   const base = `Cuartel_${CURRENT.compania}Cia_${esCom?'Comidas':'Pernoctas'}_${doc.archivo}`;
@@ -5772,7 +5776,7 @@ const nombreCompleto = p => `${p.apellidos}, ${p.nombre}`;
 // Un "documento" sencillo (títulos, tablas y listas) que sirve para montar tanto el Excel como el PDF
 function cuartelDocComidas(alc, dia, tipo){
   const { secciones, cols } = CUARTEL.data, c = CURRENT.compania, N = secciones.reduce((a,s)=>a+s.people.length,0);
-  const fdia = i => `${DAY_NAMES_FULL[i%7]} ${fmt(diaPern(ACTIVE_WEEK,i))}`;
+  const fdia = i => `${DAY_NAMES_FULL[i%7]} ${fmt(diaCom(ACTIVE_WEEK,i))}`;
   const sel = cols.filter(col=> alc==='semana' || (col.day===dia && (alc==='dia' || col.type===tipo)));
   const bl = [];
   if(alc==='semana'){
@@ -5799,20 +5803,20 @@ function cuartelDocComidas(alc, dia, tipo){
     });
   });
   const quien = alc==='dia' ? fdia(dia) : `${tipoNombre(tipo)} · ${fdia(dia)}`;
-  return { titulo:`${c}ª Compañía · Comidas`, subtitulo:quien, archivo: alc==='dia' ? `${DAY_NAMES[dia%7]}_${fmt(diaPern(ACTIVE_WEEK,dia)).replace('/','-')}` : `${tipoNombre(tipo)}_${DAY_NAMES[dia%7]}_${fmt(diaPern(ACTIVE_WEEK,dia)).replace('/','-')}`, bloques:bl };
+  return { titulo:`${c}ª Compañía · Comidas`, subtitulo:quien, archivo: alc==='dia' ? `${DAY_NAMES[dia%7]}_${fmt(diaCom(ACTIVE_WEEK,dia)).replace('/','-')}` : `${tipoNombre(tipo)}_${DAY_NAMES[dia%7]}_${fmt(diaCom(ACTIVE_WEEK,dia)).replace('/','-')}`, bloques:bl };
 }
 function cuartelDocPernoctas(alc, dia){
   const { secciones, nDias } = CUARTEL.data, c = CURRENT.compania, N = secciones.reduce((a,s)=>a+s.people.length,0);
-  const fnoche = i => `Noche del ${DAY_NAMES_FULL[i%7]} ${fmt(diaPern(ACTIVE_WEEK,i))}`;
+  const fnoche = i => `Noche del ${dnPF(ACTIVE_WEEK,i)} ${fmt(diaPern(ACTIVE_WEEK,i))}`;
   const noches = alc==='semana' ? Array.from({length:nDias},(_,i)=>i) : [Math.min(dia, nDias-1)];
   const bl = [];
   if(alc==='semana'){
-    bl.push({ t:'tabla', cab:['Sección', ...noches.map(i=>`${DAY_NAMES[i%7]} ${fmt(diaPern(ACTIVE_WEEK,i))}`)],
+    bl.push({ t:'tabla', cab:['Sección', ...noches.map(i=>`${dnP(ACTIVE_WEEK,i)} ${fmt(diaPern(ACTIVE_WEEK,i))}`)],
       filas:[...secciones.map(s=>[`${s.code} (${s.people.length})`, ...noches.map(i=>`${s.people.filter(p=>cPernVal(p.id,i)).length}/${s.people.length}`)]),
              [`TOTAL ${c}ª CÍA (${N})`, ...noches.map(i=>`${secciones.reduce((a,s)=>a+s.people.filter(p=>cPernVal(p.id,i)).length,0)}/${N}`)]], pie:true });
     secciones.forEach(s=>{
       bl.push({ t:'h', n:2, texto:`Sección ${s.code}` });
-      bl.push({ t:'tabla', cab:['Nombre', ...noches.map(i=>`${DAY_NAMES[i%7]} ${fmt(diaPern(ACTIVE_WEEK,i))}`)], pesos:[4, ...noches.map(()=>1.2)], izq:[0],
+      bl.push({ t:'tabla', cab:['Nombre', ...noches.map(i=>`${dnP(ACTIVE_WEEK,i)} ${fmt(diaPern(ACTIVE_WEEK,i))}`)], pesos:[4, ...noches.map(()=>1.2)], izq:[0],
         filas: s.people.map(p=>[nombreCompleto(p), ...noches.map(i=>pernEtiqueta(cPernVal(p.id,i)))]) });
     });
     return { apaisado:true, titulo:`${c}ª Compañía · Pernoctas de la semana`, subtitulo:`${fnoche(0)} al ${fnoche(nDias-1).replace('Noche del ','')}`, archivo:`semana_${fmt(ACTIVE_WEEK.days[0]).replace('/','-')}`, bloques:bl };
@@ -5828,7 +5832,7 @@ function cuartelDocPernoctas(alc, dia){
   bl.push({ t:'h', n:2, texto:'Duermen en la AGM' });
   secciones.forEach(s=>{ const a = s.people.filter(p=>cPernVal(p.id,d)===true); bl.push({ t:'p', numerar:a.length>0, cab:`Sección ${s.code} (${a.length})`, items: a.length ? a.map(nombreCompleto) : ['(nadie)'] }); });
   if(nSin){ bl.push({ t:'h', n:2, texto:'SIN ELEGIR (no han dicho dónde duermen)' }); secciones.forEach(s=>{ const a = s.people.filter(p=>cPernVal(p.id,d)===null); if(a.length) bl.push({ t:'p', numerar:true, cab:`Sección ${s.code} (${a.length})`, items:a.map(nombreCompleto) }); }); }
-  return { titulo:`${c}ª Compañía · Pernoctas`, subtitulo:fnoche(d), archivo:`${DAY_NAMES[d%7]}_${fmt(diaPern(ACTIVE_WEEK,d)).replace('/','-')}`, bloques:bl };
+  return { titulo:`${c}ª Compañía · Pernoctas`, subtitulo:fnoche(d), archivo:`${dnP(ACTIVE_WEEK,d)}_${fmt(diaPern(ACTIVE_WEEK,d)).replace('/','-')}`, bloques:bl };
 }
 /* ---- Hoja para FIRMAR (se imprime y se firma el viernes por la mañana): quienes duermen FUERA esa noche, por secciones, con un recuadro a la derecha del nombre ---- */
 function docFirmasPernoctas({ secciones, noches, valor, motivo, datos }){
@@ -5845,12 +5849,12 @@ function docFirmasPernoctas({ secciones, noches, valor, motivo, datos }){
     fuera.forEach(p=>vistos.add(p.id));
     bl.push({ t:'h', n:2, texto:`Sección ${sec.code} (${fuera.length})` });
     bl.push({ t:'tabla', alto:30, sz:datos ? 9 : 11, izq:[1, ...(conMotivo ? [2] : []), ...(datos ? [cab.indexOf('Teléfono'), cab.indexOf('Ciudad'), cab.indexOf('Dirección')] : [])], cab, pesos,
-      filas:fuera.map((p,i)=>[String(i+1), nombreCompleto(p), ...(conMotivo ? [corto(motivo(p, 0) || '')] : []), ...(uno ? [] : [noches.filter(d=>valor(p.id, d)===false).map(d=>DAY_NAMES[d%7]).join(' y ')]),
+      filas:fuera.map((p,i)=>[String(i+1), nombreCompleto(p), ...(conMotivo ? [corto(motivo(p, 0) || '')] : []), ...(uno ? [] : [noches.filter(d=>valor(p.id, d)===false).map(d=>dnP(ACTIVE_WEEK,d)).join(' y ')]),
         ...(datos ? datos(p, noches) : []), '']) }); // el último recuadro, vacío, es para la firma
   });
   const total = vistos.size;
   if(!total) bl.push({ t:'p', items:[uno ? 'Nadie duerme fuera esta noche.' : 'Nadie duerme fuera ninguna de estas noches.'] });
-  const rango = uno ? `Noche del ${DAY_NAMES_FULL[noches[0]%7]} ${fmt(diaPern(ACTIVE_WEEK,noches[0]))}` : `Noches del ${DAY_NAMES_FULL[noches[0]%7]} ${fmt(diaPern(ACTIVE_WEEK,noches[0]))} al ${DAY_NAMES_FULL[noches[noches.length-1]%7]} ${fmt(diaPern(ACTIVE_WEEK,noches[noches.length-1]))}`;
+  const rango = uno ? `Noche del ${dnPF(ACTIVE_WEEK,noches[0])} ${fmt(diaPern(ACTIVE_WEEK,noches[0]))}` : `Noches del ${dnPF(ACTIVE_WEEK,noches[0])} ${fmt(diaPern(ACTIVE_WEEK,noches[0]))} al ${dnPF(ACTIVE_WEEK,noches[noches.length-1])} ${fmt(diaPern(ACTIVE_WEEK,noches[noches.length-1]))}`;
   return { apaisado: !!datos || noches.length>1, titulo:`${c}ª Compañía - Pernoctas fuera de la AGM`, subtitulo:`${rango} - ${total} persona${total===1?'':'s'}`,
     nota:`Hoja para firmar el viernes por la mañana, antes de salir de la academia.${uno ? '' : ' Una sola firma vale para todas las noches en que duermes fuera.'}`, bloques:bl };
 }
@@ -5869,7 +5873,7 @@ function firmasPernoctas(origen){
       <label style="display:flex;gap:8px;align-items:center;"><input type="radio" name="firmas-alcance" value="noche" checked onchange="firmasAlcanceCambio()"> Solo una noche</label>
       <label style="display:flex;gap:8px;align-items:center;"><input type="radio" name="firmas-alcance" value="finde" onchange="firmasAlcanceCambio()"> Todo el fin de semana (${n===2 ? 'viernes y sábado' : 'todas las noches'}: una sola firma por persona, con las noches en que duerme fuera)</label>
     </div>
-    <div class="field" id="firmas-noche-wrap"><label>Noche</label><select id="firmas-noche">${Array.from({length:n},(_,i)=>`<option value="${i}" ${i===def?'selected':''}>Noche del ${DAY_NAMES_FULL[i%7]} ${fmt(diaPern(ACTIVE_WEEK,i))}</option>`).join('')}</select></div>
+    <div class="field" id="firmas-noche-wrap"><label>Noche</label><select id="firmas-noche">${Array.from({length:n},(_,i)=>`<option value="${i}" ${i===def?'selected':''}>Noche del ${dnPF(ACTIVE_WEEK,i)} ${fmt(diaPern(ACTIVE_WEEK,i))}</option>`).join('')}</select></div>
     ${FIRMAS_ORIGEN==='cuartel' ? '' : `<label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0;"><input type="checkbox" id="firmas-datos" style="margin-top:3px;"> <span><b>Incluir datos personales</b><br><span class="sub2">Teléfono, ciudad y dirección de cada uno (la hoja saldrá apaisada). Cuidado con a quién se la das.</span></span></label>`}
     <div class="modal-botones"><button class="small-btn" onclick="cerrarModalGlobal()">Cancelar</button><button class="primary-btn" onclick="firmasPernoctasDescargar()">⬇️ Descargar PDF</button></div>`);
 }
@@ -5880,7 +5884,7 @@ async function firmasPernoctasDescargar(){
   const noches = todo ? Array.from({length:pernoctaDiasCount()}, (_,i)=>i) : [unaNoche];
   let doc;
   if(FIRMAS_ORIGEN==='cuartel'){ // servicio de cuartel y mandos: con los datos que ya están en pantalla, sin teléfonos (y la descarga queda apuntada en el registro)
-    if(!(await cuartelLogDescarga(`PDF de Pernoctas · hoja de firmas · ${todo ? 'todo el fin de semana' : 'noche '+DAY_NAMES_FULL[unaNoche%7]+' '+fmt(diaPern(ACTIVE_WEEK,unaNoche))}`))) return;
+    if(!(await cuartelLogDescarga(`PDF de Pernoctas · hoja de firmas · ${todo ? 'todo el fin de semana' : 'noche '+dnPF(ACTIVE_WEEK,unaNoche)+' '+fmt(diaPern(ACTIVE_WEEK,unaNoche))}`))) return;
     doc = docFirmasPernoctas({ secciones:CUARTEL.data.secciones, noches, valor:(id,d)=>cPernVal(id,d), motivo:(p,d)=>cPernMotivo(p,d), datos:null });
   } else {
     irASemanaPernoctaReal();
@@ -5893,7 +5897,7 @@ async function firmasPernoctasDescargar(){
     doc = docFirmasPernoctas({ secciones, noches, valor:(id,d)=>pernValor(id,d,pernMap), motivo:(p,d)=>pernMotivoDe(p,d,pernMap),
       datos: conDatos ? (p, ns)=>[dato(p,ns,'telefono'), dato(p,ns,'ciudad'), dato(p,ns,'direccion')] : null });
   }
-  const sufijo = todo ? 'finde_'+fmt(diaPern(ACTIVE_WEEK,0)).replace('/','-') : DAY_NAMES[unaNoche%7]+'_'+fmt(diaPern(ACTIVE_WEEK,unaNoche)).replace('/','-');
+  const sufijo = todo ? 'finde_'+fmt(diaPern(ACTIVE_WEEK,0)).replace('/','-') : dnP(ACTIVE_WEEK,unaNoche)+'_'+fmt(diaPern(ACTIVE_WEEK,unaNoche)).replace('/','-');
   descargarArchivo(pdfDesdeDoc(doc), `Pernoctas_fuera_firmas_${CURRENT.compania}Cia_${sufijo}.pdf`);
   showToast('Descargando el PDF…');
 }
@@ -5951,7 +5955,7 @@ function cuartelExcelPernoctas(noches){
   const { secciones } = CUARTEL.data, c = CURRENT.compania, N = secciones.reduce((a,s)=>a+s.people.length,0), exportadoEn = new Date(), nn = noches.length;
   const todos = secciones.flatMap(s=>s.people), hayFuera = null;
   const conSin = todos.some(p=>noches.some(d=>cPernVal(p.id,d)===null)); // solo sale la columna «sin elegir» si alguien no ha elegido
-  const cab = noches.map(d=>`${DAY_NAMES[d%7]}\n${fmt(diaPern(ACTIVE_WEEK,d))}`);
+  const cab = noches.map(d=>`${dnP(ACTIVE_WEEK,d)}\n${fmt(diaPern(ACTIVE_WEEK,d))}`);
   const hoja = sec => 'Sección '+sec.code;
   const wb = XLSX.utils.book_new();
   // Totales: por sección y noche, cuántos duermen en la AGM (n/total), cuántos fuera y (si los hay) cuántos sin elegir. Son FÓRMULAS que cuentan las celdas de cada hoja de sección.
@@ -6061,7 +6065,7 @@ async function cuartelContactarPernocta(personaId){
   if(error){ res.innerHTML = `<div class="notice closed"><span>No se pudo obtener: ${escHtml(cuErrorParche(error, 71))}</span></div>`; return; }
   const tel = data && data.telefono ? String(data.telefono) : '', noches = (data && data.noches) || [];
   res.innerHTML = (tel ? `<span class="cu-tel">📞 <a href="tel:${escHtml(tel.replace(/[^0-9+]/g,''))}">${escHtml(tel)}</a></span>` : '<div class="notice"><span>Esta persona no tiene teléfono registrado todavía.</span></div>')
-    + noches.map(n=>`<div class="servicio-card" style="margin-top:8px;"><div class="titulo">Noche del ${DAY_NAMES_FULL[n.dia%7]} ${fmt(diaPern(ACTIVE_WEEK,n.dia))}</div><div class="meta">${n.ciudad ? '🏙️ <b>'+escHtml(n.ciudad)+'</b> · ' : ''}📍 ${escHtml(n.direccion||'sin dirección')}</div></div>`).join('')
+    + noches.map(n=>`<div class="servicio-card" style="margin-top:8px;"><div class="titulo">Noche del ${dnPF(ACTIVE_WEEK,n.dia)} ${fmt(diaPern(ACTIVE_WEEK,n.dia))}</div><div class="meta">${n.ciudad ? '🏙️ <b>'+escHtml(n.ciudad)+'</b> · ' : ''}📍 ${escHtml(n.direccion||'sin dirección')}</div></div>`).join('')
     + '<p class="small-note" style="text-align:center;margin:8px 0 0;">Este acceso ha quedado registrado.</p>';
 }
 const tipoNombre = t => t==='desayuno'?'Desayuno':t==='comida'?'Comida':'Cena';
@@ -6114,13 +6118,13 @@ function pintarCuartel(){
 // La siguiente comida de la semana que se está viendo (la primera cuya hora aproximada aún no ha pasado): se rodea con un rectángulo dorado
 function cuartelSiguienteComida(cols){
   const ahora = new Date();
-  return (cols||[]).find(c=>{ const x = new Date(diaPern(ACTIVE_WEEK, c.day)); x.setHours(c.type==='desayuno' ? 8 : (c.type==='comida' ? 14 : 21), 0, 0, 0); return x >= ahora; }) || null;
+  return (cols||[]).find(c=>{ const x = new Date(diaCom(ACTIVE_WEEK, c.day)); x.setHours(c.type==='desayuno' ? 8 : (c.type==='comida' ? 14 : 21), 0, 0, 0); return x >= ahora; }) || null;
 }
 function cuartelComidasDiaHtml(){
   const { secciones, cols } = CUARTEL.data;
   const N = secciones.reduce((a,s)=>a+s.people.length,0);
   const d = CUARTEL.dia, sig = cuartelSiguienteComida(cols);
-  let html = `<div class="cuartel-dias">${DAY_NAMES.map((dn,i)=>`<button class="small-btn${i===d?' active':''}${sig && sig.day===i ? ' dia-prox' : ''}" onclick="onCuartelDia(${i})">${dn} ${fmt(diaPern(ACTIVE_WEEK,i))}</button>`).join('')}</div>`;
+  let html = `<div class="cuartel-dias">${DAY_NAMES.map((dn,i)=>`<button class="small-btn${i===d?' active':''}${sig && sig.day===i ? ' dia-prox' : ''}" onclick="onCuartelDia(${i})">${dn} ${fmt(diaCom(ACTIVE_WEEK,i))}</button>`).join('')}</div>`;
   cols.filter(c=>c.day===d).forEach(col=>{
     const esProx = !!(sig && sig.day===col.day && sig.type===col.type);
     const total = secciones.reduce((a,s)=>a+s.people.filter(p=>cMarca(p.id,col)).length,0);
@@ -6138,7 +6142,7 @@ function cuartelComidasDiaHtml(){
     }).join('');
     const intol = secciones.flatMap(s=>s.people).filter(p=>isIntol(p) && cMarca(p.id,col));
     html += `<div class="cuartel-card${esProx ? ' prox' : ''}" data-acordeon>${esProx ? '<span class="prox-tag">⏭️ Siguiente comida</span>' : ''}
-      <h4>${tipoNombre(col.type)} · ${DAY_NAMES_FULL[(d)%7]} ${fmt(diaPern(ACTIVE_WEEK,d))}</h4>
+      <h4>${tipoNombre(col.type)} · ${DAY_NAMES_FULL[(d)%7]} ${fmt(diaCom(ACTIVE_WEEK,d))}</h4>
       <div class="big">${total}/${N}</div>
       ${intol.length ? `<div style="font-size:.8rem;margin-top:4px;">🍽️⚠️ Con intolerancias: <b>${intol.length}</b> — ${intol.map(p=>escHtml(p.apellidos+', '+p.nombre)+' ('+escHtml(p.intolerancias.trim())+')').join(' · ')}</div>` : ''}
       <div class="table-scroll"><table class="roster" style="margin-top:8px;min-width:0;"><thead><tr><th class="name-cell">Sección</th><th>Comen</th></tr></thead><tbody>${filas}</tbody></table></div>
@@ -6169,7 +6173,7 @@ function cuartelPernoctasDiaHtml(){
   const { secciones, nDias } = CUARTEL.data;
   const N = secciones.reduce((a,s)=>a+s.people.length,0);
   const d = Math.min(CUARTEL.dia, nDias-1);
-  let html = `<div class="cuartel-dias">${Array.from({length:nDias},(_,i)=>`<button class="small-btn${i===d?' active':''}" onclick="onCuartelDia(${i})">Noche del ${DAY_NAMES[(i)%7]} ${fmt(diaPern(ACTIVE_WEEK,i))}</button>`).join('')}</div>`;
+  let html = `<div class="cuartel-dias">${Array.from({length:nDias},(_,i)=>`<button class="small-btn${i===d?' active':''}" onclick="onCuartelDia(${i})">Noche del ${dnP(ACTIVE_WEEK,i)} ${fmt(diaPern(ACTIVE_WEEK,i))}</button>`).join('')}</div>`;
   const agmTot = secciones.reduce((a,s)=>a+s.people.filter(p=>cPernVal(p.id,d)).length,0);
   const todosP = secciones.flatMap(s=>s.people), nFueraP = todosP.filter(p=>cPernVal(p.id,d)===false).length, nSinP = todosP.filter(p=>cPernVal(p.id,d)===null).length;
   const filas = secciones.map(sec=>{ const a = sec.people.filter(p=>cPernVal(p.id,d)).length, f = sec.people.filter(p=>cPernVal(p.id,d)===false).length; return `<tr><td class="name-cell">${sec.code}</td><td class="mono">${a}/${sec.people.length}</td><td class="mono">${f}</td>${nSinP ? `<td class="mono">${sec.people.length-a-f}</td>` : ''}</tr>`; }).join('');
@@ -6180,7 +6184,7 @@ function cuartelPernoctasDiaHtml(){
   const dentro = secciones.map(sec=>{ const a = sec.people.filter(p=>cPernVal(p.id,d)===true); return `<div style="margin:6px 0;"><b>Sección ${sec.code} (${a.length})</b><br>${listaNombresHtml(a)}</div>`; }).join('');
   const sinEl = secciones.map(sec=>{ const a = sec.people.filter(p=>cPernVal(p.id,d)===null); return a.length ? `<div style="margin:6px 0;"><b>Sección ${sec.code} (${a.length})</b><br>${listaNombresHtml(a)}</div>` : ''; }).join('');
   html += `<div class="cuartel-card">
-    <h4>Noche del ${DAY_NAMES_FULL[(d)%7]} ${fmt(diaPern(ACTIVE_WEEK,d))}</h4>
+    <h4>Noche del ${dnPF(ACTIVE_WEEK,d)} ${fmt(diaPern(ACTIVE_WEEK,d))}</h4>
     <div class="big">${agmTot}/${N} <span style="font-size:.9rem;">en la AGM</span></div>
     <div style="font-size:.85rem;">Fuera: <b>${nFueraP}</b>${nSinP ? ` · <span style="color:var(--danger);font-weight:700;">Sin elegir: ${nSinP}</span>` : ''}</div>
     <div class="table-scroll"><table class="roster" style="margin-top:8px;min-width:0;"><thead><tr><th class="name-cell">Sección</th><th>AGM</th><th>Fuera</th>${nSinP ? '<th>Sin elegir</th>' : ''}</tr></thead><tbody>${filas}</tbody></table></div>
@@ -6193,12 +6197,12 @@ function cuartelPernoctasDiaHtml(){
 function cuartelPernoctasSeccionHtml(){
   const { secciones, nDias } = CUARTEL.data;
   const dias = Array.from({length:nDias},(_,i)=>i);
-  const thead = '<thead><tr class="daynames"><th class="name-cell">Sección</th>'+dias.map(d=>`<th>${DAY_NAMES[(d)%7]}<span class="colhead-sub">${fmt(diaPern(ACTIVE_WEEK,d))} · AGM</span></th>`).join('')+'</tr></thead>';
+  const thead = '<thead><tr class="daynames"><th class="name-cell">Sección</th>'+dias.map(d=>`<th>${dnP(ACTIVE_WEEK,d)}<span class="colhead-sub">${fmt(diaPern(ACTIVE_WEEK,d))} · AGM</span></th>`).join('')+'</tr></thead>';
   const rows = secciones.map(sec=>`<tr><td class="name-cell">${sec.code} (${sec.people.length})</td>${dias.map(d=>{ const n=sec.people.filter(p=>cPernVal(p.id,d)).length; return `<td class="mono">${n}/${sec.people.length}</td>`; }).join('')}</tr>`).join('');
   const todos = secciones.flatMap(s=>s.people);
   const tot = `<tfoot><tr><td class="name-cell">TOTAL ${CURRENT.compania}ª CÍA (${todos.length})</td>${dias.map(d=>{ const n=todos.filter(p=>cPernVal(p.id,d)).length; return `<td class="mono">${n}/${todos.length}</td>`; }).join('')}</tr></tfoot>`;
   const sec = secciones.find(s=>s.code===CUARTEL.seccion) || secciones[0];
-  let det = '<thead><tr class="daynames"><th class="name-cell">'+sec.code+'</th>'+dias.map(d=>`<th>${DAY_NAMES[(d)%7]}<span class="colhead-sub">${fmt(diaPern(ACTIVE_WEEK,d))}</span></th>`).join('')+'<th>Contacto</th></tr></thead><tbody>';
+  let det = '<thead><tr class="daynames"><th class="name-cell">'+sec.code+'</th>'+dias.map(d=>`<th>${dnP(ACTIVE_WEEK,d)}<span class="colhead-sub">${fmt(diaPern(ACTIVE_WEEK,d))}</span></th>`).join('')+'<th>Contacto</th></tr></thead><tbody>';
   sec.people.forEach(p=>{ det += `<tr><td class="${nameCellClass(p)}">${nameCellHtml(p)}</td>${dias.map(d=>{ const v=cPernVal(p.id,d); return `<td><span class="pernocta-badge ${v===true?'agm':v===false?'fuera':'sin'}">${v===true?'AGM':v===false?'FUERA':'SIN ELEGIR'}</span>${cPernPermiso(p.id,d)}${cPernMotivo(p,d) ? `<div class="sub2" style="font-size:.62rem;">${escHtml(cPernMotivo(p,d))}</div>` : ''}</td>`; }).join('')}<td>${cPernFuera(p.id) ? cBotonContactar(p.id) : ''}</td></tr>`; });
   det += `</tbody><tfoot><tr><td class="name-cell">Total AGM</td>${dias.map(d=>{ const n=sec.people.filter(p=>cPernVal(p.id,d)).length; return `<td class="mono">${n}/${sec.people.length}</td>`; }).join('')}<td></td></tr></tfoot>`;
   return `<h3 class="section-title">Quién duerme en la AGM, por sección</h3>
@@ -6221,11 +6225,11 @@ function pintarBusquedaCuartel(){
     let cuerpo;
     if(esCom){
       const cols = CUARTEL.data.cols;
-      cuerpo = `<div class="table-scroll"><table class="roster" style="min-width:0;"><thead><tr><th class="name-cell"></th>${DAY_NAMES.map((dn,i)=>`<th>${dn}<span class="colhead-sub">${fmt(diaPern(ACTIVE_WEEK,i))}</span></th>`).join('')}</tr></thead><tbody>
+      cuerpo = `<div class="table-scroll"><table class="roster" style="min-width:0;"><thead><tr><th class="name-cell"></th>${DAY_NAMES.map((dn,i)=>`<th>${dn}<span class="colhead-sub">${fmt(diaCom(ACTIVE_WEEK,i))}</span></th>`).join('')}</tr></thead><tbody>
         ${['desayuno','comida','cena'].map(t=>`<tr><td class="name-cell">${tipoNombre(t)}</td>${DAY_NAMES.map((_,i)=>{ const col=cols.find(c=>c.type===t&&c.day===i); const v=cMarca(p.id,col); return `<td><span class="${v?'mark-yes':'mark-no'}">${v?'✓':'—'}</span></td>`; }).join('')}</tr>`).join('')}
       </tbody></table></div>`;
     } else {
-      cuerpo = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;">${Array.from({length:CUARTEL.data.nDias},(_,d)=>{ const v=cPernVal(p.id,d); return `<span class="pernocta-badge ${v===true?'agm':v===false?'fuera':'sin'}">${DAY_NAMES[(d)%7]} ${fmt(diaPern(ACTIVE_WEEK,d))}: ${pernEtiqueta(v)}${cPernPermiso(p.id,d)}${cPernMotivo(p,d) ? ' · '+escHtml(cPernMotivo(p,d)) : ''}</span>`; }).join('')}</div>
+      cuerpo = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;">${Array.from({length:CUARTEL.data.nDias},(_,d)=>{ const v=cPernVal(p.id,d); return `<span class="pernocta-badge ${v===true?'agm':v===false?'fuera':'sin'}">${dnP(ACTIVE_WEEK,d)} ${fmt(diaPern(ACTIVE_WEEK,d))}: ${pernEtiqueta(v)}${cPernPermiso(p.id,d)}${cPernMotivo(p,d) ? ' · '+escHtml(cPernMotivo(p,d)) : ''}</span>`; }).join('')}</div>
         ${cPernFuera(p.id) ? `<div style="margin:6px 0;">${cBotonContactar(p.id)}</div>` : ''}`;
     }
     return `<div class="cuartel-card"><h4>${nameCellHtml(p)} <span style="font-weight:400;color:var(--ink-soft);">· Sección ${sec.code}</span></h4>
@@ -6777,7 +6781,7 @@ async function renderAlumno(){
 
   const colsPuente = COLS();
   const diasDesbloqueados = Array.from({length:7},(_,d)=>d).filter(d=>diaComidaDesbloqueado(d) || colsPuente.some(c=>c.day===d && comidaLiberadaPorPuente(ACTIVE_WEEK, c)));
-  const diasDesbloqueadosTxt = diasDesbloqueados.map(d=>DAY_NAMES[(d)%7]+' '+fmt(diaPern(ACTIVE_WEEK,d))).join(', ');
+  const diasDesbloqueadosTxt = diasDesbloqueados.map(d=>DAY_NAMES[(d)%7]+' '+fmt(diaCom(ACTIVE_WEEK,d))).join(', ');
   pintarSelectorSemanas('comidas', 'alumno', 'onAlumnoWeekChange', horaCorte, true);
   document.getElementById('alumno-maniobras').innerHTML = maniobrasMiniHtml(ACTIVE_WEEK, false); // aviso pequeño, justo debajo del selector de semana
   { const pm = document.getElementById('alumno-pernocta-maniobras'); if(pm) pm.innerHTML = ''; }
@@ -6845,7 +6849,7 @@ async function renderAlumno(){
   // Resumen que se enseña antes de confirmar + barra de aviso si ha tocado la tabla y no ha confirmado
   RESUMEN_CONFIRM.comidas = Array.from({length:7},(_,d)=>{
     const marcadas = cols.filter((c,i)=>c.day===d && valDe(persona.id, i)).map(c=>c.type);
-    return `<div class="res-dia"><b>${DAY_NAMES[d%7]} ${fmt(diaPern(ACTIVE_WEEK,d))}</b> — ${marcadas.length ? marcadas.join(', ') : '<i>ninguna comida</i>'}</div>`;
+    return `<div class="res-dia"><b>${DAY_NAMES[d%7]} ${fmt(diaCom(ACTIVE_WEEK,d))}</b> — ${marcadas.length ? marcadas.join(', ') : '<i>ninguna comida</i>'}</div>`;
   }).join('');
   const haEditado = Object.keys(apuntesMap).some(k=>k.startsWith(persona.id+'|'));
   pintarBarraPendiente('comidas', open && haEditado && !confirmado);
@@ -6863,7 +6867,7 @@ async function renderAlumno(){
     </div>` + accionesComidasHtml(open);
   const filaPeople = verSoloYoComidas ? seccionPeople.filter(p=>p.id===persona.id) : seccionPeople;
   const colInfo = cols.map(c=>{ const hoy = isCurrentMealColumn(c), mani = comidaEnManiobras(ACTIVE_WEEK, c);
-    return { hoy, mani, fecha: ymd(diaPern(ACTIVE_WEEK, c.day)), libre: diaComidaDesbloqueado(c.day) || comidaLiberadaPorPuente(ACTIVE_WEEK, c), td: (hoy ? 'col-today' : '') + (mani ? ' col-mani' : '') }; });
+    return { hoy, mani, fecha: ymd(diaCom(ACTIVE_WEEK, c.day)), libre: diaComidaDesbloqueado(c.day) || comidaLiberadaPorPuente(ACTIVE_WEEK, c), td: (hoy ? 'col-today' : '') + (mani ? ' col-mani' : '') }; });
   let thead = '<thead><tr class="daynames"><th class="name-cell">Sección '+code+'</th>';
   cols.forEach((c,i)=>{ const mani = colInfo[i].mani; thead += `<th class="${colInfo[i].hoy?'col-today':''}${mani?' col-mani':''}">${c.label}<span class="colhead-sub">${c.sub}</span>${mani?'<span class="colhead-sub">⛺</span>':''}</th>`; });
   thead += '</tr></thead>';
@@ -6904,7 +6908,7 @@ async function renderAlumno(){
   const listaNombres = (arr, vacio) => arr.length ? arr.map(p=>escHtml(p.apellidos+', '+p.nombre)).join('<br>') : (vacio || 'Nadie de tu sección tiene esta comida.');
   const nombreTipoComida = t => t==='desayuno' ? 'Desayuno' : t==='comida' ? 'Comida' : 'Cena';
   const hoyYmd = ymd(new Date()), mananaYmd = ymd(new Date(Date.now()+86400000));
-  const datosProximas = proximas.map(col=>{ const f = diaPern(ACTIVE_WEEK,col.day), fy = ymd(f); return {
+  const datosProximas = proximas.map(col=>{ const f = diaCom(ACTIVE_WEEK,col.day), fy = ymd(f); return {
     titulo: `${nombreTipoComida(col.type)} ${fy===hoyYmd ? 'hoy' : fy===mananaYmd ? 'mañana' : DAY_NAMES[col.day]} ${fmt(f)}`,
     quienes: seccionPeople.filter(p=>getVal(p.id,col,apuntesMap)),
     noQuienes: seccionPeople.filter(p=>!getVal(p.id,col,apuntesMap))
@@ -6949,7 +6953,7 @@ function jefeListadoHtml(){
   const ico = { desayuno:'🌅', comida:'🍽️', cena:'🌙' };
   const yo = CURRENT && CURRENT.persona ? CURRENT.persona.id : null;
   const una = (c, esProx) => {
-    const f = diaPern(D.week, c.day), fs = ymd(f), k = c.type+'|'+c.day, gente = jefeApuntados(c);
+    const f = diaCom(D.week, c.day), fs = ymd(f), k = c.type+'|'+c.day, gente = jefeApuntados(c);
     const cuando = fs===hoyStr ? 'hoy' : fs===manStr ? 'mañana' : DAY_NAMES_FULL[c.day].toLowerCase();
     return `<details class="jf-comida ${esProx?'prox':''}" ${JEFE_AB[k]?'open':''} ontoggle="JEFE_AB['${k}']=this.open"><summary><span>${ico[c.type]||'🍽️'}</span><span><b>${NOMBRE_COMIDA[c.type]}</b> <small>${cuando} · ${fmt(f)}</small></span><span class="jf-cant">${gente.length}/${total}</span><span class="jf-flecha">›</span></summary>`
       + (gente.length ? `<div class="jf-nombres">${gente.map(p=>`<div class="${p.id===yo?'yo':''}">${escHtml(p.apellidos)}, ${escHtml(p.nombre)}${p.id===yo?' (tú)':''}</div>`).join('')}</div>` : '<div class="jf-vacio">Nadie de la sección tiene esta comida.</div>')
@@ -7058,7 +7062,7 @@ async function confSemanaEstado(forzar, pre){
       if(r && (r.duerme_agm===true || r.duerme_agm===false)) continue;
       if(!sinElegirActivo(wP)) continue;
       if(pernoctaBloqueada(per.id, d)) continue;
-      faltaNoches.push(DAY_NAMES[d%7]+' '+fmt(diaPern(wP, d)));
+      faltaNoches.push(dnP(wP,d)+' '+fmt(diaPern(wP, d)));
     }
   }finally{ ACTIVE_WEEK = prev; }
   _confSt = { base, kC, kP, wC, wP, hora, corteC:cutoffFor(wC, hora), corteP:cutoffFor(wP, hora),
@@ -7122,12 +7126,12 @@ async function confResumenHtml(st, pn){
   try{
     if(pn.c){
       ACTIVE_WEEK = st.wC; const cols = COLS(), map = await fetchApuntesMap([id], st.kC), nom = { desayuno:'desayuno', comida:'comida', cena:'cena' };
-      h += `<div class="modal-resumen"><b>🍽️ Comidas</b>${Array.from({length:7},(_,d)=>{ const m = cols.filter(c=>c.day===d && getVal(id,c,map)).map(c=>nom[c.type]); return `<div class="res-dia"><b>${DAY_NAMES[d%7]} ${fmt(diaPern(st.wC,d))}</b> — ${m.length ? m.join(', ') : '<i>ninguna</i>'}</div>`; }).join('')}</div>`;
+      h += `<div class="modal-resumen"><b>🍽️ Comidas</b>${Array.from({length:7},(_,d)=>{ const m = cols.filter(c=>c.day===d && getVal(id,c,map)).map(c=>nom[c.type]); return `<div class="res-dia"><b>${DAY_NAMES[d%7]} ${fmt(diaCom(st.wC,d))}</b> — ${m.length ? m.join(', ') : '<i>ninguna</i>'}</div>`; }).join('')}</div>`;
     }
     if(pn.p){
       ACTIVE_WEEK = st.wP; const pern = await fetchPernoctaOwn(id, st.kP);
       h += `<div class="modal-resumen" style="margin-top:8px;"><b>🛏️ Pernoctas</b>${Array.from({length:pernoctaDiasCount()},(_,d)=>{ const r = pern[d], v = nocheObligatoriaManiobra(id, st.wP, d) ? true : r ? r.duerme_agm : (pernoctaBloqueada(id, d) ? true : null);
-        return `<div class="res-dia"><b>${DAY_NAMES[d%7]} ${fmt(diaPern(st.wP,d))}</b> — ${v===true ? '🏠 en la AGM' : v===false ? '🚶 fuera'+(r && r.ciudad ? ' ('+escHtml(r.ciudad)+')' : '') : '❔ sin elegir'}</div>`; }).join('')}</div>`;
+        return `<div class="res-dia"><b>${dnP(st.wP,d)} ${fmt(diaPern(st.wP,d))}</b> — ${v===true ? '🏠 en la AGM' : v===false ? '🚶 fuera'+(r && r.ciudad ? ' ('+escHtml(r.ciudad)+')' : '') : '❔ sin elegir'}</div>`; }).join('')}</div>`;
     }
   }finally{ ACTIVE_WEEK = prev; }
   return h;
@@ -7199,7 +7203,7 @@ function pintarJefeClase(){
   const el = document.getElementById('alumno-jefe-contenido'); if(!el || !JEFE_DATOS) return;
   const D = JEFE_DATOS, cols = jefeComidas(), total = D.people.length;
   if(JEFE.comida !== 'todas' && !cols.some(c=>c.type+'|'+c.day===JEFE.comida)) JEFE.comida = 'todas';
-  const opciones = cols.map(c=>`<option value="${c.type}|${c.day}" ${JEFE.comida===c.type+'|'+c.day?'selected':''}>${NOMBRE_COMIDA[c.type]} ${DAY_NAMES[c.day%7]} ${fmt(diaPern(D.week,c.day))} — ${jefeApuntados(c).length}/${total}</option>`).join('');
+  const opciones = cols.map(c=>`<option value="${c.type}|${c.day}" ${JEFE.comida===c.type+'|'+c.day?'selected':''}>${NOMBRE_COMIDA[c.type]} ${DAY_NAMES[c.day%7]} ${fmt(diaCom(D.week,c.day))} — ${jefeApuntados(c).length}/${total}</option>`).join('');
   const html = jefeListadoHtml() + `<div class="jf-pdf-tit">Descargar en PDF</div><div class="semanas-toggle" style="max-width:520px;margin-bottom:10px;">
       <button type="button" class="${JEFE.ver==='todas'?'active':''}" onclick="jefeVer('todas')">Ver todas las comidas</button>
       <button type="button" class="${JEFE.ver==='voluntarias'?'active':''}" onclick="jefeVer('voluntarias')">Ver las voluntarias</button>
@@ -7313,7 +7317,7 @@ function jefeClaseDoc(){
   if(JEFE.comida !== 'todas') cols = cols.filter(c=>c.type+'|'+c.day===JEFE.comida);
   if(!cols.length) return null;
   const total = D.people.length;
-  const etiqueta = c => `${NOMBRE_COMIDA[c.type]} · ${DAY_NAMES_FULL[c.day%7]} ${fmt(diaPern(D.week,c.day))}`;
+  const etiqueta = c => `${NOMBRE_COMIDA[c.type]} · ${DAY_NAMES_FULL[c.day%7]} ${fmt(diaCom(D.week,c.day))}`;
   const bl = [];
   if(cols.length > 1){
     bl.push({ t:'h', n:2, texto:'Resumen' });
@@ -7622,7 +7626,8 @@ const histIc = v => (v===null || v===undefined) ? '—' : (v ? '✓' : '✗');
 const histNom = v => (v===null || v===undefined) ? 'sin apuntar' : (v ? 'Sí' : 'No');
 const histCol = v => (v===null || v===undefined) ? 'var(--ink-soft)' : (v ? '#2e7d32' : '#8a2a2a');
 const histFecha = iso => new Date(iso).toLocaleString('es-ES', { day:'2-digit', month:'2-digit', year:'2-digit', hour:'2-digit', minute:'2-digit' });
-const histDiaFecha = (sem, dia) => fmt(diaPern({ days:[new Date(sem+'T00:00:00')] }, +dia));
+const histDiaFecha = (sem, dia) => fmt(diaCom({ days:[new Date(sem+'T00:00:00')] }, +dia));
+const histNocheTxt = (sem, dia) => { const w = { key:sem, days:[new Date(sem+'T00:00:00')] }; return `${dnP(w, +dia)} ${fmt(diaPern(w, +dia))}`; }; // pernoctas (también en bloques que empiezan antes del viernes)
 // Plazo de cierre de las comidas de una compañía (el corte especial de la semana manda sobre el normal): se pide una vez por compañía
 const HIST_CORTES = {};
 async function histCargarCortes(compania){
@@ -7785,9 +7790,9 @@ async function cargarRegPernoctas(id, box, compania){
     const semHtml = (sem, abierta) => {
       const filasEst = est.filter(r=>r.semana_inicio===sem), cf = conf.find(r=>r.semana_inicio===sem), mov = logF.filter(r=>r.semana_inicio===sem).slice().reverse();
       const corte = histCorteDe(info, sem, 'pernoctas');
-      const tabEst = filasEst.length ? `<div class="table-scroll"><table class="roster hist-tabla"><thead><tr><th>Noche</th><th>Guardado ahora</th><th>Última modificación</th></tr></thead><tbody>${filasEst.map(r=>`<tr><td>${DAY_NAMES[r.dia%7]} ${histDiaFecha(sem, r.dia)}</td><td style="color:${pernCol(r.duerme_agm)};"><b>${pernTxt(r.duerme_agm)}</b></td><td class="mono">${r.updated_at ? escHtml(histFecha(r.updated_at)) : '—'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="small-note" style="margin:4px 0;">No hay nada guardado esa semana (cuenta como en la AGM).</p>';
+      const tabEst = filasEst.length ? `<div class="table-scroll"><table class="roster hist-tabla"><thead><tr><th>Noche</th><th>Guardado ahora</th><th>Última modificación</th></tr></thead><tbody>${filasEst.map(r=>`<tr><td>${histNocheTxt(sem, r.dia)}</td><td style="color:${pernCol(r.duerme_agm)};"><b>${pernTxt(r.duerme_agm)}</b></td><td class="mono">${r.updated_at ? escHtml(histFecha(r.updated_at)) : '—'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="small-note" style="margin:4px 0;">No hay nada guardado esa semana (cuenta como en la AGM).</p>';
       const confTxt = cf && cf.confirmado ? `✅ Pernoctas confirmadas${cf.confirmado_en ? ' el '+histFecha(cf.confirmado_en) : ''}` : '⛔ Pernoctas sin confirmar';
-      const que = r => r.tipo==='pernocta' ? `${DAY_NAMES[r.dia%7]} ${histDiaFecha(sem, r.dia)}` : r.tipo==='contacto' ? `${DAY_NAMES[r.dia%7]} ${histDiaFecha(sem, r.dia)} · datos de contacto` : 'Confirmación';
+      const que = r => r.tipo==='pernocta' ? histNocheTxt(sem, r.dia) : r.tipo==='contacto' ? `${histNocheTxt(sem, r.dia)} · datos de contacto` : 'Confirmación';
       const cambio = r => r.tipo==='pernocta' ? `${pernTxt(r.valor_anterior)} → <b style="color:${pernCol(r.valor_nuevo)};">${r.valor_nuevo===null ? 'borrada' : pernTxt(r.valor_nuevo)}</b>`
         : r.tipo==='contacto' ? 'cambió la dirección, el teléfono o la ciudad' : (r.valor_nuevo ? '✅ Confirmó sus pernoctas' : '↩ Quitó la confirmación');
       const tabMov = mov.length ? `<div class="table-scroll"><table class="roster hist-tabla"><thead><tr><th>Fecha y hora</th><th>Qué</th><th>Cambio</th><th>Quién</th><th>Marca</th></tr></thead><tbody>${mov.map(r=>`<tr><td class="mono">${escHtml(histFecha(r.created_at))}</td><td style="text-align:left;">${que(r)}</td><td style="text-align:left;">${cambio(r)}</td><td style="text-align:left;">${escHtml(actorTxt(r.actor))}</td><td style="text-align:left;">${new Date(r.created_at) > corte ? '<span class="hist-tag cierre">tras el cierre</span>' : ''}</td></tr>`).join('')}</tbody></table></div>` : (errLog ? '' : '<p class="small-note" style="margin:4px 0;">Sin cambios apuntados esa semana' + (conFecha ? ' en esas fechas' : '') + '.</p>');
@@ -9035,7 +9040,7 @@ async function _renderAdminImpl(){
           <span class="sub2">Elige qué día(s) de esta semana se puede desmarcar desayuno/comida aunque sean obligatorios — para puentes y días sueltos, sin abrir toda la semana entera</span>
         </div>
         <div class="dia-chips">
-          ${Array.from({length:7},(_,d)=>d).map(d=>diaChipHtml({ etiqueta:DAY_NAMES[(d)%7], fecha:fmt(diaPern(ACTIVE_WEEK,d)), marcado:diaComidaDesbloqueado(d), onchange:`toggleComidaDesbloqueo(${d}, this.checked)` })).join('')}
+          ${Array.from({length:7},(_,d)=>d).map(d=>diaChipHtml({ etiqueta:DAY_NAMES[(d)%7], fecha:fmt(diaCom(ACTIVE_WEEK,d)), marcado:diaComidaDesbloqueado(d), onchange:`toggleComidaDesbloqueo(${d}, this.checked)` })).join('')}
         </div>
       </div>`;
   const filaOculta = `<div class="panel-row">
@@ -11718,13 +11723,14 @@ function aplicarPuentes(compania){
   filas.filter(p=>!(p.excluir_companias||[]).includes(compania)).forEach(p=>{
     PERNOCTA_DIAS_POR_SEMANA[p.semana_inicio] = p.num_noches;
     (p.comidas_libres||[]).forEach(k=>PUENTES_COMIDAS_LIBRES.add(k));
-    PERNOCTA_SEMANAS_ESPECIALES[p.semana_inicio] = { nombre: p.nombre, forzarAgm: p.forzar_agm || [], ini: p.dia_inicio || 0 }; // ini: primera noche libre del puente (0 = el viernes; más = el puente empieza ese día de la semana)
+    PERNOCTA_SEMANAS_ESPECIALES[p.semana_inicio] = { nombre: p.nombre, forzarAgm: p.forzar_agm || [], ini: p.dia_inicio || 0, pre: p.dias_antes || 0 }; // pre: el bloque empieza esos días ANTES de su viernes (parche 136). ini: primera noche libre del puente (0 = el viernes; más = el puente empieza ese día de la semana)
     for(let off=7; off<p.num_noches; off+=7) PERNOCTA_SEMANAS_INCLUIDAS[ymd(fechaMasDias(p.semana_inicio, off))] = p.semana_inicio; // semanas que quedan dentro de un puente largo
   });
 }
 async function fetchPuentesYManiobras(compania){
   const pcfg = fetchPersonalCfg(); // externados totales y «2 viernes»: se pide a la vez que lo demás
-  let { data, error } = await sb.from('pernocta_puentes').select('semana_inicio,nombre,num_noches,forzar_agm,excluir_companias,comidas_libres,dia_inicio,servicios_companias');
+  let { data, error } = await sb.from('pernocta_puentes').select('semana_inicio,nombre,num_noches,forzar_agm,excluir_companias,comidas_libres,dia_inicio,servicios_companias,dias_antes');
+  if(error) ({ data, error } = await sb.from('pernocta_puentes').select('semana_inicio,nombre,num_noches,forzar_agm,excluir_companias,comidas_libres,dia_inicio,servicios_companias')); // sin el parche 136 todavía
   if(error) ({ data, error } = await sb.from('pernocta_puentes').select('semana_inicio,nombre,num_noches,forzar_agm,excluir_companias,comidas_libres,dia_inicio')); // sin el parche 122 todavía
   if(error) ({ data, error } = await sb.from('pernocta_puentes').select('semana_inicio,nombre,num_noches,forzar_agm,excluir_companias,comidas_libres')); // sin el parche 117 todavía
   if(error) ({ data, error } = await sb.from('pernocta_puentes').select('semana_inicio,nombre,num_noches,forzar_agm,excluir_companias')); // sin el parche 58 todavía
@@ -11888,7 +11894,7 @@ function comidasObligatoriasDePuente(ini, fin){
 }
 // ¿Esa comida ha dejado de ser obligatoria por un puente? (se comporta como el "desbloqueo" de comidas: el alumno puede desmarcarla)
 function comidaLiberadaPorPuente(week, col){
-  return PUENTES_COMIDAS_LIBRES.size > 0 && PUENTES_COMIDAS_LIBRES.has(ymd(diaPern(week, col.day))+'|'+col.type);
+  return PUENTES_COMIDAS_LIBRES.size > 0 && PUENTES_COMIDAS_LIBRES.has(ymd(diaCom(week, col.day))+'|'+col.type);
 }
 function puenteComidasHtml(){
   const p = PUENTE_EDIT, r = RANGOS.puente;
@@ -12555,18 +12561,18 @@ async function renderAlumnoPernoctas(){
       // Las noches de maniobras quedan bloqueadas aunque la compañía tenga el desbloqueo del viernes o la persona tuviera algo guardado de antes
       const locked = nocheObligatoriaManiobra(p.id, ACTIVE_WEEK, d) || (pernoctaBloqueada(p.id, d) && !tieneExcepcion);
       if(!nocheObligatoriaManiobra(p.id, ACTIVE_WEEK, d) && permSet.has(p.id+'|'+d)){
-        days += `<div class="pernocta-day"><span class="daylabel">${DAY_NAMES[(d)%7]} <small class="dl-fecha">${diaPern(ACTIVE_WEEK,d).getDate()}/${diaPern(ACTIVE_WEEK,d).getMonth()+1}</small></span><span class="pernocta-badge fuera" title="Permiso extraordinario">X 🧳</span></div>`;
+        days += `<div class="pernocta-day"><span class="daylabel">${dnP(ACTIVE_WEEK,d)} <small class="dl-fecha">${diaPern(ACTIVE_WEEK,d).getDate()}/${diaPern(ACTIVE_WEEK,d).getMonth()+1}</small></span><span class="pernocta-badge fuera" title="Permiso extraordinario">X 🧳</span></div>`;
       } else if(locked){
-        days += `<div class="pernocta-day"><span class="daylabel">${DAY_NAMES[(d)%7]} <small class="dl-fecha">${diaPern(ACTIVE_WEEK,d).getDate()}/${diaPern(ACTIVE_WEEK,d).getMonth()+1}</small>${nocheEnManiobras(ACTIVE_WEEK,d)?' ⛺':''}</span><span class="pernocta-badge agm">AGM</span></div>`;
+        days += `<div class="pernocta-day"><span class="daylabel">${dnP(ACTIVE_WEEK,d)} <small class="dl-fecha">${diaPern(ACTIVE_WEEK,d).getDate()}/${diaPern(ACTIVE_WEEK,d).getMonth()+1}</small>${nocheEnManiobras(ACTIVE_WEEK,d)?' ⛺':''}</span><span class="pernocta-badge agm">AGM</span></div>`;
       } else if(isMe && open){
-        days += `<div class="pernocta-day"><span class="daylabel">${DAY_NAMES[(d)%7]} <small class="dl-fecha">${diaPern(ACTIVE_WEEK,d).getDate()}/${diaPern(ACTIVE_WEEK,d).getMonth()+1}</small>${nocheEnManiobras(ACTIVE_WEEK,d)?' ⛺':''}</span>
+        days += `<div class="pernocta-day"><span class="daylabel">${dnP(ACTIVE_WEEK,d)} <small class="dl-fecha">${diaPern(ACTIVE_WEEK,d).getDate()}/${diaPern(ACTIVE_WEEK,d).getMonth()+1}</small>${nocheEnManiobras(ACTIVE_WEEK,d)?' ⛺':''}</span>
           <select class="pernocta-select${val===null?' sin':''}" onchange="onPernoctaSelect(${d}, this.value)">
             ${val===null ? '<option value="" selected disabled>— Elige —</option>' : ''}
             <option value="agm" ${val===true?'selected':''}>AGM</option>
             <option value="fuera" ${val===false?'selected':''}>Fuera (X)</option>
           </select></div>`;
       } else {
-        days += `<div class="pernocta-day"><span class="daylabel">${DAY_NAMES[(d)%7]} <small class="dl-fecha">${diaPern(ACTIVE_WEEK,d).getDate()}/${diaPern(ACTIVE_WEEK,d).getMonth()+1}</small>${nocheEnManiobras(ACTIVE_WEEK,d)?' ⛺':''}</span><span class="pernocta-badge ${val===true?'agm':val===false?'fuera casa':'sin'}"${val===false?' title="Duerme fuera"':''}>${val===true?'AGM':val===false?'🏠':'Sin elegir'}</span></div>`;
+        days += `<div class="pernocta-day"><span class="daylabel">${dnP(ACTIVE_WEEK,d)} <small class="dl-fecha">${diaPern(ACTIVE_WEEK,d).getDate()}/${diaPern(ACTIVE_WEEK,d).getMonth()+1}</small>${nocheEnManiobras(ACTIVE_WEEK,d)?' ⛺':''}</span><span class="pernocta-badge ${val===true?'agm':val===false?'fuera casa':'sin'}"${val===false?' title="Duerme fuera"':''}>${val===true?'AGM':val===false?'🏠':'Sin elegir'}</span></div>`;
       }
     }
     if(isMe && open){
@@ -12608,12 +12614,12 @@ async function renderAlumnoPernoctas(){
   document.getElementById('alumno-pernocta-summary').innerHTML = (verSoloYoPernocta && PREFS.totalesSiempre!=='si') ? '' : Array.from({length:pernoctaDiasCount()},(_,i)=>i).map(d=>{
     const n = seccionPeople.filter(p=>valFor(p.id,d)===true).length;
     const fuera = seccionPeople.filter(p=>valFor(p.id,d)===false).length, sinE = seccionPeople.filter(p=>valFor(p.id,d)===null).length;
-    return `<div class="stat-card" style="cursor:pointer;" onclick="verUno('pernq-','pernq-${d}')"><div class="num">${n}/${seccionPeople.length}</div><div class="lbl">AGM ${DAY_NAMES[(d)%7]} ${fmt(diaPern(ACTIVE_WEEK,d))} · ${fuera} fuera${sinE ? ' · '+sinE+' sin elegir' : ''}<br><span style="text-decoration:underline;">toca para ver quién</span></div></div>`;
+    return `<div class="stat-card" style="cursor:pointer;" onclick="verUno('pernq-','pernq-${d}')"><div class="num">${n}/${seccionPeople.length}</div><div class="lbl">AGM ${dnP(ACTIVE_WEEK,d)} ${fmt(diaPern(ACTIVE_WEEK,d))} · ${fuera} fuera${sinE ? ' · '+sinE+' sin elegir' : ''}<br><span style="text-decoration:underline;">toca para ver quién</span></div></div>`;
   }).join('') + (verSoloYoPernocta && PREFS.totalesSiempre!=='si' ? '' : Array.from({length:pernoctaDiasCount()},(_,i)=>i).map(d=>{
     // solo nombres (la dirección y el teléfono no los ve nadie de la sección)
     const dentro = seccionPeople.filter(p=>valFor(p.id,d)===true), fuera = seccionPeople.filter(p=>valFor(p.id,d)===false), sinE = seccionPeople.filter(p=>valFor(p.id,d)===null);
     const lista = (a, vacio) => a.length ? a.map(p=>escHtml(p.apellidos+', '+p.nombre)).join('<br>') : vacio;
-    return `<div id="pernq-${d}" class="servicio-card hidden" style="grid-column:1/-1;"><div class="titulo">Noche del ${DAY_NAMES_FULL[d%7]} ${fmt(diaPern(ACTIVE_WEEK,d))} — tu sección</div><div class="meta"><b>🏠 Duermen FUERA (${fuera.length})</b><br>${lista(fuera, 'Nadie duerme fuera.')}</div><div class="meta" style="margin-top:8px;"><b>🛏️ Duermen en la AGM (${dentro.length})</b><br>${lista(dentro, 'Nadie.')}</div>${sinE.length ? `<div class="meta" style="margin-top:8px;"><b>❔ Sin elegir (${sinE.length})</b><br>${lista(sinE, '')}</div>` : ''}</div>`;
+    return `<div id="pernq-${d}" class="servicio-card hidden" style="grid-column:1/-1;"><div class="titulo">Noche del ${dnPF(ACTIVE_WEEK,d)} ${fmt(diaPern(ACTIVE_WEEK,d))} — tu sección</div><div class="meta"><b>🏠 Duermen FUERA (${fuera.length})</b><br>${lista(fuera, 'Nadie duerme fuera.')}</div><div class="meta" style="margin-top:8px;"><b>🛏️ Duermen en la AGM (${dentro.length})</b><br>${lista(dentro, 'Nadie.')}</div>${sinE.length ? `<div class="meta" style="margin-top:8px;"><b>❔ Sin elegir (${sinE.length})</b><br>${lista(sinE, '')}</div>` : ''}</div>`;
   }).join(''));
 
   document.getElementById('alumno-pernocta-own').innerHTML = '';
@@ -12640,7 +12646,7 @@ async function renderAlumnoPernoctas(){
   const ciudadFuera = filasFueraR.map(r=>r.ciudad).find(Boolean);
   PERN_ESTADO = { hayFuera, ciudad: ciudadFuera || '', sinElegir: sinElegirN };
   RESUMEN_CONFIRM.pernoctas = Array.from({length:nNoches},(_,d)=>
-    `<div class="res-dia"><b>${DAY_NAMES[d%7]} ${fmt(diaPern(ACTIVE_WEEK,d))}</b> — ${valFor(persona.id,d)===true ? '🏠 duermes en la AGM' : (permSet.has(persona.id+'|'+d) ? '🧳 fuera por tu permiso extraordinario' : valFor(persona.id,d)===false ? '🚶 duermes FUERA' : '❔ sin elegir')}</div>`
+    `<div class="res-dia"><b>${dnP(ACTIVE_WEEK,d)} ${fmt(diaPern(ACTIVE_WEEK,d))}</b> — ${valFor(persona.id,d)===true ? '🏠 duermes en la AGM' : (permSet.has(persona.id+'|'+d) ? '🧳 fuera por tu permiso extraordinario' : valFor(persona.id,d)===false ? '🚶 duermes FUERA' : '❔ sin elegir')}</div>`
   ).join('') + (hayFuera ? `<div class="res-dia">📍 ${contactoFuera ? escHtml(contactoFuera) : '<i>sin dirección</i>'}${CIUDAD_OK ? ' · 🏙️ '+(ciudadFuera ? escHtml(ciudadFuera) : '<i>sin ciudad</i>') : ''} · 📞 ${telFuera ? escHtml(telFuera) : '<i>sin teléfono</i>'}</div>` : '');
   pintarBarraPendiente('pernoctas', open && (Object.keys(ownMap).length>0 || sinElegirN>0) && !confirmado);
 }
@@ -12855,7 +12861,7 @@ function forzarAgmFilaHtml(){
   const n = pernoctaDiasCount(), esp = PERNOCTA_SEMANAS_ESPECIALES[ACTIVE_WEEK.key];
   const delPuente = d => !!(esp && (esp.forzarAgm||[]).includes(d));
   const chips = Array.from({length:n},(_,d)=>d).map(d=>diaChipHtml({
-    etiqueta: DAY_NAMES[d%7], fecha: fmt(diaPern(ACTIVE_WEEK,d)),
+    etiqueta: dnP(ACTIVE_WEEK,d), fecha: fmt(diaPern(ACTIVE_WEEK,d)),
     marcado: delPuente(d) || diaForzadoAgm(d), bloqueado: delPuente(d),
     titulo: delPuente(d) ? `Obligatorio por el puente «${esp.nombre}»: lo cambia el superadmin en el Creador de puentes` : '',
     onchange: delPuente(d) ? '' : `togglePernoctaForzarAgm(${d}, this.checked)`
@@ -12903,7 +12909,7 @@ async function guardarDiaForzado(c, key, dia, forzado){
 }
 async function togglePernoctaForzarAgm(dia, checked){
   const c = CURRENT.compania, key = ACTIVE_WEEK.key;
-  const etiqueta = `${DAY_NAMES[dia%7]} ${fmt(diaPern(ACTIVE_WEEK,dia))}`;
+  const etiqueta = `${dnP(ACTIVE_WEEK,dia)} ${fmt(diaPern(ACTIVE_WEEK,dia))}`;
   if(checked && !await confirmarApp(`¿Forzar la AGM el ${etiqueta}?\n\nToda la ${c}ª (salvo externados) pasa a dormir en la AGM esa noche, también quien tuviera marcado "fuera".`, { si:'Forzar AGM' })){ await renderAdminPernoctas(); return; }
   const error = await guardarDiaForzado(c, key, dia, checked);
   if(error){ showToast('No se pudo guardar: '+error.message); await renderAdminPernoctas(); return; }
@@ -12925,7 +12931,7 @@ async function forzarMismaQueSemanaAnterior(){
   const actual = diasForzadosCompania(ACTIVE_WEEK);
   const nuevos = [...objetivo].filter(d=>!actual.has(d)), sobran = [...actual].filter(d=>!objetivo.has(d));
   if(!nuevos.length && !sobran.length){ showToast(objetivo.size ? 'Esta semana ya tiene la misma elección que la anterior.' : 'La semana anterior no tenía días obligatorios (y esta tampoco).'); return; }
-  const lista = x => x.length ? x.map(d=>DAY_NAMES[d%7]+' '+fmt(diaPern(ACTIVE_WEEK,d))).join(', ') : 'ninguno';
+  const lista = x => x.length ? x.map(d=>dnP(ACTIVE_WEEK,d)+' '+fmt(diaPern(ACTIVE_WEEK,d))).join(', ') : 'ninguno';
   if(!await confirmarApp(`Semana del ${fmt(prev.days[0])}: días obligatorios = ${[...diasForzadosCompania(prev)].map(d=>DAY_NAMES[d%7]).join(', ') || 'ninguno'}.\n\nEsta semana quedaría así:\n• Se añaden: ${lista(nuevos)}${nuevos.length ? ' (toda la '+c+'ª pasa a dormir en la AGM esas noches)' : ''}\n• Se quitan: ${lista(sobran)}\n\n¿Seguro?`)) return;
   for(const d of sobran){ const e = await guardarDiaForzado(c, key, d, false); if(e){ showToast('No se pudo guardar: '+e.message); return; } }
   for(const d of nuevos){ const e = await guardarDiaForzado(c, key, d, true); if(e){ showToast('No se pudo guardar: '+e.message); return; } }
@@ -12952,7 +12958,7 @@ function pernoctaDetailTable(sec, pernMap, confirmMap){ // con el lápiz en modo
   function telFor(id,dia){ const k=id+'|'+dia; return pernMap.hasOwnProperty(k)?(pernMap[k].telefono||''):''; }
   function ciuFor(id,dia){ const k=id+'|'+dia; return pernMap.hasOwnProperty(k)?(pernMap[k].ciudad||''):''; }
   let thead = '<thead><tr class="daynames">' + secCabHtml(sec.code, true, 'togglePernoctaSectionDetail');
-  for(let d=0; d<pernoctaDiasCount(); d++) thead += `<th>${DAY_NAMES[(d)%7]}<span class="colhead-sub">${fmt(diaPern(ACTIVE_WEEK,d))}</span></th>`;
+  for(let d=0; d<pernoctaDiasCount(); d++) thead += `<th>${dnP(ACTIVE_WEEK,d)}<span class="colhead-sub">${fmt(diaPern(ACTIVE_WEEK,d))}</span></th>`;
   thead += '<th>Confirmado</th></tr></thead>';
   let tbody = '<tbody>';
   sec.people.forEach(p=>{
@@ -12999,7 +13005,7 @@ function pernoctaViewOnlyTable(sec, pernMap, confirmMap){
   function telFor(id,dia){ const k=id+'|'+dia; return pernMap.hasOwnProperty(k)?(pernMap[k].telefono||''):''; }
   const n = pernoctaDiasCount();
   let thead = '<thead><tr class="daynames">' + secCabHtml(sec.code, false, 'togglePernoctaSectionDetail');
-  for(let d=0; d<n; d++) thead += `<th>${DAY_NAMES[(d)%7]}<span class="colhead-sub">${fmt(diaPern(ACTIVE_WEEK,d))}</span></th>`;
+  for(let d=0; d<n; d++) thead += `<th>${dnP(ACTIVE_WEEK,d)}<span class="colhead-sub">${fmt(diaPern(ACTIVE_WEEK,d))}</span></th>`;
   thead += '<th>Confirmado</th></tr></thead>';
   let tbody = '<tbody>';
   sec.people.forEach(p=>{
@@ -13046,7 +13052,7 @@ function pernoctaCompanyBlockHtml(c, secciones, pernMap, confirmMap){
     rows += '</tr>';
   });
   let thead = '<thead><tr class="daynames"><th class="name-cell">Sección<span class="colhead-sub">✅ confirmados esta semana</span></th>';
-  for(let d=0; d<pernoctaDiasCount(); d++) thead += `<th>${DAY_NAMES[(d)%7]}<span class="colhead-sub">${fmt(diaPern(ACTIVE_WEEK,d))}</span></th>`;
+  for(let d=0; d<pernoctaDiasCount(); d++) thead += `<th>${dnP(ACTIVE_WEEK,d)}<span class="colhead-sub">${fmt(diaPern(ACTIVE_WEEK,d))}</span></th>`;
   thead += '</tr></thead>';
   let tfootTotal = `<tfoot><tr><td class="name-cell"><span class="sec-nom">TOTAL ${c}ª CÍA <span style="color:var(--ink-soft);font-weight:400;">(${allPeopleBlock.length})</span></span>${celdaConfirmados(allPeopleBlock, confirmMap)}</td>`;
   for(let d=0; d<pernoctaDiasCount(); d++){ const n = allPeopleBlock.filter(p=>valFor(p.id,d)).length; tfootTotal += `<td class="mono ${countCellClass(n, allPeopleBlock.length)}">${n}/${allPeopleBlock.length}</td>`; }
@@ -13110,7 +13116,7 @@ async function comprobarExcelPernoctas(input){
     const valFor = (id,dia)=>pernValor(id, dia, pernMap);
     const nDias = pernoctaDiasCount();
     const norm = t => String(t==null?'':t).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim().toLowerCase();
-    const cabeceraApp = Array.from({length:nDias},(_,d)=>norm(DAY_NAMES[(d)%7]+' '+fmt(diaPern(ACTIVE_WEEK,d))));
+    const cabeceraApp = Array.from({length:nDias},(_,d)=>norm(dnP(ACTIVE_WEEK,d)+' '+fmt(diaPern(ACTIVE_WEEK,d))));
     const difs = [], totDifs = [], avisos = [];
     let personas = 0, casillas = 0;
     let exportadoTxt = '';
@@ -13145,14 +13151,14 @@ async function comprobarExcelPernoctas(input){
           const enExcel = celda==='agm' ? 'AGM' : (celda==='x' || celda==='fuera') ? 'FUERA' : celda==='sin elegir' ? 'SIN ELEGIR' : (celda ? `"${rows[r][d+1]}"` : '(vacío)');
           const enApp = valFor(p.id,d)===true ? 'AGM' : valFor(p.id,d)===false ? 'FUERA' : 'SIN ELEGIR';
           casillas++;
-          if(enExcel!==enApp) difs.push({ sec:sec.code, nombre:p.apellidos+', '+p.nombre, dia:DAY_NAMES[(d)%7]+' '+fmt(diaPern(ACTIVE_WEEK,d)), enExcel, enApp });
+          if(enExcel!==enApp) difs.push({ sec:sec.code, nombre:p.apellidos+', '+p.nombre, dia:dnP(ACTIVE_WEEK,d)+' '+fmt(diaPern(ACTIVE_WEEK,d)), enExcel, enApp });
         }
       }
       sec.people.forEach(p=>{ if(!vistos.has(p.id)) avisos.push(`Sección ${sec.code}: ${escHtml(p.apellidos)}, ${escHtml(p.nombre)} está en la app pero no en el Excel.`); });
       if(filaTotal){
         for(let d=0; d<nDias; d++){
           const t = String(filaTotal[d+1]).split('/')[0].trim();
-          if(t!=='' && parseInt(t,10)!==cuentaAgm[d]) totDifs.push(`Sección ${sec.code} · ${DAY_NAMES[(d)%7]} ${fmt(diaPern(ACTIVE_WEEK,d))}: el total dice ${t} en la AGM pero en la columna hay ${cuentaAgm[d]} "AGM".`);
+          if(t!=='' && parseInt(t,10)!==cuentaAgm[d]) totDifs.push(`Sección ${sec.code} · ${dnP(ACTIVE_WEEK,d)} ${fmt(diaPern(ACTIVE_WEEK,d))}: el total dice ${t} en la AGM pero en la columna hay ${cuentaAgm[d]} "AGM".`);
         }
       }
     });
@@ -13219,7 +13225,7 @@ async function exportPernoctaExcel(){
     }
     return Array.from({length:pernoctaDiasCount()},(_,i)=>i).some(d=>valFor(id,d)===false) ? '(sin apuntar)' : '';
   }
-  const dayHeaders = Array.from({length:pernoctaDiasCount()},(_,i)=>i).map(d=>`${DAY_NAMES[(d)%7]}\n${fmt(diaPern(ACTIVE_WEEK,d))}`);
+  const dayHeaders = Array.from({length:pernoctaDiasCount()},(_,i)=>i).map(d=>`${dnP(ACTIVE_WEEK,d)}\n${fmt(diaPern(ACTIVE_WEEK,d))}`);
   const wb = XLSX.utils.book_new();
 
   // Hoja de totales por sección
@@ -13284,7 +13290,7 @@ async function exportPernoctaExcel(){
   });
 
   const sello = String(exportadoEn.getDate()).padStart(2,'0')+'-'+String(exportadoEn.getMonth()+1).padStart(2,'0')+'_'+String(exportadoEn.getHours()).padStart(2,'0')+'h'+String(exportadoEn.getMinutes()).padStart(2,'0');
-  const filename = `PortalAGM_Pernoctas_${PERNOCTA_SEMANAS_ESPECIALES[ACTIVE_WEEK.key]?'SemanaEspecial_':''}${c}Cia_${fmt(ACTIVE_WEEK.days[0]).replace('/','-')}_a_${fmt(diaPern(ACTIVE_WEEK,pernoctaDiasCount()-1)).replace('/','-')}_exportado_${sello}.xlsx`;
+  const filename = `PortalAGM_Pernoctas_${PERNOCTA_SEMANAS_ESPECIALES[ACTIVE_WEEK.key]?'SemanaEspecial_':''}${c}Cia_${fmt(diaPern(ACTIVE_WEEK,0)).replace('/','-')}_a_${fmt(diaPern(ACTIVE_WEEK,pernoctaDiasCount()-1)).replace('/','-')}_exportado_${sello}.xlsx`;
   xlsxGuardar(wb, filename);
 }
 async function _renderAdminPernoctasImpl(){
@@ -13369,7 +13375,7 @@ async function _renderAdminPernoctasImpl(){
   ]);
 
   document.getElementById('admin-pernocta-summary').innerHTML = PREFS.totales==='tabla' ? '' : Array.from({length:pernoctaDiasCount()},(_,d)=>
-    `<div class="stat-card"><div class="num">${nAGM(d)}/${allPeople.length}</div><div class="lbl">AGM ${DAY_NAMES[(d)%7]} ${fmt(diaPern(ACTIVE_WEEK,d))}${nSinElegir(d) ? `<br><span style="color:var(--danger);font-weight:700;">${nSinElegir(d)} sin elegir</span>` : ''}</div></div>`
+    `<div class="stat-card"><div class="num">${nAGM(d)}/${allPeople.length}</div><div class="lbl">AGM ${dnP(ACTIVE_WEEK,d)} ${fmt(diaPern(ACTIVE_WEEK,d))}${nSinElegir(d) ? `<br><span style="color:var(--danger);font-weight:700;">${nSinElegir(d)} sin elegir</span>` : ''}</div></div>`
   ).join('');
 
   document.getElementById('admin-pernocta-companies').innerHTML = pernoctaCompanyBlockHtml(c, secciones, pernMap, confirmMapPern);
