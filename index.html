@@ -2333,7 +2333,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // texto distinto al anterior) junto a él en el repo. La app comprueba ese
 // archivo cada 2 minutos y, si cambió, recarga la página sola — así nadie
 // se queda usando una versión vieja sin darse cuenta.
-const APP_VERSION = "2026-12-22T10:30:00";
+const APP_VERSION = "2026-12-23T11:45:00";
 document.querySelectorAll('.ver-tag').forEach(e=>{ e.textContent = 'v'+APP_VERSION; }); // la versión se ve pequeña, arriba a la derecha de la cabecera
 // Devuelve true si hay versión nueva (y en ese caso recarga la página).
 let _verTs = 0;
@@ -2613,6 +2613,11 @@ function countCellClass(n, total){
   if(total>0 && n===total) return 'count-full';
   if(n===0) return 'count-zero';
   return '';
+}
+// Recuento de una noche: cuántos duermen en la AGM y, aparte, cuántos no han elegido todavía (sin esto, «0/112» parecía que todos dormían fuera)
+function recuentoAgm(gente, valor, d){
+  const agm = gente.filter(p=>valor(p.id,d)===true).length, sin = gente.filter(p=>valor(p.id,d)===null).length;
+  return { clase: sin && !agm ? '' : countCellClass(agm, gente.length), html: `${agm}/${gente.length}${sin ? `<br><small style="font-weight:400;">${sin} sin elegir</small>` : ''}` };
 }
 function isIntol(p){ return !!(p && p.intolerancias && p.intolerancias.trim()); }
 function nameCellHtml(p){
@@ -6217,13 +6222,13 @@ function cuartelPernoctasSeccionHtml(){
   const { secciones, nDias } = CUARTEL.data;
   const dias = Array.from({length:nDias},(_,i)=>i);
   const thead = '<thead><tr class="daynames"><th class="name-cell">Sección</th>'+dias.map(d=>`<th>${dnP(ACTIVE_WEEK,d)}<span class="colhead-sub">${fmt(diaPern(ACTIVE_WEEK,d))} · AGM</span></th>`).join('')+'</tr></thead>';
-  const rows = secciones.map(sec=>`<tr><td class="name-cell">${sec.code} (${sec.people.length})</td>${dias.map(d=>{ const n=sec.people.filter(p=>cPernVal(p.id,d)).length; return `<td class="mono">${n}/${sec.people.length}</td>`; }).join('')}</tr>`).join('');
+  const rows = secciones.map(sec=>`<tr><td class="name-cell">${sec.code} (${sec.people.length})</td>${dias.map(d=>`<td class="mono">${recuentoAgm(sec.people, cPernVal, d).html}</td>`).join('')}</tr>`).join('');
   const todos = secciones.flatMap(s=>s.people);
-  const tot = `<tfoot><tr><td class="name-cell">TOTAL ${CURRENT.compania}ª CÍA (${todos.length})</td>${dias.map(d=>{ const n=todos.filter(p=>cPernVal(p.id,d)).length; return `<td class="mono">${n}/${todos.length}</td>`; }).join('')}</tr></tfoot>`;
+  const tot = `<tfoot><tr><td class="name-cell">TOTAL ${CURRENT.compania}ª CÍA (${todos.length})</td>${dias.map(d=>`<td class="mono">${recuentoAgm(todos, cPernVal, d).html}</td>`).join('')}</tr></tfoot>`;
   const sec = secciones.find(s=>s.code===CUARTEL.seccion) || secciones[0];
   let det = '<thead><tr class="daynames"><th class="name-cell">'+sec.code+'</th>'+dias.map(d=>`<th>${dnP(ACTIVE_WEEK,d)}<span class="colhead-sub">${fmt(diaPern(ACTIVE_WEEK,d))}</span></th>`).join('')+'<th>Contacto</th></tr></thead><tbody>';
   sec.people.forEach(p=>{ det += `<tr><td class="${nameCellClass(p)}">${nameCellHtml(p)}</td>${dias.map(d=>{ const v=cPernVal(p.id,d); return `<td><span class="pernocta-badge ${v===true?'agm':v===false?'fuera':'sin'}">${v===true?'AGM':v===false?'FUERA':'SIN ELEGIR'}</span>${cPernPermiso(p.id,d)}${cPernMotivo(p,d) ? `<div class="sub2" style="font-size:.62rem;">${escHtml(cPernMotivo(p,d))}</div>` : ''}</td>`; }).join('')}<td>${cPernFuera(p.id) ? cBotonContactar(p.id) : ''}</td></tr>`; });
-  det += `</tbody><tfoot><tr><td class="name-cell">Total AGM</td>${dias.map(d=>{ const n=sec.people.filter(p=>cPernVal(p.id,d)).length; return `<td class="mono">${n}/${sec.people.length}</td>`; }).join('')}<td></td></tr></tfoot>`;
+  det += `</tbody><tfoot><tr><td class="name-cell">Total AGM</td>${dias.map(d=>`<td class="mono">${recuentoAgm(sec.people, cPernVal, d).html}</td>`).join('')}<td></td></tr></tfoot>`;
   return `<h3 class="section-title">Quién duerme en la AGM, por sección</h3>
     <div class="table-scroll"><table class="roster">${thead}<tbody>${rows}</tbody>${tot}</table></div>
     <div class="cuartel-bar" style="margin-top:16px;">${seccionSelectHtml(false)}</div>
@@ -12654,11 +12659,14 @@ async function renderAlumnoPernoctas(){
   const sinElegirAhora = Array.from({length:pernoctaDiasCount()},(_,i)=>i).filter(d=>valFor(persona.id,d)===null).length;
   // confRow: ya leída arriba, a la vez que lo demás
   const confirmado = !!(confRow && confRow.confirmado);
+  const faltaNueva = confirmado && open && sinElegirAhora > 0; // confirmó antes de que el Furry permitiera otra noche
   const confTs = confRow && confRow.confirmado_en ? new Date(confRow.confirmado_en).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : null;
   document.getElementById('alumno-pernocta-confirm').innerHTML = `
-    <div class="confirm-box ${confirmado?'done':'pending'}">
-      <input type="checkbox" id="confirm-check-pernocta" ${confirmado?'checked':''} ${open?'':'disabled'} onchange="onConfirmTogglePernocta(this.checked)">
-      <label for="confirm-check-pernocta">${confirmado
+    <div class="confirm-box ${confirmado && !faltaNueva?'done':'pending'}">
+      <input type="checkbox" id="confirm-check-pernocta" ${confirmado && !faltaNueva?'checked':''} ${open?'':'disabled'} onchange="onConfirmTogglePernocta(this.checked)">
+      <label for="confirm-check-pernocta">${faltaNueva
+        ? `⚠️ TE FALTA ELEGIR ${sinElegirAhora===1 ? 'UNA NOCHE' : sinElegirAhora+' NOCHES'}<span class="ts">Ya habías confirmado, pero se ha añadido ${sinElegirAhora===1 ? 'una noche' : 'alguna noche'} que puedes elegir: marca AGM o Fuera y vuelve a confirmar</span>`
+        : confirmado
         ? `He revisado dónde duermo este fin de semana y es correcto.<span class="ts">Confirmado el ${confTs}</span>`
         : open ? `⚠️ NO HAS CONFIRMADO DÓNDE DUERMES ESTE FIN DE SEMANA<span class="ts">${sinElegirAhora ? `Te falta elegir ${sinElegirAhora===1 ? 'una noche' : sinElegirAhora+' noches'} (AGM o Fuera) antes de poder confirmar` : 'Revisa la lista y marca aquí cuando esté correcto'}</span>` : `🔒 Plazo cerrado: no confirmaste dónde dormías este fin de semana`}</label>
     </div>`;
@@ -13052,7 +13060,7 @@ function pernoctaDetailTable(sec, pernMap, confirmMap){ // con el lápiz en modo
   });
   tbody += '</tbody>';
   let tfoot = '<tfoot><tr><td class="name-cell">Total AGM</td>';
-  for(let d=0; d<pernoctaDiasCount(); d++){ const n = sec.people.filter(p=>valFor(p.id,d)).length; tfoot += `<td class="mono ${countCellClass(n, sec.people.length)}">${n}/${sec.people.length}</td>`; }
+  for(let d=0; d<pernoctaDiasCount(); d++){ const r = recuentoAgm(sec.people, valFor, d); tfoot += `<td class="mono ${r.clase}">${r.html}</td>`; }
   const nConf = sec.people.filter(p=>confirmMap[p.id]).length;
   tfoot += `<td class="mono ${countCellClass(nConf, sec.people.length)}">${nConf}/${sec.people.length}</td>`;
   tfoot += '</tr></tfoot>';
@@ -13091,7 +13099,7 @@ function pernoctaViewOnlyTable(sec, pernMap, confirmMap){
   });
   tbody += '</tbody>';
   let tfoot = '<tfoot><tr><td class="name-cell">Total AGM</td>';
-  for(let d=0; d<n; d++){ const c = sec.people.filter(p=>valFor(p.id,d)).length; tfoot += `<td class="mono ${countCellClass(c, sec.people.length)}">${c}/${sec.people.length}</td>`; }
+  for(let d=0; d<n; d++){ const r = recuentoAgm(sec.people, valFor, d); tfoot += `<td class="mono ${r.clase}">${r.html}</td>`; }
   const nConf = sec.people.filter(p=>confirmMap[p.id]).length;
   tfoot += `<td class="mono ${countCellClass(nConf, sec.people.length)}">${nConf}/${sec.people.length}</td>`;
   tfoot += '</tr></tfoot>';
@@ -13110,7 +13118,7 @@ function pernoctaCompanyBlockHtml(c, secciones, pernMap, confirmMap){
   let rows='';
   secciones.forEach(sec=>{
     rows += `<tr><td class="name-cell"><span class="sec-nom"><button class="small-btn" style="border:none;background:none;padding:0;font-weight:600;color:var(--ink);text-decoration:underline;cursor:pointer;" onclick="togglePernoctaView('${sec.code}')">${sec.code}</button> <span style="color:var(--ink-soft)">(${sec.people.length})</span></span>${celdaConfirmados(sec.people, confirmMap)}</td>`;
-    for(let d=0; d<pernoctaDiasCount(); d++){ const n = sec.people.filter(p=>valFor(p.id,d)).length; rows += `<td class="mono ${countCellClass(n, sec.people.length)}">${n}/${sec.people.length}</td>`; }
+    for(let d=0; d<pernoctaDiasCount(); d++){ const r = recuentoAgm(sec.people, valFor, d); rows += `<td class="mono ${r.clase}">${r.html}</td>`; }
     const nConf = sec.people.filter(p=>confirmMap[p.id]).length;
     rows += '</tr>';
   });
@@ -13118,7 +13126,7 @@ function pernoctaCompanyBlockHtml(c, secciones, pernMap, confirmMap){
   for(let d=0; d<pernoctaDiasCount(); d++) thead += `<th>${dnP(ACTIVE_WEEK,d)}<span class="colhead-sub">${fmt(diaPern(ACTIVE_WEEK,d))}</span></th>`;
   thead += '</tr></thead>';
   let tfootTotal = `<tfoot><tr><td class="name-cell"><span class="sec-nom">TOTAL ${c}ª CÍA <span style="color:var(--ink-soft);font-weight:400;">(${allPeopleBlock.length})</span></span>${celdaConfirmados(allPeopleBlock, confirmMap)}</td>`;
-  for(let d=0; d<pernoctaDiasCount(); d++){ const n = allPeopleBlock.filter(p=>valFor(p.id,d)).length; tfootTotal += `<td class="mono ${countCellClass(n, allPeopleBlock.length)}">${n}/${allPeopleBlock.length}</td>`; }
+  for(let d=0; d<pernoctaDiasCount(); d++){ const r = recuentoAgm(allPeopleBlock, valFor, d); tfootTotal += `<td class="mono ${r.clase}">${r.html}</td>`; }
 
   tfootTotal += '</tr></tfoot>';
 
