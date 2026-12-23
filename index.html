@@ -2333,7 +2333,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // texto distinto al anterior) junto a él en el repo. La app comprueba ese
 // archivo cada 2 minutos y, si cambió, recarga la página sola — así nadie
 // se queda usando una versión vieja sin darse cuenta.
-const APP_VERSION = "2026-12-17T18:00:00";
+const APP_VERSION = "2026-12-22T10:30:00";
 document.querySelectorAll('.ver-tag').forEach(e=>{ e.textContent = 'v'+APP_VERSION; }); // la versión se ve pequeña, arriba a la derecha de la cabecera
 // Devuelve true si hay versión nueva (y en ese caso recarga la página).
 let _verTs = 0;
@@ -2463,6 +2463,16 @@ async function fetchViernesLibre(compania){
     const { data, error } = await sb.from('pernocta_viernes_libre').select('semana_inicio').eq('compania', compania);
     VIERNES_LIBRE = error ? null : new Set((data||[]).map(r=>String(r.semana_inicio).slice(0,10)));
   }catch(e){ VIERNES_LIBRE = null; }
+}
+// «Permitir dormir fuera el domingo» a toda la compañía (parche 137): fechas (YYYY-MM-DD) de los domingos permitidos. null = sin el parche (ningún domingo)
+let DOMINGO_LIBRE = null;
+const domingoLibre = fecha => !!(DOMINGO_LIBRE && DOMINGO_LIBRE.has(fecha));
+async function fetchDomingoLibre(compania){
+  if(!compania){ DOMINGO_LIBRE = new Set(); return; }
+  try{
+    const { data, error } = await sb.from('pernocta_domingo_libre').select('fecha').eq('compania', compania);
+    DOMINGO_LIBRE = error ? null : new Set((data||[]).map(r=>String(r.fecha).slice(0,10)));
+  }catch(e){ DOMINGO_LIBRE = null; }
 }
 let FORZAR_QUITADOS = {};     // semana_inicio -> Set de días del "por defecto" que el admin ha quitado en esa semana
 let FORZAR_DEFECTO = { dias:[], desde:null }; // días (0 = viernes…) que se fuerzan en TODAS las semanas a partir de la semana "desde"
@@ -3267,6 +3277,14 @@ function novedadesAdminItems(){
    En ⚙️ → «Ver actualizaciones» se puede elegir cuál ver. Los alumnos ven lo suyo; los Furrys y el superadmin, lo suyo y (plegado) lo de los alumnos.
    especial:true la marca con una estrella. Al entrar, se enseña SOLO la última, una vez por cuenta. ---- */
 const ACTUALIZACIONES = [
+  { id:'2026-12-22-domingo', fecha:'2026-12-22T10:30', titulo:'Permitir dormir fuera el viernes o el domingo', especial:false,
+    alumno: null, // solo para Furrys y superadmin
+    furry: ()=>[
+      { ico:'🌙', t:'Dormir fuera el viernes o el domingo', abierto:true, puntos:[
+        'En Pernoctas › Ajustes de semana, el interruptor del viernes pasa a ser un selector: marca viernes, domingo, los dos o ninguno. Vale para toda tu compañía y solo para la semana que estás viendo.',
+        'Si permites el domingo, esa noche aparece en la tabla y cada alumno elige AGM o fuera. En los puentes puedes permitir el domingo en que se obliga a dormir en la AGM.',
+        'Si el plazo de la semana ya está cerrado, ábrelo para que puedan elegir.'] }
+    ] },
   { id:'2026-12-12-cnoc', fecha:'2026-12-12T12:00', titulo:'Ausencias, comidas de quien está fuera, CNOC y libro de guardias automático', especial:false,
     alumno: null, // solo para Furrys y superadmin
     furry: ()=>[
@@ -3574,6 +3592,7 @@ function ayudaItems(furry){
     ['🔓 ¿Cómo desbloqueo una semana?','Caja «Ajustes de semana»: desbloqueos, ocultar la semana y plazo de cierre.'],
     ['🌉 ¿Y los puentes y maniobras?','Los pone el superadmin o tú para tu compañía. Las noches de maniobras mandan sobre cualquier permiso.'],
     ['🌙 ¿Cómo dejo dormir fuera el viernes a alguien?','En la gestión de la sección, junto a «Externado»: selector «Viernes fuera» (ninguno, 2 o 4 findes al mes).'],
+    ['🌙 ¿Y a toda la compañía, el viernes o el domingo?','En Pernoctas, caja «Ajustes de semana» → «Permitir dormir fuera (viernes o domingo)»: marca la noche. Vale solo para la semana que estás viendo.'],
     ['📜 ¿Dónde veo quién cambió algo?','En el historial de cambios, por semanas, con el antes y el después.'],
     ['🪖 ¿El cuartel ha olvidado su contraseña?','En «Compañía y alumnos» → «Contraseña del servicio de cuartel» pones una nueva. Se enseña una sola vez: apúntala y dísela.']
   ];
@@ -4051,7 +4070,7 @@ function abrirNormas(){
   const mod = typeof currentModule!=='undefined' ? currentModule : 'comidas';
   const L = {
     comidas: ['🔒 Las casillas marcadas y bloqueadas son <b>obligatorias</b>: no hace falta tocarlas.', '✏️ Solo puedes marcar o desmarcar <b>tu cena</b> de cada día, tu <b>comida de viernes, sábado y domingo</b> y tu <b>desayuno del domingo</b>.', '⚠️ <b>Hay excepciones:</b> los <b>puentes</b>, las <b>maniobras</b> y los <b>permisos extraordinarios</b> pueden cambiar qué comidas son obligatorias esa semana. Si tu Furry abre el desbloqueo, saldrá un aviso arriba.', '✅ Acuérdate de <b>confirmar</b> la semana antes de que cierre el plazo.'],
-    pernoctas: ['🔒 <b>Viernes:</b> AGM obligatorio, salvo externados, permiso de tu Furry o permiso extraordinario.', '✏️ <b>Sábado:</b> libre, elige AGM o fuera.', '🔒 <b>Domingo:</b> todos en la AGM (no aparece en la tabla).', '⚠️ <b>Hay excepciones:</b> los <b>puentes</b>, las <b>maniobras</b> y los <b>permisos extraordinarios</b> cambian qué noches son obligatorias.', '📍 Si duermes fuera, escribe tu <b>ciudad</b>, tu dirección y tu teléfono: sin la ciudad no puedes confirmar.'],
+    pernoctas: ['🔒 <b>Viernes:</b> AGM obligatorio, salvo externados, permiso de tu Furry o permiso extraordinario.', '✏️ <b>Sábado:</b> libre, elige AGM o fuera.', '🔒 <b>Domingo:</b> todos en la AGM (no aparece en la tabla), salvo que tu Furry permita dormir fuera ese domingo.', '⚠️ <b>Hay excepciones:</b> los <b>puentes</b>, las <b>maniobras</b> y los <b>permisos extraordinarios</b> cambian qué noches son obligatorias.', '📍 Si duermes fuera, escribe tu <b>ciudad</b>, tu dirección y tu teléfono: sin la ciudad no puedes confirmar.'],
     servicios: ['📋 El cuadrante oficial es el que sube tu Furry; los servicios <b>estimados</b> (borde discontinuo) pueden cambiar.', '🔁 Puedes pedir un cambio o preguntar una duda tocando tu servicio.', '⚠️ <b>Hay excepciones:</b> puentes y maniobras cambian los turnos esos días.']
   }[mod] || [];
   const el = document.getElementById('novedades-overlay');
@@ -4770,7 +4789,7 @@ function noticeHtmlBase(week, horaCorte){
 function noticeHtmlWeekendBase(week, horaCorte){
   const n = pernoctaDiasCountFor(week);
   const esp = PERNOCTA_SEMANAS_ESPECIALES[week.key];
-  const extra = esp ? ` — ⭐ ${esp.nombre}` : (n>2 ? ' — puente' : '');
+  const extra = esp ? ` — ⭐ ${esp.nombre}` : (n>2 ? ' — con el domingo' : '');
   if(weekIsOpen(week, horaCorte)) return `<div class="plazo-banner abierto"><div class="titulo">🟢 PLAZO ABIERTO — puedes marcar dónde duermes</div><span class="sub">${esp?'Noches':'Fin de semana'} del ${fmt(diaPern(week,0))} al ${fmt(diaPern(week,n-1))}${extra}${esp && (esp.forzarAgm||[]).length ? '<br>Obligatorio dormir en la AGM: '+esp.forzarAgm.map(d=>dnPF(week,d)+' '+fmt(diaPern(week,d))).join(', ') : ''}<br>Cierra el <b>${fmtCutoff(week, horaCorte)}</b> · Quedan <b>${countdownSpanHtml(week, horaCorte)}</b></span></div>`;
   return `<div class="plazo-banner cerrado"><div class="titulo">🔴 PLAZO CERRADO — ya no se puede editar</div><span class="sub">Se cerró el <b>${fmtCutoff(week, horaCorte)}</b></span></div>`;
 }
@@ -11699,7 +11718,11 @@ function irASemanaPernoctaReal(){
   const i = WEEKS.findIndex(w=>w.key===destino);
   if(i>=0) setActiveWeek(i);
 }
-function pernoctaDiasCountFor(week){ return PERNOCTA_DIAS_POR_SEMANA[week.key] || 2; }
+// Fin de semana normal: viernes y sábado; si el Furry permite dormir fuera ese domingo, también la noche del domingo
+function pernoctaDiasCountFor(week){
+  if(PERNOCTA_DIAS_POR_SEMANA[week.key]) return PERNOCTA_DIAS_POR_SEMANA[week.key];
+  return DOMINGO_LIBRE && DOMINGO_LIBRE.size && !PERNOCTA_SEMANAS_INCLUIDAS[week.key] && domingoLibre(ymd(diaCom(week, 2))) ? 3 : 2;
+}
 function pernoctaDiasCount(){ return pernoctaDiasCountFor(ACTIVE_WEEK); }
 
 /* ================= PUENTES (los crea el superadmin) Y MANIOBRAS =================
@@ -11725,11 +11748,12 @@ function aplicarPuentes(compania){
   filas.filter(p=>!(p.excluir_companias||[]).includes(compania)).forEach(p=>{
     PERNOCTA_DIAS_POR_SEMANA[p.semana_inicio] = p.num_noches;
     (p.comidas_libres||[]).forEach(k=>PUENTES_COMIDAS_LIBRES.add(k));
-    PERNOCTA_SEMANAS_ESPECIALES[p.semana_inicio] = { nombre: p.nombre, forzarAgm: p.forzar_agm || [], ini: p.dia_inicio || 0, pre: p.dias_antes || 0 }; // pre: el bloque empieza esos días ANTES de su viernes (parche 136). ini: primera noche libre del puente (0 = el viernes; más = el puente empieza ese día de la semana)
+    PERNOCTA_SEMANAS_ESPECIALES[p.semana_inicio] = { nombre: p.nombre, forzarAgm: (p.forzar_agm || []).filter(d=>!domingoLibre(ymd(fechaPuente(p, d)))), forzarPuente: p.forzar_agm || [], ini: p.dia_inicio || 0, pre: p.dias_antes || 0 }; // pre: el bloque empieza esos días ANTES de su viernes (parche 136). forzarPuente: lo que obliga el puente; forzarAgm: lo mismo sin los domingos que el Furry ha permitido (parche 137). ini: primera noche libre del puente (0 = el viernes; más = el puente empieza ese día de la semana)
     for(let off=7; off<p.num_noches-(p.dias_antes||0); off+=7) PERNOCTA_SEMANAS_INCLUIDAS[ymd(fechaMasDias(p.semana_inicio, off))] = p.semana_inicio; // semanas que quedan dentro de un puente largo
   });
 }
 async function fetchPuentesYManiobras(compania){
+  const pDom = fetchDomingoLibre(compania); // domingos permitidos por el Furry: hacen falta antes de aplicar los puentes
   const pcfg = fetchPersonalCfg(); // externados totales y «2 viernes»: se pide a la vez que lo demás
   let { data, error } = await sb.from('pernocta_puentes').select('semana_inicio,nombre,num_noches,forzar_agm,excluir_companias,comidas_libres,dia_inicio,servicios_companias,dias_antes');
   if(error) ({ data, error } = await sb.from('pernocta_puentes').select('semana_inicio,nombre,num_noches,forzar_agm,excluir_companias,comidas_libres,dia_inicio,servicios_companias')); // sin el parche 136 todavía
@@ -11737,6 +11761,7 @@ async function fetchPuentesYManiobras(compania){
   if(error) ({ data, error } = await sb.from('pernocta_puentes').select('semana_inicio,nombre,num_noches,forzar_agm,excluir_companias,comidas_libres')); // sin el parche 117 todavía
   if(error) ({ data, error } = await sb.from('pernocta_puentes').select('semana_inicio,nombre,num_noches,forzar_agm,excluir_companias')); // sin el parche 58 todavía
   PUENTES_TODOS = error ? null : (data||[]);
+  await pDom;
   aplicarPuentes(compania);
   let r = await sb.from('maniobras').select('id,grupo,compania,fecha_inicio,hora_inicio,fecha_fin,hora_fin,nota,excluidos').eq('compania', compania).order('fecha_inicio');
   if(r.error) r = await sb.from('maniobras').select('id,grupo,compania,fecha_inicio,hora_inicio,fecha_fin,hora_fin,nota').eq('compania', compania).order('fecha_inicio'); // sin la columna "excluidos" (parche 56 sin repetir todavía)
@@ -12688,7 +12713,7 @@ async function pernoctaTodas(valor){
   noches.forEach(d=>onPernoctaSelect(d, valor==='fuera' ? 'fuera' : 'agm'));
 }
 function onPernoctaSelect(dia, value){
-  const duermeAgm = value==='agm', personaId = CURRENT.persona.id, sem = ACTIVE_WEEK.key, obl = pernoctaObligatoria(personaId, dia);
+  const duermeAgm = value==='agm', personaId = CURRENT.persona.id, sem = ACTIVE_WEEK.key, obl = pernoctaBloqueada(personaId, dia);
   const addrInput = document.getElementById('pernocta-addr-shared'), telInput = document.getElementById('pernocta-tel-shared');
   const ciuInput = document.getElementById('pernocta-ciudad-shared');
   const direccion = addrInput ? addrInput.value : undefined, telefono = telInput ? telInput.value : undefined, ciudad = ciuInput ? ciuInput.value : undefined;
@@ -12734,7 +12759,7 @@ function onPernoctaContacto(){
   if(ciuEl && !ciuEl.value.trim()){ const sug = ciudadDeDireccion(direccion); if(sug){ ciuEl.value = sug; ciuEl.classList.remove('falta-dato'); } } // la ciudad se saca de «…, Ciudad» si no la han escrito
   const ciudad = ciuEl ? ciuEl.value : undefined;
   const personaId = CURRENT.persona.id, sem = ACTIVE_WEEK.key, nDias = pernoctaDiasCount();
-  const obl = Array.from({length:nDias}, (_,d)=>pernoctaObligatoria(personaId, d)); // se decide AHORA
+  const obl = Array.from({length:nDias}, (_,d)=>pernoctaBloqueada(personaId, d)); // se decide AHORA
   encolarMarcaPernocta(personaId, sem, async ()=>{ // en la cola, después de lo que el alumno acabe de marcar, para leer el estado ya guardado
     const ownMap = await fetchPernoctaOwn(personaId, sem);
     for(let d=0; d<nDias; d++){
@@ -12849,6 +12874,42 @@ async function togglePernoctaUnlock(checked){
     const { error } = await sb.from('companias').update({permitir_desbloqueo_pernocta:checked}).eq('numero', c);
     if(error) showToast('No se pudo cambiar: '+error.message); else showToast('Ojo: sin el parche 128 esto vale para TODAS las semanas.');
   }
+  await renderAdminPernoctas();
+}
+/* ---- Permitir dormir fuera el viernes y/o el domingo (toda la compañía, solo la semana que se está viendo) ---- */
+// Noches de domingo que se pueden permitir: la del fin de semana normal o, en un puente, los domingos en que el puente obliga a dormir en la AGM
+function domingosPermitibles(week){
+  const esp = PERNOCTA_SEMANAS_ESPECIALES[week.key];
+  return esp ? (esp.forzarPuente||[]).filter(d=>diaPern(week, d).getDay()===0) : [2];
+}
+function permitirFueraFilaHtml(horaCorte){
+  const w = ACTIVE_WEEK, c = CURRENT.compania, esp = PERNOCTA_SEMANAS_ESPECIALES[w.key], chips = [], notas = [];
+  if(!nochePuente(w, 0)) chips.push(diaChipHtml({ etiqueta:'Viernes', fecha:fmt(diaPern(w,0)), marcado:viernesLibreSemana(w.key), onchange:'togglePernoctaUnlock(this.checked)' }));
+  const doms = domingosPermitibles(w);
+  doms.forEach(d=>chips.push(diaChipHtml({ etiqueta:'Domingo', fecha:fmt(diaPern(w,d)), marcado:domingoLibre(ymd(diaPern(w,d))), onchange:`togglePernoctaDomingo(${d}, this.checked)` })));
+  if(esp) notas.push(`Es el puente «${escHtml(esp.nombre)}»: solo salen las noches en las que hay que dormir en la AGM. Las demás ya son libres.`);
+  if(!VIERNES_LIBRE) notas.push('⚠️ Sin el parche 128, el viernes vale para todas las semanas.');
+  if([...(nochePuente(w, 0) || !viernesLibreSemana(w.key) ? [] : [0]), ...doms.filter(d=>domingoLibre(ymd(diaPern(w,d))))].some(d=>diasForzadosCompania(w).has(d))) notas.push('⚠️ Has permitido una noche que también está en «Forzar AGM»: manda la AGM. Quítala de ahí para que puedan dormir fuera.');
+  if(!weekIsOpen(w, horaCorte)) notas.push('⏰ El plazo de esta semana está cerrado: para que los alumnos puedan elegir esa noche, ábrelo en «Plazo de cierre de la semana».');
+  return `<div class="panel-row" style="flex-direction:column;align-items:stretch;">
+      <div class="switch-label">¿Se puede dormir fuera el viernes o el domingo?
+        <span class="sub2">Marca la noche que quieras permitir a TODA la ${c}ª, <b>solo esta semana</b>. Sin marcar, se duerme en la AGM como siempre.</span>
+      </div>
+      ${chips.length ? `<div class="dia-chips">${chips.join('')}</div>` : ''}
+      ${notas.map(t=>`<div class="sub2" style="margin-top:6px;">${t}</div>`).join('')}
+    </div>`;
+}
+async function togglePernoctaDomingo(dia, checked){
+  const c = CURRENT.compania, w = ACTIVE_WEEK, fecha = ymd(diaPern(w, dia)), etiqueta = `domingo ${fmt(diaPern(w, dia))}`;
+  const enPuente = !!PERNOCTA_SEMANAS_ESPECIALES[w.key];
+  if(!DOMINGO_LIBRE){ showToast('Falta ejecutar el parche SQL 137 para poder permitir el domingo.'); await renderAdminPernoctas(); return; }
+  if(!checked && !await confirmarApp(`¿Quitar el permiso del ${etiqueta}?\n\nToda la ${c}ª tendrá que dormir en la AGM esa noche, también quien ya hubiera marcado «fuera».`, { si:'Quitar permiso', peligro:true })){ await renderAdminPernoctas(); return; }
+  const t = sb.from('pernocta_domingo_libre');
+  const { error } = checked ? await t.upsert({ compania:c, fecha }, { onConflict:'compania,fecha' }) : await t.delete().eq('compania', c).eq('fecha', fecha);
+  if(error){ showToast('No se pudo cambiar: '+error.message); await renderAdminPernoctas(); return; }
+  if(!checked && enPuente) await ponerTodosEnAgm([dia]); // en un puente la noche sigue en la tabla: quien tuviera «fuera» vuelve a la AGM
+  await fetchPuentesYManiobras(c);
+  showToast(checked ? `🟢 La ${c}ª puede dormir fuera el ${etiqueta}.` : `El ${etiqueta} se duerme en la AGM.`);
   await renderAdminPernoctas();
 }
 /* ---- Casilla de día "tipo pastilla" (la usan Forzar AGM y el desbloqueo de comidas) ---- */
@@ -13324,10 +13385,7 @@ async function _renderAdminPernoctasImpl(){
 
   // Panel de admin: a la vista solo "Exportar"; todo lo demás va en desplegables
   const filaExportarP = `<div class="export-fila"><span>📤 <b>Exportar la semana</b><small>Totales, direcciones y hoja de firmas</small></span><button class="small-btn" onclick="exportPernoctaExcel()">📄 Excel</button><button class="small-btn" onclick="firmasPernoctas('admin')" title="PDF para imprimir y firmar el viernes por la mañana: quienes duermen fuera, con un recuadro para la firma">✍️ PDF firmas</button></div>`;
-  const filaPermitirFuera = `<div class="panel-row">
-        <div class="switch-label">Permitir dormir fuera el viernes ${fmt(diaPern(ACTIVE_WEEK,0))}<span class="sub2">Permiso extraordinario / pase de horas para TODA la ${c}ª <b>solo esta semana</b>${VIERNES_LIBRE ? '' : ' (⚠️ sin el parche 128 vale para todas las semanas)'} — las demás semanas siguen como siempre</span></div>
-        <label class="switch"><input type="checkbox" ${viernesLibreSemana(ACTIVE_WEEK.key)?'checked':''} onchange="togglePernoctaUnlock(this.checked)"><span class="track"></span><span class="thumb"></span></label>
-      </div>`;
+  const filaPermitirFuera = permitirFueraFilaHtml(companiaInfo.hora_corte);
   const filaForzar = forzarAgmFilaHtml();
   const filaOcultaP = `<div class="panel-row">
         <div class="switch-label">Semana de vacaciones: no cuenta para la fiabilidad
@@ -13347,7 +13405,7 @@ async function _renderAdminPernoctasImpl(){
       </div>`;
   const cajasPernBase = ([
     { id:'semana', icono:'📅', titulo:'Ajustes de semana', sub:'Dormir fuera, AGM forzada, ocultar y cierre', tituloPanel:'Ajustes de esta semana',
-      cuerpo: cajaSub('ps-fuera','🌙 Permitir dormir fuera el viernes', filaPermitirFuera) + cajaSub('ps-forzar','🏠 Forzar AGM', filaForzar) + cajaSub('ps-oculta','🏖️ Semana de vacaciones (fiabilidad)', filaOcultaP)
+      cuerpo: cajaSub('ps-fuera','🌙 Permitir dormir fuera (viernes o domingo)', filaPermitirFuera) + cajaSub('ps-forzar','🏠 Forzar AGM', filaForzar) + cajaSub('ps-oculta','🏖️ Semana de vacaciones (fiabilidad)', filaOcultaP)
         + cajaSub('ps-corte','⏰ Plazo de cierre de la semana', corteEspecialPanelHtml(companiaInfo.hora_corte,'pernoctas')) },
     { id:'maniobras', icono:'⛺', titulo:'Semana de maniobras', sub:'Añadir o quitar', tituloPanel:'Añadir semana de maniobras', cuerpo:maniobrasPanelHtml('compania') },
     { id:'generales', icono:'⚙️', titulo:'Ajustes generales', sub:'Plazos hasta fin de curso y confirmar a todos', tituloPanel:'Ajustes generales',
@@ -16822,7 +16880,7 @@ async function cnCargarPernoctas(){
   const N = CN.noche, iw = WEEKS.findIndex(w=>w.days.some(d=>ymd(d)===N)); if(iw<0) return;
   const antes = WEEKS.indexOf(ACTIVE_WEEK);
   try{
-    setActiveWeek(iw);
+    setActiveWeek(iw); irASemanaPernoctaReal(); // si esa semana está dentro de un puente largo, sus noches están en la semana del puente
     let dia = -1; for(let i=0; i<pernoctaDiasCount(); i++){ if(ymd(diaPern(ACTIVE_WEEK, i))===N){ dia = i; break; } }
     if(dia<0) return; // noche entre semana: no hay pernoctas
     const ids = (CN.datos.personal||[]).map(p=>p.id);
